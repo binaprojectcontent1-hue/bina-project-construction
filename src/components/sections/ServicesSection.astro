@@ -177,7 +177,7 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
           const isHiddenRear = slot === 'hidden-left' || slot === 'hidden-right';
 
           return (
-            <article
+            <div
               class={`svc-card svc-tone-${item.tone}`}
               data-index={idx}
               data-offset={slot}
@@ -186,24 +186,25 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
               aria-roledescription="slide"
               aria-label={`${item.num} / ${totalServices}: ${item.title}`}
               aria-hidden={isHiddenRear ? 'true' : undefined}
+              inert={isHiddenRear || undefined}
             >
               <div class="svc-card__inner">
-                <header class="svc-card__top">
+                <div class="svc-card__top">
                   <span class="svc-card__phase">{item.phase}</span>
                   <span class="svc-card__badge" aria-hidden="true">
                     <span class="svc-card__badge-num">{item.num}</span>
                     <span class="svc-card__badge-code">{item.code}</span>
                   </span>
-                </header>
+                </div>
 
                 <div class="svc-card__center">
                   <ServiceBlueprintIcon name={item.blueprint} />
                 </div>
 
-                <footer class="svc-card__footer">
+                <div class="svc-card__footer">
                   <h3 class="svc-card__title">{item.title}</h3>
                   <p class="svc-card__desc">{item.desc}</p>
-                </footer>
+                </div>
               </div>
 
               <button
@@ -214,7 +215,7 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
                 hidden={!isVisibleNeighbor}
                 tabindex={isVisibleNeighbor ? 0 : -1}
               ></button>
-            </article>
+            </div>
           );
         })}
       </div>
@@ -417,8 +418,10 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
 
           if (isRearHidden) {
             card.setAttribute('aria-hidden', 'true');
+            card.inert = true;
           } else {
             card.removeAttribute('aria-hidden');
+            card.inert = false;
           }
 
           const selectBtn = card.querySelector<HTMLButtonElement>('.svc-card__select');

@@ -11,6 +11,7 @@ interface Props {
   loading?: 'lazy' | 'eager';
   priority?: boolean;
   lang?: 'id' | 'en';
+  inertLinks?: boolean;
 }
 
 const {
@@ -19,6 +20,7 @@ const {
   loading: explicitLoading,
   priority = false,
   lang,
+  inertLinks = false,
 } = Astro.props;
 
 const currentLang = lang || getLangFromUrl(Astro.url);
@@ -75,6 +77,7 @@ const categoryLabel = project.category ? getCategoryLabel(project.category, curr
         class="media-zoom-btn popup-image" 
         aria-label={currentLang === 'en' ? `Enlarge photo ${project.title}` : `Perbesar foto ${project.title}`}
         title={t('projectCard.zoomPhoto')}
+        tabindex={inertLinks ? -1 : undefined}
       >
         <Icon name="solar:magnifer-linear" width="16" height="16" aria-hidden="true" />
       </a>
@@ -92,7 +95,7 @@ const categoryLabel = project.category ? getCategoryLabel(project.category, curr
       )}
 
       <h3 class="tray-title">
-        <a href={portfolioUrl} class="stretched-link">
+        <a href={portfolioUrl} class="stretched-link" tabindex={inertLinks ? -1 : undefined}>
           {project.title}
         </a>
       </h3>

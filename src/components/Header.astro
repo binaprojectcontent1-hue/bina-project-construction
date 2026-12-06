@@ -88,8 +88,8 @@ const navItems = [
             <img
               src={logoWebp.src}
               alt="Bina Project Logo"
-              width="195"
-              height="68"
+              width={logoWebp.width}
+              height={logoWebp.height}
               fetchpriority="high"
               decoding="async"
             />
@@ -284,11 +284,16 @@ const navItems = [
     border-bottom-color: rgba(226, 232, 240, 0.9);
   }
 
+  .navbar-logo {
+    flex-shrink: 0;
+  }
+
   .navbar-logo img {
-    width: 195px;
-    height: 68px;
+    width: 194px;
+    height: auto;
     max-width: 100%;
-    aspect-ratio: 195 / 68;
+    aspect-ratio: 400 / 140;
+    object-fit: contain;
     display: block;
     transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     transform-origin: left center;
@@ -338,6 +343,10 @@ const navItems = [
   }
 
   @media (min-width: 992px) and (max-width: 1280px) {
+    .navbar-logo img {
+      width: 168px;
+      height: auto;
+    }
     .nav-pill-dock {
       gap: 2px;
       padding: 3px;

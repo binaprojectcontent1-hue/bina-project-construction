@@ -80,6 +80,7 @@ function getSlotName(signedOffset: number): string {
         {projects.map((project, idx) => {
           const signed = getSignedOffset(idx, 0, totalProjects);
           const slot = getSlotName(signed);
+          const isCenter = slot === '0';
           const isVisibleNeighbor = slot === '-1' || slot === '1' || slot === '-2' || slot === '2';
           const isHiddenRear = slot === 'hidden-left' || slot === 'hidden-right';
 
@@ -93,12 +94,14 @@ function getSlotName(signedOffset: number): string {
               aria-roledescription="slide"
               aria-label={`${idx + 1} / ${totalProjects}: ${project.title}`}
               aria-hidden={isHiddenRear ? 'true' : undefined}
+              inert={isHiddenRear || undefined}
             >
               <ProjectCard
                 project={project}
                 colClass="w-100 h-100"
                 priority={idx === 0 || idx === 1 || idx === totalProjects - 1}
                 lang={currentLang}
+                inertLinks={!isCenter}
               />
               <button
                 type="button"
@@ -217,9 +220,20 @@ function getSlotName(signedOffset: number): string {
 
           if (isRearHidden) {
             slide.setAttribute('aria-hidden', 'true');
+            slide.inert = true;
           } else {
             slide.removeAttribute('aria-hidden');
+            slide.inert = false;
           }
+
+          const cardFocusables = slide.querySelectorAll<HTMLElement>('.editorial-card a, .editorial-card button');
+          cardFocusables.forEach((el) => {
+            if (isCenter) {
+              el.removeAttribute('tabindex');
+            } else {
+              el.setAttribute('tabindex', '-1');
+            }
+          });
 
           const selectBtn = slide.querySelector<HTMLButtonElement>('.pf-slide__select');
           if (selectBtn) {
