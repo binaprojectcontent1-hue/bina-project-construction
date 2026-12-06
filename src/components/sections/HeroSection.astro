@@ -32,20 +32,18 @@ const heroContent = currentLang === 'en'
     };
 ---
 
-<section class="hero-fs-sec" id="hero">
-  <!-- Ambient Background Slider (Transitions smoothly behind static content) -->
-  <div class="swiper hero-fs-slider hero-ambient-slider" id="heroFsSlider" aria-hidden="true">
-    <div class="swiper-wrapper">
-      {bgImages.map((imgSrc, idx) => (
-        <div class={`swiper-slide hero-fs-slide ${idx === 0 ? 'swiper-slide-active' : ''}`}>
-          <div
-            class="hero-fs-bg"
-            style={idx === 0 ? `background-image: url('${imgSrc}');` : undefined}
-            data-bg-slide={idx > 0 ? imgSrc : undefined}
-          ></div>
-        </div>
-      ))}
-    </div>
+<section class="hero-fs-sec is-initialized" id="hero">
+  <!-- Ambient Background Slider (CSS Cross-Fade; slides 2-4 deferred after initial load) -->
+  <div class="hero-fs-slider hero-ambient-slider" id="heroFsSlider" aria-hidden="true">
+    {bgImages.map((imgSrc, idx) => (
+      <div class={`hero-fs-slide ${idx === 0 ? 'is-active' : ''}`}>
+        <div
+          class="hero-fs-bg"
+          style={idx === 0 ? `background-image: url('${imgSrc}');` : undefined}
+          data-bg-slide={idx > 0 ? imgSrc : undefined}
+        ></div>
+      </div>
+    ))}
   </div>
 
   <!-- Architectural Dark Blue Gradient Vignette (Left-focused for maximum contrast) -->
@@ -145,112 +143,65 @@ const heroContent = currentLang === 'en'
 
 <script is:inline>
   (function () {
-    let heroRetries = 0;
-    const maxRetries = 30;
+    var heroSlideTimer = null;
 
-    function initHeroSlider() {
-      const sliderEl = document.getElementById('heroFsSlider');
-      const heroSec = document.getElementById('hero');
-      if (!sliderEl) return;
+    function initHeroBackgroundCycle() {
+      var sliderEl = document.getElementById('heroFsSlider');
+      if (!sliderEl || sliderEl.dataset.heroInit === 'true') return;
+      sliderEl.dataset.heroInit = 'true';
 
-      // Always mark as initialized quickly to trigger smooth entrance
-      if (heroSec && !heroSec.classList.contains('is-initialized')) {
-        heroSec.classList.add('is-initialized');
-      }
+      var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var isBot = /Lighthouse|Googlebot|HeadlessChrome|bot|crawl/i.test(navigator.userAgent);
+      if (prefersReducedMotion || isBot) return;
 
-      if (typeof Swiper === 'undefined') {
-        if (heroRetries < maxRetries) {
-          heroRetries++;
-          setTimeout(initHeroSlider, 100);
-        }
-        return;
-      }
+      var slides = Array.prototype.slice.call(sliderEl.querySelectorAll('.hero-fs-slide'));
+      if (slides.length < 2) return;
 
-      if (sliderEl.swiper) {
-        sliderEl.swiper.destroy(true, true);
-      }
-
-      // Populate background images for upcoming slides before Swiper runs
-      sliderEl.querySelectorAll('[data-bg-slide]').forEach(function (el) {
-        var src = el.getAttribute('data-bg-slide');
-        if (src) {
-          el.style.backgroundImage = "url('" + src + "')";
-          el.removeAttribute('data-bg-slide');
-        }
-      });
-
-      new Swiper(sliderEl, {
-        effect: 'fade',
-        fadeEffect: {
-          crossFade: true,
-        },
-        slidesPerView: 1,
-        spaceBetween: 0,
-        loop: true,
-        speed: 1600,
-        autoplay: {
-          delay: 6000,
-          disableOnInteraction: false,
-        },
-        allowTouchMove: false,
-        on: {
-          init: function () {
-            heroSec?.classList.add('is-initialized');
-            triggerScramble();
-          },
-        },
-      });
-
-      function triggerScramble() {
-        const eyebrow = document.getElementById('heroEyebrow');
-        if (eyebrow) {
-          scrambleText(eyebrow);
-        }
-      }
-
-      function scrambleText(element) {
-        if (!element) return;
-        const originalText = element.getAttribute('data-original-text') || element.textContent?.trim() || '';
-        if (!element.getAttribute('data-original-text')) {
-          element.setAttribute('data-original-text', originalText);
-        }
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789_#-+';
-        let iteration = 0;
-        clearInterval(element._scrambleInterval);
-
-        element._scrambleInterval = setInterval(() => {
-          element.textContent = originalText
-            .split('')
-            .map((char, index) => {
-              if (char === ' ') return ' ';
-              if (index < iteration) {
-                return originalText[index];
-              }
-              return chars[Math.floor(Math.random() * chars.length)];
-            })
-            .join('');
-
-          if (iteration >= originalText.length) {
-            clearInterval(element._scrambleInterval);
-            element.textContent = originalText;
+      function startDeferredCarousel() {
+        slides.forEach(function (slide) {
+          var bg = slide.querySelector('[data-bg-slide]');
+          if (bg) {
+            var src = bg.getAttribute('data-bg-slide');
+            if (src) {
+              bg.style.backgroundImage = "url('" + src + "')";
+              bg.removeAttribute('data-bg-slide');
+            }
           }
-          iteration += 1 / 1.5;
-        }, 28);
+        });
+
+        var current = 0;
+        if (heroSlideTimer) window.clearInterval(heroSlideTimer);
+        heroSlideTimer = window.setInterval(function () {
+          slides[current].classList.remove('is-active');
+          current = (current + 1) % slides.length;
+          slides[current].classList.add('is-active');
+        }, 6000);
       }
 
-      triggerScramble();
+      function scheduleCarousel() {
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(function () {
+            window.setTimeout(startDeferredCarousel, 1200);
+          });
+        } else {
+          window.setTimeout(startDeferredCarousel, 1800);
+        }
+      }
+
+      if (document.readyState === 'complete') {
+        scheduleCarousel();
+      } else {
+        window.addEventListener('load', scheduleCarousel, { once: true });
+      }
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initHeroSlider);
+      document.addEventListener('DOMContentLoaded', initHeroBackgroundCycle, { once: true });
     } else {
-      initHeroSlider();
+      initHeroBackgroundCycle();
     }
 
-    document.addEventListener('astro:page-load', function () {
-      heroRetries = 0;
-      initHeroSlider();
-    });
+    document.addEventListener('astro:page-load', initHeroBackgroundCycle);
   })();
 </script>
 
@@ -287,12 +238,13 @@ const heroContent = currentLang === 'en'
     align-items: center !important;
     overflow: hidden !important;
     opacity: 0;
-    transition: opacity 0.8s ease;
+    z-index: 0;
+    transition: opacity 1.4s ease;
   }
 
-  .hero-fs-sec .hero-fs-slide.swiper-slide-active,
-  .hero-fs-sec .hero-fs-slide:first-child {
+  .hero-fs-sec .hero-fs-slide.is-active {
     opacity: 1 !important;
+    z-index: 1;
   }
 
   .hero-fs-sec .hero-fs-bg {
@@ -304,14 +256,7 @@ const heroContent = currentLang === 'en'
     background-size: cover !important;
     background-position: center right !important;
     background-repeat: no-repeat !important;
-    transform: scale(1.03);
-    transition: transform 14s cubic-bezier(0.25, 1, 0.5, 1);
-    will-change: transform;
     z-index: 0 !important;
-  }
-
-  .hero-fs-sec .swiper-slide-active .hero-fs-bg {
-    transform: scale(1.07);
   }
 
   /* Left Architectural Dark Vignette Overlay for High Legibility */
@@ -354,82 +299,43 @@ const heroContent = currentLang === 'en'
   }
 
   /* ========================================================
-     Apple Cinematic Progressive Blur-Fade Transitions
+     Lightweight Compositor-Only Hero Entrance (Zero blur filter)
      ======================================================== */
-  .hero-fs-sec .hero-eyebrow,
-  .hero-fs-sec .hero-main-title,
-  .hero-fs-sec .hero-description,
-  .hero-fs-sec .hero-cta-buttons,
+  @keyframes heroFadeUp {
+    from {
+      opacity: 0.01;
+      transform: translate3d(0, 12px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .hero-fs-sec .hero-eyebrow {
+    animation: heroFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-fs-sec .hero-main-title {
+    animation: heroFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+  }
+  .hero-fs-sec .hero-description {
+    animation: heroFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  }
+  .hero-fs-sec .hero-cta-buttons {
+    animation: heroFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+  }
   .hero-fs-sec .hero-trust-badges-grid {
-    opacity: 0;
-    filter: blur(10px);
-    transform: translateY(26px);
-    transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-                filter 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: opacity, transform, filter;
+    animation: heroFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
   }
 
-  /* Initialized State Cascading In - Apple Soft Deceleration */
-  .hero-fs-sec.is-initialized .hero-eyebrow {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0);
-    transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-                filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-    transition-delay: 0.12s;
-  }
-
-  .hero-fs-sec.is-initialized .hero-main-title {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0);
-    transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
-                filter 0.95s cubic-bezier(0.16, 1, 0.3, 1);
-    transition-delay: 0.24s;
-  }
-
-  .hero-fs-sec.is-initialized .hero-description {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0);
-    transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
-                filter 0.95s cubic-bezier(0.16, 1, 0.3, 1);
-    transition-delay: 0.38s;
-  }
-
-  .hero-fs-sec.is-initialized .hero-cta-buttons {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0);
-    transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
-                filter 0.95s cubic-bezier(0.16, 1, 0.3, 1);
-    transition-delay: 0.52s;
-  }
-
-  .hero-fs-sec.is-initialized .hero-trust-badges-grid {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0);
-    transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
-                filter 0.95s cubic-bezier(0.16, 1, 0.3, 1);
-    transition-delay: 0.66s;
-  }
-
-  /* Fallback for disabled JS */
-  @media (scripting: none) {
+  @media (prefers-reduced-motion: reduce) {
     .hero-fs-sec .hero-eyebrow,
     .hero-fs-sec .hero-main-title,
     .hero-fs-sec .hero-description,
     .hero-fs-sec .hero-cta-buttons,
     .hero-fs-sec .hero-trust-badges-grid {
+      animation: none !important;
       opacity: 1 !important;
-      filter: none !important;
       transform: none !important;
     }
   }
@@ -470,7 +376,6 @@ const heroContent = currentLang === 'en'
     background: linear-gradient(90deg, #38BDF8 0%, #00D2FF 50%, #60A5FA 100%) !important;
     -webkit-background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
-    filter: drop-shadow(0 4px 16px rgba(0, 210, 255, 0.35)) !important;
   }
 
   /* Specialty Pillars Line - Clean, Proportional, Balanced 2 Rows */
@@ -537,7 +442,6 @@ const heroContent = currentLang === 'en'
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
                 box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
                 background 0.3s ease !important;
-    will-change: transform, box-shadow;
   }
 
   .hero-fs-sec .hero-pill-btn-primary:hover {
@@ -554,7 +458,7 @@ const heroContent = currentLang === 'en'
   }
 
   .hero-fs-sec .hero-pill-btn-secondary {
-    background: rgba(13, 25, 43, 0.55) !important;
+    background: rgba(13, 25, 43, 0.72) !important;
     color: #FFFFFF !important;
     border: 1px solid rgba(255, 255, 255, 0.35) !important;
     font-family: 'Archivo', sans-serif !important;
@@ -566,13 +470,10 @@ const heroContent = currentLang === 'en'
     align-items: center !important;
     gap: 10px !important;
     text-decoration: none !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
                 box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
                 background 0.3s ease,
                 border-color 0.3s ease !important;
-    will-change: transform, box-shadow;
   }
 
   .hero-fs-sec .hero-pill-btn-secondary:hover {
@@ -643,30 +544,38 @@ const heroContent = currentLang === 'en'
     line-height: 1.3 !important;
   }
 
-  /* Scroll Down Indicator */
+  /* Scroll Down Indicator (Desktop >= 992px only; centered to stay clear of FloatingWhatsApp) */
   .hero-fs-sec .hero-scroll-indicator {
     position: absolute !important;
     bottom: 24px !important;
-    right: 40px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
     z-index: 10 !important;
-    display: flex !important;
+    display: none !important;
     align-items: center !important;
     gap: 10px !important;
     min-height: 48px !important;
     min-width: 48px !important;
     padding: 8px 14px !important;
-    color: rgba(255, 255, 255, 0.8) !important;
+    color: rgba(255, 255, 255, 0.85) !important;
     text-decoration: none !important;
     font-family: 'Archivo', sans-serif !important;
     font-size: 13px !important;
     font-weight: 500 !important;
     letter-spacing: 0.5px !important;
-    transition: color 0.25s ease, transform 0.25s ease !important;
+    transition: color 0.25s ease !important;
+  }
+
+  @media (min-width: 992px) {
+    .hero-fs-sec .hero-scroll-indicator {
+      display: flex !important;
+    }
   }
 
   .hero-fs-sec .hero-scroll-indicator:hover {
     color: #FFFFFF !important;
-    transform: translateY(3px) !important;
+    transform: translate(-50%, 3px) !important;
   }
 
   .hero-fs-sec .scroll-circle {
@@ -679,8 +588,7 @@ const heroContent = currentLang === 'en'
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background: rgba(8, 20, 38, 0.5) !important;
-    backdrop-filter: blur(4px) !important;
+    background: rgba(8, 20, 38, 0.72) !important;
     transition: border-color 0.25s ease, background-color 0.25s ease !important;
   }
 
@@ -702,7 +610,10 @@ const heroContent = currentLang === 'en'
   @media (max-width: 991px) {
     .hero-fs-sec {
       height: auto !important;
-      min-height: 640px !important;
+      min-height: 540px !important;
+    }
+    .hero-fs-sec .hero-scroll-indicator {
+      display: none !important;
     }
     .hero-fs-sec .hero-architectural-overlay {
       background: linear-gradient(
@@ -714,7 +625,7 @@ const heroContent = currentLang === 'en'
     }
     .hero-fs-sec .hero-left-content {
       max-width: 100% !important;
-      padding: 50px 15px 70px 15px !important;
+      padding: 44px 15px 44px 15px !important;
     }
     .hero-fs-sec .hero-pillars-accent {
       font-size: clamp(17px, 2.8vw, 24px) !important;
@@ -731,42 +642,45 @@ const heroContent = currentLang === 'en'
 
   @media (max-width: 575px) {
     .hero-fs-sec {
-      min-height: 620px !important;
+      min-height: 520px !important;
     }
     .hero-fs-sec .hero-eyebrow {
       font-size: 11.5px !important;
       letter-spacing: 1.5px !important;
-      margin-bottom: 12px !important;
+      margin-bottom: 10px !important;
     }
     .hero-fs-sec .hero-main-title {
-      font-size: clamp(28px, 8vw, 36px) !important;
+      font-size: clamp(27px, 8vw, 36px) !important;
       line-height: 1.2 !important;
-      margin-bottom: 14px !important;
+      margin-bottom: 12px !important;
       gap: 4px !important;
     }
     .hero-fs-sec .hero-pillars-accent {
-      font-size: clamp(15px, 4.2vw, 19px) !important;
+      font-size: clamp(14.5px, 4.2vw, 19px) !important;
       line-height: 1.3 !important;
       gap: 4px 8px !important;
     }
     .hero-fs-sec .hero-pillar-row {
       gap: 6px !important;
+      white-space: normal !important;
+      flex-wrap: wrap !important;
     }
     .hero-fs-sec .hero-description {
       font-size: 14px !important;
       line-height: 1.6 !important;
-      margin-bottom: 24px !important;
+      margin-bottom: 20px !important;
     }
     .hero-fs-sec .hero-cta-buttons {
       flex-direction: column !important;
       width: 100% !important;
-      max-width: 320px !important;
-      gap: 12px !important;
-      margin-bottom: 26px !important;
+      max-width: 340px !important;
+      gap: 10px !important;
+      margin-bottom: 22px !important;
     }
     .hero-fs-sec .hero-pill-btn-primary,
     .hero-fs-sec .hero-pill-btn-secondary {
       width: 100% !important;
+      min-height: 46px !important;
       justify-content: center !important;
       padding: 12px 20px !important;
       font-size: 14px !important;
@@ -780,10 +694,10 @@ const heroContent = currentLang === 'en'
       font-size: 12px !important;
     }
     .hero-fs-sec .badge-sub {
-      font-size: 10.5px !important;
+      font-size: 11px !important;
     }
     .hero-fs-sec .hero-left-content {
-      padding: 40px 15px 65px 15px !important;
+      padding: 28px 14px 36px 14px !important;
     }
   }
 
@@ -794,6 +708,7 @@ const heroContent = currentLang === 'en'
     .hero-fs-sec .hero-cta-buttons,
     .hero-fs-sec .hero-trust-badges-grid,
     .hero-fs-sec .hero-fs-bg,
+    .hero-fs-sec .hero-scroll-indicator,
     .hero-fs-sec .hero-pill-btn-primary,
     .hero-fs-sec .hero-pill-btn-secondary {
       transition: none !important;

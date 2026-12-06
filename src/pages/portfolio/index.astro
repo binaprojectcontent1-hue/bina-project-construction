@@ -171,8 +171,8 @@ const konstruksiCount = projects.filter((p) => {
        Portfolio Fluid Container & Isotope Subpixel Safe Grid Widths
        ========================================================================== */
     .portfolio-fluid-container {
-      padding-left: clamp(24px, 6vw, 110px);
-      padding-right: clamp(24px, 6vw, 110px);
+      padding-left: clamp(16px, 5vw, 110px);
+      padding-right: clamp(16px, 5vw, 110px);
     }
 
     .gallery-row :global(.filter-item) {
@@ -304,37 +304,46 @@ const konstruksiCount = projects.filter((p) => {
       display: none !important;
     }
 
-    /* Mobile UX: Horizontal Scrollable Segmented Dock */
+    /* Mobile UX: Clean Wrapped Grid Filter Dock (no clipped off-screen tabs) */
     @media (max-width: 767px) {
+      .portfolio-cta-card {
+        padding: clamp(24px, 5vw, 48px);
+      }
+
       .filter-dock-wrapper {
-        margin-bottom: 28px;
-        justify-content: flex-start;
-        padding-left: 2px;
-        padding-right: 2px;
+        margin-bottom: 24px;
+        justify-content: center;
       }
 
       .filter-dock {
         width: 100%;
-        overflow-x: auto;
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        padding: 6px;
-        border-radius: 14px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        scroll-snap-type: x mandatory;
-      }
-
-      .filter-dock::-webkit-scrollbar {
-        display: none;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px;
+        border-radius: 16px;
+        overflow: visible;
       }
 
       .filter-tab-pill {
-        flex-shrink: 0;
-        scroll-snap-align: start;
-        padding: 9px 14px;
-        font-size: 13px;
-        min-height: 40px;
+        justify-content: center;
+        padding: 8px 12px;
+        font-size: 12.5px;
+        min-height: 44px;
+      }
+    }
+
+    @media (max-width: 575px) {
+      .filter-dock {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .filter-tab-pill {
+        width: 100%;
+        padding: 8px 10px;
+        font-size: 12px;
       }
     }
   </style>

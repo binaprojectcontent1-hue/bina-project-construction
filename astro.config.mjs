@@ -8,7 +8,7 @@ export default defineConfig({
   site: import.meta.env.SITE || 'https://binaproject.id', // Safe production fallback
   compressHTML: true,
   build: {
-    inlineStylesheets: 'always',
+    inlineStylesheets: 'auto',
   },
   i18n: {
     defaultLocale: 'id',

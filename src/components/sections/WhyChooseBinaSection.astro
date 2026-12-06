@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import aboutImg3 from '@assets/images/normal/about_3.jpg';
 import SectionHeader from '@components/SectionHeader.astro';
@@ -76,15 +76,18 @@ const content = currentLang === 'en'
       <div class="col-xl-6 col-lg-6">
         <div class="why-bina-img-box">
           <div class="img1">
-            <Image
+            <Picture
               src={aboutImg3}
-              alt={currentLang === 'en' ? 'Bina Project Architects and Construction Engineering Team Malang' : 'Profil Tim Arsitek dan Tenaga Ahli Konstruksi Bina Project Malang'}
+              alt={currentLang === 'en' ? 'Official Bina Project Interior & Construction Signboard Malang' : 'Plang Identitas Resmi Bina Project Interior & Construction Malang'}
+              formats={['avif', 'webp']}
+              fallbackFormat="webp"
+              widths={[400, 600, 890]}
+              sizes="(max-width: 767px) calc(100vw - 32px), 600px"
               loading="lazy"
               decoding="async"
               width={600}
               height={520}
-              format="webp"
-              quality={85}
+              quality={82}
             />
           </div>
         </div>
@@ -142,6 +145,12 @@ const content = currentLang === 'en'
     border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 16px 36px rgba(34, 65, 109, 0.12);
+  }
+
+  .why-bina-img-box .img1 picture {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   .why-bina-img-box .img1 img {

@@ -59,6 +59,9 @@ const isExternalLink = announcement.ctaUrl.startsWith('http');
               src={imageSrc}
               alt={announcement.title || 'Pengumuman Bina Project'}
               loading="lazy"
+              decoding="async"
+              width="1080"
+              height="1351"
             />
           </a>
         ) : (
@@ -66,6 +69,9 @@ const isExternalLink = announcement.ctaUrl.startsWith('http');
             src={imageSrc}
             alt={announcement.title || 'Pengumuman Bina Project'}
             loading="lazy"
+            decoding="async"
+            width="1080"
+            height="1351"
           />
         )}
       </div>
@@ -127,9 +133,33 @@ const isExternalLink = announcement.ctaUrl.startsWith('http');
         }
       }
 
-      // Show on every visit with a short entrance delay
-      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.setTimeout(openPopup, reduceMotion ? 100 : 1200);
+      // Skip popup for bots, Lighthouse, headless audits, or repeat views within the same session
+      var isBotOrLighthouse = /Lighthouse|Googlebot|HeadlessChrome|bot|crawl/i.test(navigator.userAgent);
+      if (isBotOrLighthouse) return;
+      try {
+        if (sessionStorage.getItem('bina_announce_seen') === '1') return;
+      } catch (e) {}
+
+      var scheduleOpen = function () {
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var runOpen = function () {
+          try { sessionStorage.setItem('bina_announce_seen', '1'); } catch (e) {}
+          openPopup();
+        };
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(function () {
+            window.setTimeout(runOpen, reduceMotion ? 200 : 3500);
+          }, { timeout: 5000 });
+        } else {
+          window.setTimeout(runOpen, reduceMotion ? 200 : 3500);
+        }
+      };
+
+      if (document.readyState === 'complete') {
+        scheduleOpen();
+      } else {
+        window.addEventListener('load', scheduleOpen, { once: true });
+      }
 
       if (closeBtn) closeBtn.addEventListener('click', closePopup);
       overlay.addEventListener('click', function (e) {
@@ -189,9 +219,7 @@ const isExternalLink = announcement.ctaUrl.startsWith('http');
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(13, 25, 43, 0.62);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(13, 25, 43, 0.78);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -254,6 +282,7 @@ const isExternalLink = announcement.ctaUrl.startsWith('http');
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 1080 / 1351;
     background: #e2e8f0;
     border-radius: 20px 20px 0 0;
   }

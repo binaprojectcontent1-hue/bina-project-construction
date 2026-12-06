@@ -138,18 +138,23 @@ export const ui = {
 
     // Counter Section
     'counterSection.badge': 'Rekam Jejak & Kapabilitas',
+    'counterSection.eyebrow': '00 // REKAM JEJAK TERUKUR',
     'counterSection.title': 'Dedikasi Kami dalam',
     'counterSection.titleAccent': 'Angka Nyata',
     'counterSection.desc':
       'Bukti rekam jejak profesionalisme, ketepatan estimasi RAB, dan jaminan mutu konstruksi karya kami di seluruh Indonesia.',
+    'counterSection.ctaPortfolio': 'Lihat Arsip Portofolio',
+    'counterSection.ctaLiveSites': 'Pantau Peta Proyek',
     'counterSection.stat1Label': 'Proyek Selesai',
     'counterSection.stat1Detail': 'Rumah, Villa & Gedung Komersial',
+    'counterSection.stat1Link': 'Buka Portofolio',
     'counterSection.stat2Label': 'Dedikasi & Pengalaman',
     'counterSection.stat2Detail': 'Arsitektur & Teknik Sipil Mandiri',
     'counterSection.stat3Label': 'Legalitas & SPK Resmi',
     'counterSection.stat3Detail': 'Transparansi RAB & Garansi BAST',
     'counterSection.stat4Label': 'Proyek Berjalan',
     'counterSection.stat4Detail': 'Aktif di Malang & Jawa Timur',
+    'counterSection.stat4Link': 'Peta Lokasi Aktif',
 
     // Why Choose Us Section
     'whyUs.badge': 'Kenapa Memilih Kami',
@@ -259,6 +264,15 @@ export const ui = {
     'team.titleAccent': 'Dibalik Setiap Karya',
     'team.desc':
       'Setiap ruang yang kami bangun ditangani oleh tim berkompeten demi menjaga keamanan dan kepuasan konsumen.',
+    'team.hintDefault': 'Arahkan kursor menyusuri rel, tarik kartu ke bawah, atau klik untuk membalik.',
+    'team.hintHover': 'Klik atau tekan Enter untuk membalik kartu',
+    'team.hintFlipped': 'Klik lagi atau tekan Esc untuk kembali',
+    'team.expertiseLabel': 'Fokus Keahlian',
+    'team.cardCta': 'Konsultasi via WhatsApp',
+    'team.ctaButton': 'Konsultasi dengan Tim Kami',
+    'team.flipBackLabel': 'Balik ke depan',
+    'team.prevCard': 'Lihat anggota sebelumnya',
+    'team.nextCard': 'Lihat anggota berikutnya',
 
     // Portfolio Page & Card
     'portfolio.title': 'Katalog Karya Arsitektur & Interior',
@@ -472,18 +486,23 @@ export const ui = {
 
     // Counter Section
     'counterSection.badge': 'Proven Track Record',
+    'counterSection.eyebrow': '00 // MEASURED TRACK RECORD',
     'counterSection.title': 'Construction Craftsmanship in',
     'counterSection.titleAccent': 'Real Numbers',
     'counterSection.desc':
       'Measurable proof of architectural excellence, budget precision, and guaranteed structural quality across East Java.',
+    'counterSection.ctaPortfolio': 'Browse Completed Works',
+    'counterSection.ctaLiveSites': 'Track Active Sites',
     'counterSection.stat1Label': 'Projects Completed',
     'counterSection.stat1Detail': 'Homes, Villas & Commercial Buildings',
+    'counterSection.stat1Link': 'View Portfolio',
     'counterSection.stat2Label': 'Years of Craftsmanship',
     'counterSection.stat2Detail': 'In-house Architecture & Civil Engineering',
     'counterSection.stat3Label': 'Official Legal Contract',
     'counterSection.stat3Detail': 'Transparent BOQ & Warranty Handover',
     'counterSection.stat4Label': 'Active Site Locations',
     'counterSection.stat4Detail': 'Across Greater Malang & East Java',
+    'counterSection.stat4Link': 'Live Site Map',
 
     // Why Choose Us Section
     'whyUs.badge': 'Why Choose Us',
@@ -593,6 +612,15 @@ export const ui = {
     'team.titleAccent': 'Behind Every Masterpiece',
     'team.desc':
       'Every space we build is handled by a competent team dedicated to ensuring safety and customer satisfaction.',
+    'team.hintDefault': 'Brush along the rail, pull a badge down, or click to flip.',
+    'team.hintHover': 'Click or press Enter to flip the badge',
+    'team.hintFlipped': 'Click again or press Esc to turn it back',
+    'team.expertiseLabel': 'Core Expertise',
+    'team.cardCta': 'Consult via WhatsApp',
+    'team.ctaButton': 'Consult with Our Team',
+    'team.flipBackLabel': 'Flip back',
+    'team.prevCard': 'View previous team member',
+    'team.nextCard': 'View next team member',
 
     // Portfolio Page & Card
     'portfolio.title': 'Architecture & Interior Catalog',

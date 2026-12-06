@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { resolveDashboardMediaUrl } from '../lib/media';
+import { calculateReadingTimeMinutes } from '../utils/formatContent';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
@@ -77,8 +78,15 @@ export function ArticleList({ onEdit, onNew, onDelete: onDeleteProp }: ArticleLi
   const handleToggleStatus = async (a: any) => {
     const newStatus = a.status === 'draft' ? 'published' : 'draft';
     const oldStatus = a.status;
+    const nowIso = new Date().toISOString();
+    const nextPublishedAt =
+      newStatus === 'published' ? a.published_at || nowIso : a.published_at || null;
     setArticles((prev) =>
-      prev.map((item) => (item.id === a.id ? { ...item, status: newStatus } : item))
+      prev.map((item) =>
+        item.id === a.id
+          ? { ...item, status: newStatus, published_at: nextPublishedAt, updated_at: nowIso }
+          : item
+      )
     );
     try {
       if (!supabase) return;
@@ -86,7 +94,8 @@ export function ArticleList({ onEdit, onNew, onDelete: onDeleteProp }: ArticleLi
         .from('articles')
         .update({
           status: newStatus,
-          published_at: newStatus === 'published' ? new Date().toISOString() : null,
+          published_at: nextPublishedAt,
+          updated_at: nowIso,
         })
         .eq('id', a.id);
       if (error) throw error;
@@ -103,7 +112,7 @@ export function ArticleList({ onEdit, onNew, onDelete: onDeleteProp }: ArticleLi
   };
 
   const handleCopyLink = (slug: string) => {
-    const url = `https://binaproject.id/blog/${slug}`;
+    const url = `https://binaproject.id/blog/${slug}/`;
     navigator.clipboard.writeText(url);
     toast.success('Tautan Publik Disalin!', url);
   };
@@ -391,7 +400,7 @@ export function ArticleList({ onEdit, onNew, onDelete: onDeleteProp }: ArticleLi
                           </span>
                           <span>•</span>
                           <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" /> {item.reading_time || 3}m
+                            <Clock className="w-3 h-3" /> {item.content ? calculateReadingTimeMinutes(item.content) : item.reading_time || 1}m
                           </span>
                         </div>
                       </div>
@@ -425,7 +434,7 @@ export function ArticleList({ onEdit, onNew, onDelete: onDeleteProp }: ArticleLi
                           <Copy className="w-4 h-4" />
                         </button>
                         <a
-                          href={`https://binaproject.id/blog/${item.slug}`}
+                          href={`https://binaproject.id/blog/${item.slug}/`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
@@ -501,7 +510,7 @@ export function ArticleList({ onEdit, onNew, onDelete: onDeleteProp }: ArticleLi
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" /> {item.reading_time || 3} menit
+                      <Clock className="w-3.5 h-3.5" /> {item.content ? calculateReadingTimeMinutes(item.content) : item.reading_time || 1} menit
                     </span>
                   </div>
 
@@ -525,7 +534,7 @@ export function ArticleList({ onEdit, onNew, onDelete: onDeleteProp }: ArticleLi
                     <Copy className="w-3.5 h-3.5" />
                   </button>
                   <a
-                    href={`https://binaproject.id/blog/${item.slug}`}
+                    href={`https://binaproject.id/blog/${item.slug}/`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs text-slate-600 hover:text-[#1B365D] inline-flex items-center gap-1 font-medium"

@@ -1,17 +1,12 @@
 ---
-/**
- * BeforeAfterSlider.astro
- * Interactive Split-Screen Image Comparison Component
- * Apple-grade fluid drag physics, tactile handle, and auto-peek sweep animation.
- */
 import { Icon } from 'astro-icon/components';
 import { getImage } from 'astro:assets';
-
+import type { ImageMetadata } from 'astro';
 import { getWhatsAppUrl } from '@config/site';
 
 interface Props {
-  beforeImage: any;
-  afterImage: any;
+  beforeImage: string | ImageMetadata;
+  afterImage: string | ImageMetadata;
   beforeAlt?: string;
   afterAlt?: string;
   title?: string;
@@ -23,25 +18,43 @@ interface Props {
   ctaText?: string;
   ctaMessage?: string;
   id?: string;
+  lang?: 'id' | 'en';
+  showFooterCta?: boolean;
 }
 
 const {
   beforeImage,
   afterImage,
-  beforeAlt = 'Kondisi Rumah Sebelum Renovasi',
-  afterAlt = 'Hasil Renovasi Fasad Arsitektur Modern Bina Project',
-  title = 'Renovasi Total Fasad Rumah Tinggal Tropis',
-  subtitle = 'Studi Kasus Transformasi Arsitektur Nyata',
-  location = 'Malang, Jawa Timur',
-  duration = '60 Hari Kalender',
-  scope = 'Fasad Eksterior, Kisi Woodplank & Pagar Modern',
-  warranty = 'Garansi Pemeliharaan Resmi SPK',
-  ctaText = 'Konsultasi Renovasi Fasad Seperti Ini',
-  ctaMessage = 'Halo Tim Arsitek Bina Project, saya melihat studi kasus Before-After Renovasi Fasad di website dan tertarik untuk konsultasi renovasi fasad rumah saya.',
+  beforeAlt,
+  afterAlt,
+  title,
+  subtitle,
+  location,
+  duration,
+  scope,
+  warranty,
+  ctaText,
+  ctaMessage,
   id = 'showcaseBeforeAfter',
+  lang = 'id',
+  showFooterCta = false,
 } = Astro.props;
 
-// Optimize images if ImageMetadata is passed
+const isEn = lang === 'en';
+
+const resolvedBeforeAlt = beforeAlt || (isEn ? 'Existing condition before renovation' : 'Kondisi bangunan sebelum pengerjaan');
+const resolvedAfterAlt = afterAlt || (isEn ? 'Completed work by Bina Project' : 'Hasil akhir pengerjaan Bina Project');
+const resolvedTitle = title || (isEn ? 'Before and After Comparison' : 'Perbandingan Sebelum dan Sesudah');
+const resolvedSubtitle = subtitle || (isEn
+  ? 'Drag the divider left or right to inspect the completed work.'
+  : 'Geser garis pemisah ke kiri atau kanan untuk melihat perubahan hasil pengerjaan.');
+const beforeTag = isEn ? 'Before' : 'Sebelum';
+const afterTag = isEn ? 'After' : 'Sesudah';
+const hintText = isEn ? 'Drag to compare' : 'Geser untuk membandingkan';
+const handleAria = isEn
+  ? 'Drag or use arrow keys to compare before and after photos'
+  : 'Geser atau gunakan tombol panah untuk membandingkan foto sebelum dan sesudah';
+
 let optimizedBeforeSrc = typeof beforeImage === 'string' ? beforeImage : '';
 let optimizedAfterSrc = typeof afterImage === 'string' ? afterImage : '';
 
@@ -54,128 +67,103 @@ if (typeof afterImage === 'object' && afterImage !== null) {
   optimizedAfterSrc = optAfter.src;
 }
 
-const waUrl = getWhatsAppUrl(ctaMessage);
+const specEntries = [
+  location ? { label: isEn ? 'Location' : 'Lokasi', value: location } : null,
+  duration ? { label: isEn ? 'Duration' : 'Durasi', value: duration } : null,
+  scope ? { label: isEn ? 'Scope' : 'Lingkup', value: scope } : null,
+  warranty ? { label: isEn ? 'Warranty' : 'Jaminan', value: warranty } : null,
+].filter((item): item is { label: string; value: string } => Boolean(item));
+
+const waUrl = ctaMessage ? getWhatsAppUrl(ctaMessage) : '';
 ---
 
-<div class="ba-card-wrapper" id={id}>
-  <!-- Top Showcase Header -->
-  <div class="ba-header-block">
-    <div class="ba-kicker-pill">
-      <Icon name="solar:magic-stick-3-linear" width="16" height="16" class="kicker-icon" />
-      <span>TRANSFORMASI NYATA</span>
+<div class="ba-block" id={id}>
+  <div class="ba-head">
+    <div>
+      <span class="ba-index-label">{isEn ? 'Transformation Record' : 'Rekam Perubahan'}</span>
+      <h2 class="ba-heading">{resolvedTitle}</h2>
     </div>
-    <h3 class="ba-main-title">{title}</h3>
-    <p class="ba-sub-title">{subtitle}</p>
+    <p class="ba-lead">{resolvedSubtitle}</p>
   </div>
 
-  <!-- Interactive Comparison Canvas -->
   <div class="ba-slider-container" data-ba-slider>
     <div class="ba-viewport">
-      <!-- Bottom Layer: AFTER (Transformed) Image -->
       <div class="ba-layer ba-layer-after">
         <img
           src={optimizedAfterSrc}
-          alt={afterAlt}
+          alt={resolvedAfterAlt}
           class="ba-img"
           loading="lazy"
           decoding="async"
+          width="1600"
+          height="900"
         />
-        <div class="ba-floating-badge badge-after">
-          <span class="badge-dot"></span>
-          <span>HASIL BANGUN BINA PROJECT</span>
-        </div>
+        <span class="ba-tag ba-tag-after">{afterTag}</span>
       </div>
 
-      <!-- Top Layer: BEFORE (Existing) Image with Dynamic Clip Path -->
       <div class="ba-layer ba-layer-before" data-before-layer>
         <img
           src={optimizedBeforeSrc}
-          alt={beforeAlt}
+          alt={resolvedBeforeAlt}
           class="ba-img"
           loading="lazy"
           decoding="async"
+          width="1600"
+          height="900"
         />
-        <div class="ba-floating-badge badge-before">
-          <span>SEBELUM (BEFORE)</span>
-        </div>
+        <span class="ba-tag ba-tag-before">{beforeTag}</span>
       </div>
 
-      <!-- Tactile Split Handle -->
       <div
         class="ba-handle"
         data-handle
         role="slider"
         tabindex="0"
-        aria-label="Geser untuk membandingkan foto sebelum dan sesudah"
+        aria-label={handleAria}
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow="50"
       >
-        <div class="ba-line"></div>
-        <div class="ba-knob">
-          <Icon name="solar:alt-arrow-left-linear" width="13" height="13" class="arrow-left" />
-          <Icon name="solar:alt-arrow-right-linear" width="13" height="13" class="arrow-right" />
+        <div class="ba-line" aria-hidden="true"></div>
+        <div class="ba-knob" aria-hidden="true">
+          <Icon name="solar:alt-arrow-left-linear" width="14" height="14" />
+          <Icon name="solar:alt-arrow-right-linear" width="14" height="14" />
         </div>
       </div>
 
-      <!-- Hint Tooltip (disappears on first interaction) -->
-      <div class="ba-interaction-hint" data-hint>
-        <Icon name="solar:hand-shake-linear" width="15" height="15" />
-        <span>Geser ke kiri / kanan</span>
+      <div class="ba-hint" data-hint aria-hidden="true">
+        <span>{hintText}</span>
       </div>
     </div>
   </div>
 
-  <!-- Project Specs & Action Strip -->
-  <div class="ba-specs-footer">
-    <div class="ba-specs-grid">
-      <div class="spec-item">
-        <Icon name="solar:map-point-linear" width="18" height="18" class="spec-icon" />
-        <div class="spec-text">
-          <span class="spec-label">Lokasi Proyek</span>
-          <strong class="spec-value">{location}</strong>
-        </div>
-      </div>
+  {(specEntries.length > 0 || (showFooterCta && ctaText && waUrl)) && (
+    <div class="ba-footer">
+      {specEntries.length > 0 && (
+        <dl class="ba-spec-list">
+          {specEntries.map((item) => (
+            <div class="ba-spec-cell">
+              <dt class="ba-spec-dt">{item.label}</dt>
+              <dd class="ba-spec-dd">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
-      <div class="spec-item">
-        <Icon name="solar:clock-circle-linear" width="18" height="18" class="spec-icon" />
-        <div class="spec-text">
-          <span class="spec-label">Durasi Pengerjaan</span>
-          <strong class="spec-value">{duration}</strong>
-        </div>
-      </div>
-
-      <div class="spec-item">
-        <Icon name="solar:shield-check-linear" width="18" height="18" class="spec-icon" />
-        <div class="spec-text">
-          <span class="spec-label">Jaminan Mutu</span>
-          <strong class="spec-value">{warranty}</strong>
-        </div>
-      </div>
-
-      <div class="spec-item d-none d-md-flex">
-        <Icon name="solar:settings-linear" width="18" height="18" class="spec-icon" />
-        <div class="spec-text">
-          <span class="spec-label">Lingkup Pekerjaan</span>
-          <strong class="spec-value">{scope}</strong>
-        </div>
-      </div>
+      {showFooterCta && ctaText && waUrl && (
+        <a
+          href={waUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ba-wa-btn"
+          onclick="if(typeof window.trackLead==='function') window.trackLead('before_after_wa_cta', 'portfolio_showcase');"
+        >
+          <Icon name="simple-icons:whatsapp" width="18" height="18" aria-hidden="true" />
+          <span>{ctaText}</span>
+        </a>
+      )}
     </div>
-
-    <div class="ba-cta-action">
-      <a
-        href={waUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="ba-wa-cta-btn"
-        onclick="if(typeof window.trackLead==='function') window.trackLead('before_after_wa_cta', 'portfolio_showcase');"
-      >
-        <Icon name="simple-icons:whatsapp" width="18" height="18" class="btn-wa-icon" />
-        <span>{ctaText}</span>
-        <Icon name="solar:arrow-right-up-linear" width="15" height="15" class="btn-arrow" />
-      </a>
-    </div>
-  </div>
+  )}
 </div>
 
 <script>
@@ -187,47 +175,48 @@ const waUrl = getWhatsAppUrl(ctaMessage);
       if (container.dataset.baInitialized === 'true') return;
       container.dataset.baInitialized = 'true';
 
-      const handle = container.querySelector('[data-handle]') as HTMLElement;
-      const beforeLayer = container.querySelector('[data-before-layer]') as HTMLElement;
-      const hint = container.querySelector('[data-hint]') as HTMLElement;
+      const handle = container.querySelector('[data-handle]') as HTMLElement | null;
+      const beforeLayer = container.querySelector('[data-before-layer]') as HTMLElement | null;
+      const hint = container.querySelector('[data-hint]') as HTMLElement | null;
 
       if (!handle || !beforeLayer) return;
 
       let isDragging = false;
       let hasInteracted = false;
-      let currentPos = 50; // percentage (0 - 100)
+      let currentPos = 50;
       let autoPeekAnimationId: number | null = null;
 
-      // Update position helper
       function setPosition(pos: number) {
         currentPos = Math.max(0, Math.min(100, pos));
         container.style.setProperty('--slider-pos', `${currentPos}%`);
-        handle.setAttribute('aria-valuenow', Math.round(currentPos).toString());
+        handle?.setAttribute('aria-valuenow', Math.round(currentPos).toString());
       }
 
-      // Initialize at 50%
       setPosition(50);
 
-      // Dismiss interaction hint
       function dismissHint() {
         if (!hasInteracted) {
           hasInteracted = true;
           if (hint) {
             hint.style.opacity = '0';
-            setTimeout(() => hint.remove(), 300);
+            window.setTimeout(() => hint.remove(), 250);
           }
         }
       }
 
-      // Calculate position from pointer event
       function getPosFromEvent(e: MouseEvent | TouchEvent): number {
         const rect = container.getBoundingClientRect();
         const clientX = 'touches' in e ? e.touches[0].clientX : (e as MouseEvent).clientX;
-        const relativeX = clientX - rect.left;
-        return (relativeX / rect.width) * 100;
+        return ((clientX - rect.left) / rect.width) * 100;
       }
 
-      // Drag Handlers
+      function cancelAutoPeek() {
+        if (autoPeekAnimationId !== null) {
+          cancelAnimationFrame(autoPeekAnimationId);
+          autoPeekAnimationId = null;
+        }
+      }
+
       function onStart(e: MouseEvent | TouchEvent) {
         cancelAutoPeek();
         dismissHint();
@@ -238,30 +227,26 @@ const waUrl = getWhatsAppUrl(ctaMessage);
 
       function onMove(e: MouseEvent | TouchEvent) {
         if (!isDragging) return;
-        e.preventDefault();
+        if (e.cancelable) e.preventDefault();
         setPosition(getPosFromEvent(e));
       }
 
       function onEnd() {
-        if (isDragging) {
-          isDragging = false;
-          container.classList.remove('is-dragging');
-        }
+        if (!isDragging) return;
+        isDragging = false;
+        container.classList.remove('is-dragging');
       }
 
-      // Touch Events (passive: false to prevent scrolling while dragging)
       handle.addEventListener('touchstart', onStart, { passive: true });
       window.addEventListener('touchmove', onMove, { passive: false });
       window.addEventListener('touchend', onEnd);
       window.addEventListener('touchcancel', onEnd);
 
-      // Mouse Events
       handle.addEventListener('mousedown', onStart);
       container.addEventListener('mousedown', onStart);
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onEnd);
 
-      // Keyboard Accessibility
       handle.addEventListener('keydown', (e: KeyboardEvent) => {
         cancelAutoPeek();
         dismissHint();
@@ -280,28 +265,18 @@ const waUrl = getWhatsAppUrl(ctaMessage);
         }
       });
 
-      // Auto-Peek Sweep Animation (Apple-Grade Fluid Demo)
-      function cancelAutoPeek() {
-        if (autoPeekAnimationId !== null) {
-          cancelAnimationFrame(autoPeekAnimationId);
-          autoPeekAnimationId = null;
-        }
-      }
-
       function runAutoPeekSweep() {
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (prefersReducedMotion || hasInteracted) return;
 
-        const duration = 2200; // ms
+        const duration = 1800;
         const startTime = performance.now();
 
         function sweepStep(now: number) {
           if (hasInteracted) return;
           const elapsed = now - startTime;
           const progress = Math.min(1, elapsed / duration);
-
-          // Sine-wave oscillation centered around 50% with amplitude 26%
-          const offset = Math.sin(progress * Math.PI * 2) * 26 * Math.sin(progress * Math.PI);
+          const offset = Math.sin(progress * Math.PI * 2) * 20 * Math.sin(progress * Math.PI);
           setPosition(50 - offset);
 
           if (progress < 1) {
@@ -315,7 +290,7 @@ const waUrl = getWhatsAppUrl(ctaMessage);
         autoPeekAnimationId = requestAnimationFrame(sweepStep);
       }
 
-      // Trigger auto-peek once when entering viewport
+      // Single demo sweep on first viewport entry; stops immediately on interaction.
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -325,7 +300,7 @@ const waUrl = getWhatsAppUrl(ctaMessage);
             }
           });
         },
-        { threshold: 0.3 }
+        { threshold: 0.35 }
       );
 
       observer.observe(container);
@@ -342,77 +317,56 @@ const waUrl = getWhatsAppUrl(ctaMessage);
 </script>
 
 <style>
-  /* ========================================================
-     Before-After Card Shell & Layout
-     ======================================================== */
-  .ba-card-wrapper {
-    background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-    border: 1px solid #E2E8F0;
-    border-radius: 24px;
-    padding: 32px 32px 28px 32px;
-    box-shadow: 0 16px 48px -12px rgba(13, 25, 43, 0.08);
-    margin-bottom: 50px;
-    position: relative;
-    overflow: hidden;
+  .ba-block {
+    width: 100%;
   }
 
-  /* Header Block */
-  .ba-header-block {
-    text-align: center;
-    max-width: 680px;
-    margin: 0 auto 28px auto;
+  .ba-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 32px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
   }
 
-  .ba-kicker-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(34, 65, 109, 0.08);
-    color: var(--bina-navy, #22416D);
-    padding: 6px 14px;
-    border-radius: 999px;
+  .ba-index-label {
+    display: block;
     font-family: 'Archivo', sans-serif;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 1.5px;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    margin-bottom: 12px;
+    color: #22416D;
+    margin-bottom: 6px;
   }
 
-  .kicker-icon {
-    color: #0099FF;
-  }
-
-  .ba-main-title {
-    font-family: 'Titillium Web', 'Archivo', sans-serif;
-    font-size: clamp(22px, 3.2vw, 32px);
-    font-weight: 700;
-    color: #0D192B;
-    line-height: 1.25;
-    margin-bottom: 8px;
-    letter-spacing: -0.01em;
-  }
-
-  .ba-sub-title {
+  .ba-heading {
     font-family: 'Archivo', sans-serif;
-    font-size: 15px;
-    color: #64748B;
-    margin-bottom: 0;
-    line-height: 1.5;
+    font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.25;
+    margin: 0;
+    letter-spacing: -0.02em;
   }
 
-  /* ========================================================
-     Interactive Comparison Canvas (GPU-Accelerated)
-     ======================================================== */
+  .ba-lead {
+    font-size: 14.5px;
+    color: #475569;
+    line-height: 1.6;
+    max-width: 44ch;
+    margin: 0;
+  }
+
   .ba-slider-container {
     --slider-pos: 50%;
     position: relative;
     width: 100%;
-    border-radius: 18px;
+    border-radius: 10px;
     overflow: hidden;
-    box-shadow: 0 12px 36px -8px rgba(13, 25, 43, 0.2);
-    border: 1px solid rgba(226, 232, 240, 0.8);
-    background-color: #0D192B;
+    border: 1px solid #CBD5E1;
+    background-color: #0F172A;
     user-select: none;
     -webkit-user-select: none;
     cursor: ew-resize;
@@ -422,16 +376,13 @@ const waUrl = getWhatsAppUrl(ctaMessage);
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
-    max-height: 580px;
+    max-height: 600px;
     overflow: hidden;
   }
 
   .ba-layer {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     overflow: hidden;
   }
 
@@ -454,57 +405,43 @@ const waUrl = getWhatsAppUrl(ctaMessage);
     pointer-events: none;
   }
 
-  /* Floating Glass Badges */
-  .ba-floating-badge {
+  /* Compact high-contrast solid labels anchored at opposing corners so narrow phones never collide */
+  .ba-tag {
     position: absolute;
-    top: 20px;
+    top: 14px;
     z-index: 5;
-    padding: 7px 16px;
-    border-radius: 999px;
+    padding: 5px 12px;
+    border-radius: 4px;
     font-family: 'Archivo', sans-serif;
     font-size: 11.5px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     pointer-events: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    line-height: 1.2;
   }
 
-  .badge-before {
-    left: 20px;
-    background: rgba(13, 25, 43, 0.78);
-    color: #F1F5F9;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+  .ba-tag-before {
+    left: 14px;
+    background-color: rgba(15, 23, 42, 0.88);
+    color: #F8FAFC;
+    border: 1px solid rgba(255, 255, 255, 0.22);
   }
 
-  .badge-after {
-    right: 20px;
-    background: rgba(13, 25, 43, 0.85);
+  .ba-tag-after {
+    right: 14px;
+    background-color: #22416D;
     color: #FFFFFF;
-    border: 1px solid rgba(0, 210, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.28);
   }
 
-  .badge-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background-color: #00D2FF;
-    box-shadow: 0 0 8px #00D2FF;
-  }
-
-  /* Split Drag Handle */
   .ba-handle {
     position: absolute;
     top: 0;
     bottom: 0;
     left: var(--slider-pos, 50%);
     transform: translateX(-50%);
-    width: 44px;
+    width: 48px;
     z-index: 10;
     display: flex;
     align-items: center;
@@ -512,7 +449,16 @@ const waUrl = getWhatsAppUrl(ctaMessage);
     cursor: ew-resize;
     touch-action: none;
     will-change: left;
+  }
+
+  .ba-handle:focus-visible {
     outline: none;
+  }
+
+  .ba-handle:focus-visible .ba-knob {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 3px;
+    background-color: #22416D;
   }
 
   .ba-line {
@@ -521,214 +467,135 @@ const waUrl = getWhatsAppUrl(ctaMessage);
     bottom: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 2.5px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, #FFFFFF 30%, #00D2FF 70%, rgba(255,255,255,0.4) 100%);
-    box-shadow: 0 0 10px rgba(0, 210, 255, 0.8), 0 0 20px rgba(0, 0, 0, 0.5);
+    width: 2px;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.35);
     pointer-events: none;
   }
 
   .ba-knob {
     position: relative;
     z-index: 2;
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    background: rgba(8, 20, 38, 0.92);
+    background-color: #0F172A;
     border: 2px solid #FFFFFF;
     color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5), 0 0 14px rgba(0, 210, 255, 0.6);
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-                border-color 0.25s ease,
-                box-shadow 0.25s ease;
+    gap: 1px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.38);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
   }
 
   .ba-slider-container.is-dragging .ba-knob,
-  .ba-handle:hover .ba-knob,
-  .ba-handle:focus-visible .ba-knob {
-    transform: scale(1.14);
-    border-color: #00D2FF;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6), 0 0 22px rgba(0, 210, 255, 0.9);
+  .ba-handle:hover .ba-knob {
+    transform: scale(1.08);
+    background-color: #22416D;
   }
 
-  .ba-knob .arrow-left,
-  .ba-knob .arrow-right {
-    transition: transform 0.2s ease;
-  }
-
-  .ba-slider-container.is-dragging .arrow-left {
-    transform: translateX(-1px);
-  }
-  .ba-slider-container.is-dragging .arrow-right {
-    transform: translateX(1px);
-  }
-
-  /* Interaction Tooltip Hint */
-  .ba-interaction-hint {
+  .ba-hint {
     position: absolute;
-    bottom: 24px;
+    bottom: 14px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 6;
-    background: rgba(8, 20, 38, 0.85);
+    z-index: 12;
+    background-color: rgba(15, 23, 42, 0.86);
     color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     padding: 6px 14px;
-    border-radius: 999px;
+    border-radius: 4px;
     font-family: 'Archivo', sans-serif;
     font-size: 12px;
     font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    white-space: nowrap;
     pointer-events: none;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-    transition: opacity 0.3s ease;
-    animation: hintPulse 2.5s infinite ease-in-out;
+    transition: opacity 0.25s ease;
   }
 
-  @keyframes hintPulse {
-    0%, 100% {
-      transform: translateX(-50%) scale(1);
-      opacity: 0.9;
-    }
-    50% {
-      transform: translateX(-50%) scale(1.05);
-      opacity: 1;
-    }
-  }
-
-  /* ========================================================
-     Project Specs & Direct Action Footer
-     ======================================================== */
-  .ba-specs-footer {
+  .ba-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    padding-top: 24px;
-    margin-top: 10px;
+    gap: 20px;
     flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #E2E8F0;
   }
 
-  .ba-specs-grid {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    flex-wrap: wrap;
+  .ba-spec-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px 24px;
+    margin: 0;
     flex: 1;
   }
 
-  .spec-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  .ba-spec-cell {
+    min-width: 0;
   }
 
-  .spec-icon {
-    color: var(--theme-color, #22416D);
-    flex-shrink: 0;
-  }
-
-  .spec-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.25;
-  }
-
-  .spec-label {
+  .ba-spec-dt {
     font-family: 'Archivo', sans-serif;
     font-size: 11px;
-    font-weight: 500;
-    color: #64748B;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  .spec-value {
-    font-family: 'Archivo', sans-serif;
-    font-size: 13.5px;
     font-weight: 700;
-    color: #1E293B;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #475569;
+    margin-bottom: 3px;
   }
 
-  /* WhatsApp CTA Button */
-  .ba-cta-action {
-    flex-shrink: 0;
+  .ba-spec-dd {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0F172A;
+    margin: 0;
+    line-height: 1.4;
   }
 
-  .ba-wa-cta-btn {
+  .ba-wa-btn {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    background: linear-gradient(135deg, #22416D 0%, #152B4B 100%);
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    background-color: #00705B;
     color: #FFFFFF !important;
-    padding: 12px 24px;
-    border-radius: 999px;
     font-family: 'Archivo', sans-serif;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    box-shadow: 0 4px 16px rgba(34, 65, 109, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                background 0.3s ease;
-    will-change: transform;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
   }
 
-  .ba-wa-cta-btn:hover {
-    background: linear-gradient(135deg, #1d3960 0%, #0d1a2d 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(34, 65, 109, 0.35);
+  .ba-wa-btn:hover {
+    background-color: #005A49;
   }
 
-  .ba-wa-cta-btn:active {
-    transform: scale(0.97) translateY(1px);
-    transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+  .ba-wa-btn:focus-visible {
+    outline: 3px solid #22416D;
+    outline-offset: 3px;
   }
 
-  .btn-wa-icon {
-    color: #25D366;
-    flex-shrink: 0;
-  }
-
-  .btn-arrow {
-    transition: transform 0.2s ease;
-  }
-
-  .ba-wa-cta-btn:hover .btn-arrow {
-    transform: translate(2px, -2px);
-  }
-
-  /* ========================================================
-     Responsive Media Queries
-     ======================================================== */
-  @media (max-width: 991px) {
-    .ba-card-wrapper {
-      padding: 24px 20px 20px 20px;
-      border-radius: 20px;
+  @media (max-width: 767px) {
+    .ba-head {
+      gap: 8px;
+      margin-bottom: 16px;
     }
-    .ba-specs-footer {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 20px;
+
+    .ba-spec-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
     }
-    .ba-specs-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
-    .ba-wa-cta-btn {
+
+    .ba-wa-btn {
       width: 100%;
-      justify-content: center;
     }
   }
 
@@ -736,24 +603,25 @@ const waUrl = getWhatsAppUrl(ctaMessage);
     .ba-viewport {
       aspect-ratio: 4 / 3;
     }
-    .ba-floating-badge {
-      top: 12px;
-      padding: 5px 12px;
-      font-size: 10px;
+
+    .ba-tag {
+      top: 10px;
+      padding: 4px 9px;
+      font-size: 10.5px;
     }
-    .badge-before {
-      left: 12px;
+
+    .ba-tag-before {
+      left: 10px;
     }
-    .badge-after {
-      right: 12px;
+
+    .ba-tag-after {
+      right: 10px;
     }
-    .ba-knob {
-      width: 36px;
-      height: 36px;
-    }
-    .ba-specs-grid {
-      grid-template-columns: 1fr;
-      gap: 12px;
+
+    .ba-hint {
+      bottom: 10px;
+      font-size: 11px;
+      padding: 5px 10px;
     }
   }
 
@@ -761,11 +629,9 @@ const waUrl = getWhatsAppUrl(ctaMessage);
     .ba-layer-before,
     .ba-handle,
     .ba-knob,
-    .ba-wa-cta-btn {
+    .ba-hint,
+    .ba-wa-btn {
       transition: none !important;
-    }
-    .ba-interaction-hint {
-      animation: none !important;
     }
   }
 </style>

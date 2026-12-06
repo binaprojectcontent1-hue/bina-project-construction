@@ -2,6 +2,7 @@
 import { getSiteSettings } from '@lib/siteSettingsService';
 import { Icon } from 'astro-icon/components';
 import { getLangFromUrl, useTranslations, getLocalizedPath } from '@i18n/utils';
+import logoWebp from '@assets/images/logo.webp';
 
 const siteConfig = await getSiteSettings();
 
@@ -19,7 +20,7 @@ const filteredSocials = siteConfig.socials.filter(
     <!-- Header Drawer -->
     <div class="d-flex align-items-center justify-content-between mb-35 pb-25 border-bottom">
       <a href={getLocalizedPath('/', currentLang)} class="d-inline-block">
-        <img src="/assets/img/logo.svg" alt="Bina Project Logo" width="180" height="63" />
+        <img src={logoWebp.src} alt="Bina Project Logo" width="180" height="63" loading="lazy" decoding="async" />
       </a>
       <button class="modern-close-btn sideMenuCls" aria-label={currentLang === 'en' ? 'Close Menu' : 'Tutup Menu'}>
         <Icon name="solar:close-circle-linear" width="22" height="22" />

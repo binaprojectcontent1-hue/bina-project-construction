@@ -3,6 +3,7 @@ import { getSiteSettings } from '@lib/siteSettingsService';
 import { Icon } from 'astro-icon/components';
 import { getLangFromUrl, useTranslations, getLocalizedPath } from '@i18n/utils';
 import LanguageSwitcher from '@components/LanguageSwitcher.astro';
+import logoWebp from '@assets/images/logo.webp';
 
 const siteConfig = await getSiteSettings();
 
@@ -25,58 +26,58 @@ const navItems = [
 });
 ---
 
-<header class="modern-header">
-  <!--============================== Minimal Top Bar ==============================-->
-  <div class="header-top-bar d-none d-lg-block" id="headerTopBar">
-    <div class="container">
-      <div class="d-flex justify-content-between align-items-center position-relative">
-        <div class="top-bar-left">
-          <ul class="top-info-list mb-0">
-            <li class="d-inline-flex align-items-center">
-              <a 
-                href={siteConfig.contact.whatsappUrl} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                class="top-link d-inline-flex align-items-center"
-              >
-                <Icon name="simple-icons:whatsapp" width="16" height="16" class="text-theme me-2" />
-                <span>{siteConfig.contact.phoneDisplay} {t('topbar.chatOnly')}</span>
-              </a>
-            </li>
-            <li class="separator">|</li>
-            <li class="d-inline-flex align-items-center">
-              <span class="top-tagline">{t('topbar.tagline')}</span>
-            </li>
-          </ul>
+{/* Minimal Top Bar - scrolls away naturally so only navbar stays sticky */}
+<div class="header-top-bar d-none d-lg-block" id="headerTopBar" role="region" aria-label={currentLang === 'en' ? 'Contact information' : 'Informasi kontak'}>
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center position-relative">
+      <div class="top-bar-left">
+        <ul class="top-info-list mb-0">
+          <li class="d-inline-flex align-items-center">
+            <a 
+              href={siteConfig.contact.whatsappUrl} 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="top-link d-inline-flex align-items-center"
+            >
+              <Icon name="simple-icons:whatsapp" width="16" height="16" class="text-theme me-2" />
+              <span>{siteConfig.contact.phoneDisplay} {t('topbar.chatOnly')}</span>
+            </a>
+          </li>
+          <li class="separator">|</li>
+          <li class="d-inline-flex align-items-center">
+            <span class="top-tagline">{t('topbar.tagline')}</span>
+          </li>
+        </ul>
+      </div>
+      <div class="top-bar-right">
+        <div class="top-social-links">
+          {siteConfig.socials.map((social) => (
+            <a
+              target="_blank"
+              href={social.url}
+              aria-label={social.label}
+              class="social-circle"
+              rel="noopener noreferrer"
+            >
+              <Icon name={social.icon} width="13" height="13" />
+            </a>
+          ))}
         </div>
-        <div class="top-bar-right">
-          <div class="top-social-links">
-            {siteConfig.socials.map((social) => (
-              <a
-                target="_blank"
-                href={social.url}
-                aria-label={social.label}
-                class="social-circle"
-                rel="noopener noreferrer"
-              >
-                <Icon name={social.icon} width="13" height="13" />
-              </a>
-            ))}
-          </div>
-          <button 
-            type="button" 
-            class="top-bar-close-btn" 
-            id="closeTopBar"
-            aria-label={currentLang === 'en' ? "Close top bar" : "Tutup top bar"}
-            title={currentLang === 'en' ? "Close" : "Tutup"}
-          >
-            <Icon name="solar:close-circle-linear" width="18" height="18" />
-          </button>
-        </div>
+        <button 
+          type="button" 
+          class="top-bar-close-btn" 
+          id="closeTopBar"
+          aria-label={currentLang === 'en' ? "Close top bar" : "Tutup top bar"}
+          title={currentLang === 'en' ? "Close" : "Tutup"}
+        >
+          <Icon name="solar:close-circle-linear" width="18" height="18" />
+        </button>
       </div>
     </div>
   </div>
+</div>
 
+<header class="modern-header">
   <!--============================== Main Glassmorphism Navbar ==============================-->
   <div class="main-navbar-sticky" id="mainNavbarSticky">
     <div class="container-fluid px-3 px-xl-4 px-xxl-5" style="max-width: 1440px;">
@@ -85,7 +86,7 @@ const navItems = [
         <div class="navbar-logo">
           <a href={getLocalizedPath('/', currentLang)} class="d-flex align-items-center">
             <img
-              src="/assets/img/logo.svg"
+              src={logoWebp.src}
               alt="Bina Project Logo"
               width="195"
               height="68"
@@ -145,6 +146,10 @@ const navItems = [
   }
 
   /* Top Bar */
+  :global(html.bina-topbar-hidden) .header-top-bar {
+    display: none !important;
+  }
+
   .header-top-bar {
     background-color: #F8FAFC;
     border-bottom: 1px solid #E2E8F0;
@@ -264,30 +269,19 @@ const navItems = [
   .main-navbar-sticky {
     position: sticky;
     top: 0;
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.75);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-    transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-                border-color 0.4s ease;
+    transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.3s ease;
     z-index: 100;
   }
 
-  .navbar-inner {
-    transition: padding 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
   .main-navbar-sticky.is-scrolled {
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.99);
     box-shadow: 0 10px 30px rgba(13, 25, 43, 0.08);
     border-bottom-color: rgba(226, 232, 240, 0.9);
-  }
-
-  .main-navbar-sticky.is-scrolled .navbar-inner {
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
   }
 
   .navbar-logo img {
@@ -349,7 +343,11 @@ const navItems = [
       padding: 3px;
     }
     .nav-pill-item {
-      padding: 6px 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .shadcn-cta-btn {
+      padding: 9px 14px;
       font-size: 12.5px;
     }
   }
@@ -366,6 +364,8 @@ const navItems = [
     text-decoration: none;
     display: inline-flex;
     align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
     border: 1.5px solid var(--theme-color, #22416D);
     box-shadow: 0 2px 8px rgba(34, 65, 109, 0.15);
     transition: background-color 0.2s ease, border-color 0.2s ease;
@@ -431,38 +431,99 @@ const navItems = [
     background: #F8FAFC;
     border-color: #CBD5E1;
   }
-</style>
 
-<script>
-  // Top Bar Close Functionality
-  function initHeaderTopBar() {
-    const closeBtn = document.getElementById('closeTopBar');
-    const topBar = document.getElementById('headerTopBar');
-    
-    if (closeBtn && topBar) {
-      closeBtn.addEventListener('click', () => {
-        topBar.classList.add('hidden');
-        localStorage.setItem('topBarHidden', 'true');
-      });
-      
-      if (localStorage.getItem('topBarHidden') === 'true') {
-        topBar.classList.add('hidden');
-      }
+  /* Responsive Header Logo & Navbar Density */
+  @media (max-width: 1199px) {
+    .navbar-logo img {
+      width: 172px;
+      height: auto;
     }
   }
 
-  // Sticky Navbar Scroll Condensation Effect (Apple Fluid)
+  @media (max-width: 991px) {
+    .navbar-logo img {
+      width: 158px;
+      height: auto;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .navbar-logo img {
+      width: 132px;
+      height: auto;
+    }
+    .mobile-toggle-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header-top-bar,
+    .top-bar-close-btn,
+    .main-navbar-sticky,
+    .navbar-logo img,
+    .mobile-toggle-btn {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  // Top Bar Close Functionality (Instant pre-paint suppression via html.bina-topbar-hidden)
+  function initHeaderTopBar() {
+    const closeBtn = document.getElementById('closeTopBar');
+    const topBar = document.getElementById('headerTopBar');
+    if (!topBar) return;
+
+    let isHidden = false;
+    try {
+      isHidden = localStorage.getItem('topBarHidden') === 'true';
+    } catch (_) {
+      isHidden = false;
+    }
+
+    if (isHidden) {
+      document.documentElement.classList.add('bina-topbar-hidden');
+      topBar.classList.add('hidden');
+    }
+
+    if (closeBtn && topBar.dataset.topBarBound !== 'true') {
+      topBar.dataset.topBarBound = 'true';
+      closeBtn.addEventListener('click', () => {
+        topBar.classList.add('hidden');
+        try {
+          localStorage.setItem('topBarHidden', 'true');
+        } catch (_) {}
+
+        let finalized = false;
+        const finalizeHide = () => {
+          if (finalized) return;
+          finalized = true;
+          document.documentElement.classList.add('bina-topbar-hidden');
+        };
+        topBar.addEventListener('transitionend', finalizeHide, { once: true });
+        window.setTimeout(finalizeHide, 850);
+      });
+    }
+  }
+
+  // Sticky Navbar Scroll Condensation Effect (Composited state toggle only)
   function initStickyNavbar() {
     const navbar = document.getElementById('mainNavbarSticky');
-    if (!navbar) return;
+    if (!navbar || navbar.dataset.stickyBound === 'true') return;
+    navbar.dataset.stickyBound = 'true';
 
     let ticking = false;
+    let isScrolled = false;
+
     const updateNavbar = () => {
-      const scrollY = window.scrollY || window.pageYOffset || 0;
-      if (scrollY > 20) {
-        navbar.classList.add('is-scrolled');
-      } else {
-        navbar.classList.remove('is-scrolled');
+      const next = (window.scrollY || window.pageYOffset || 0) > 20;
+      if (next !== isScrolled) {
+        isScrolled = next;
+        navbar.classList.toggle('is-scrolled', next);
       }
       ticking = false;
     };
@@ -474,12 +535,7 @@ const navItems = [
       }
     }, { passive: true });
 
-    // Sync with Lenis if active
-    if ((window as any).lenis) {
-      (window as any).lenis.on('scroll', updateNavbar);
-    }
-
-    updateNavbar();
+    window.requestAnimationFrame(updateNavbar);
   }
 
   function initHeader() {

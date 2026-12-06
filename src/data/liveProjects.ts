@@ -12,6 +12,7 @@ export const FALLBACK_LIVE_PROJECTS: LiveProject[] = [
     lng: 112.6580,
     image_url: 'https://images.unsplash.com/photo-1590381105924-c72589b9ef3f?q=80&w=800&auto=format&fit=crop',
     is_active: true,
+    updated_at: '2026-12-03T09:30:00Z',
   },
   {
     id: 'sample-2',
@@ -24,6 +25,7 @@ export const FALLBACK_LIVE_PROJECTS: LiveProject[] = [
     lng: 112.5350,
     image_url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=800&auto=format&fit=crop',
     is_active: true,
+    updated_at: '2026-12-02T14:15:00Z',
   },
   {
     id: 'sample-3',
@@ -36,6 +38,7 @@ export const FALLBACK_LIVE_PROJECTS: LiveProject[] = [
     lng: 112.6300,
     image_url: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?q=80&w=800&auto=format&fit=crop',
     is_active: true,
+    updated_at: '2026-12-04T08:00:00Z',
   },
   {
     id: 'sample-4',
@@ -48,5 +51,6 @@ export const FALLBACK_LIVE_PROJECTS: LiveProject[] = [
     lng: 112.6900,
     image_url: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=800&auto=format&fit=crop',
     is_active: true,
+    updated_at: '2026-11-30T11:45:00Z',
   },
 ];

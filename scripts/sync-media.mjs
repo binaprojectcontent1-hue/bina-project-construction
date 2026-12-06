@@ -103,19 +103,10 @@ async function syncMedia() {
 
 async function minifyAssets() {
   try {
-    const { transformSync } = await import('esbuild');
-
-    // Minify style.css
-    const cssPath = path.resolve('public/assets/css/style.css');
-    const cssMinPath = path.resolve('public/assets/css/style.min.css');
-    if (fs.existsSync(cssPath)) {
-      const rawCss = fs.readFileSync(cssPath, 'utf-8');
-      const minifiedCss = transformSync(rawCss, { loader: 'css', minify: true });
-      fs.writeFileSync(cssMinPath, minifiedCss.code);
-      console.log(`⚡ [Asset Minify] style.min.css generated (${Math.round(minifiedCss.code.length / 1024)} KB).`);
-    }
+    const { optimizeCSS } = await import('./optimize-css.mjs');
+    await optimizeCSS();
   } catch (err) {
-    console.warn('⚠️ [Asset Minify] Minification skipped:', err.message);
+    console.warn('⚠️ [Asset Minify] Purge & minification skipped:', err.message);
   }
 }
 
@@ -123,39 +114,45 @@ async function optimizeMediaImages() {
   try {
     const sharpModule = await import('sharp');
     const sharp = sharpModule.default || sharpModule;
-    const portfolioDir = path.resolve('public/media/portfolio');
-    if (!fs.existsSync(portfolioDir)) return;
+    const mediaFolders = [
+      { name: 'portfolio', maxWidth: 800, minBytes: 60 * 1024 },
+      { name: 'blog', maxWidth: 1280, minBytes: 90 * 1024 },
+    ];
 
-    const files = fs.readdirSync(portfolioDir);
     let optimizedCount = 0;
     let savedBytes = 0;
 
-    for (const file of files) {
-      const filePath = path.join(portfolioDir, file);
-      if (!/\.(jpe?g|png)$/i.test(file)) continue;
+    for (const folderCfg of mediaFolders) {
+      const targetDir = path.resolve('public/media', folderCfg.name);
+      if (!fs.existsSync(targetDir)) continue;
 
-      const stat = fs.statSync(filePath);
-      // If file is > 60 KB, compress and resize to max width 800
-      if (stat.size > 60 * 1024) {
-        const rawBuffer = fs.readFileSync(filePath);
-        const image = sharp(rawBuffer);
-        const meta = await image.metadata();
+      const files = fs.readdirSync(targetDir);
 
-        if (meta.width && meta.width > 800) {
-          const buffer = await sharp(rawBuffer)
-            .resize({ width: 800, withoutEnlargement: true })
-            .jpeg({ quality: 78, mozjpeg: true })
-            .toBuffer();
+      for (const file of files) {
+        const filePath = path.join(targetDir, file);
+        if (!/\.(jpe?g|png)$/i.test(file)) continue;
 
-          if (buffer.length < stat.size) {
-            savedBytes += (stat.size - buffer.length);
-            fs.writeFileSync(filePath, buffer);
-            optimizedCount++;
+        const stat = fs.statSync(filePath);
+        if (stat.size > folderCfg.minBytes) {
+          const rawBuffer = fs.readFileSync(filePath);
+          const image = sharp(rawBuffer);
+          const meta = await image.metadata();
 
-            // Also update dist if it exists
-            const distPath = path.resolve('dist/media/portfolio', file);
-            if (fs.existsSync(path.dirname(distPath))) {
-              fs.writeFileSync(distPath, buffer);
+          if (meta.width && meta.width > folderCfg.maxWidth) {
+            const buffer = await sharp(rawBuffer)
+              .resize({ width: folderCfg.maxWidth, withoutEnlargement: true })
+              .jpeg({ quality: 80, mozjpeg: true })
+              .toBuffer();
+
+            if (buffer.length < stat.size) {
+              savedBytes += stat.size - buffer.length;
+              fs.writeFileSync(filePath, buffer);
+              optimizedCount++;
+
+              const distPath = path.resolve('dist/media', folderCfg.name, file);
+              if (fs.existsSync(path.dirname(distPath))) {
+                fs.writeFileSync(distPath, buffer);
+              }
             }
           }
         }

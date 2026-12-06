@@ -46,6 +46,7 @@ const CATEGORY_TRANSLATIONS: Record<string, { id: string; en: string }> = {
   'kitchen set': { id: 'Kitchen Set', en: 'Kitchen Set' },
   developer: { id: 'Developer', en: 'Housing Development' },
   waterproofing: { id: 'Waterproofing', en: 'Specialist Waterproofing' },
+  'tips & panduan': { id: 'Tips & Panduan', en: 'Tips & Guides' },
 };
 
 export function getCategoryLabel(category: string | undefined, lang: Language): string {

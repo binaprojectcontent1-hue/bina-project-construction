@@ -3,14 +3,18 @@ import { getSiteSettings } from '@lib/siteSettingsService';
 import { Icon } from 'astro-icon/components';
 import { createWhatsAppUrl } from '@utils/whatsapp';
 import { getLangFromUrl, useTranslations, getLocalizedPath } from '@i18n/utils';
+import logoWhiteWebp from '@assets/images/logo-white.webp';
+import constructionPhoto from '@assets/images/normal/process_stage3_construction.jpg';
+import '@styles/footer-parallax.css';
 
 const siteConfig = await getSiteSettings();
 const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
 const t = useTranslations(currentLang);
 const currentYear = new Date().getFullYear();
 
 const quickLinks = [
-  { name: t('nav.home'), href: getLocalizedPath('/', currentLang) },
+  { name: isEn ? 'Home' : 'Beranda', href: getLocalizedPath('/', currentLang) },
   { name: t('nav.about'), href: getLocalizedPath('/about', currentLang) },
   { name: t('nav.portfolio'), href: getLocalizedPath('/portfolio', currentLang) },
   { name: t('nav.liveProjects'), href: `${getLocalizedPath('/about', currentLang)}#proyek-berjalan` },
@@ -18,20 +22,20 @@ const quickLinks = [
   { name: t('nav.careers'), href: 'https://karir.binaproject.id' },
   { name: 'Bio Link', href: 'https://bio.binaproject.id' },
   { name: t('nav.contact'), href: getLocalizedPath('/contact', currentLang) },
-  { name: currentLang === 'en' ? 'Terms & Conditions' : 'Syarat & Ketentuan', href: getLocalizedPath('/syarat-ketentuan', currentLang) },
+  { name: isEn ? 'Terms & Conditions' : 'Syarat & Ketentuan', href: getLocalizedPath('/syarat-ketentuan', currentLang) },
 ];
 
-const servicesList = currentLang === 'en' ? [
+const servicesList = isEn ? [
   { name: 'Planning Drawings', href: getLocalizedPath('/contact', currentLang) },
   { name: 'Area Siteplan Drawings', href: getLocalizedPath('/contact', currentLang) },
   { name: 'Cost Estimation (BOQ/RAB)', href: getLocalizedPath('/contact', currentLang) },
   { name: 'Geoelectric Soil Testing', href: getLocalizedPath('/contact', currentLang) },
   { name: 'Structural Calculations', href: getLocalizedPath('/contact', currentLang) },
-  { name: 'Residential/Commercial Building Renovation', href: getLocalizedPath('/contact', currentLang) },
-  { name: 'Housing/Commercial Area Development', href: getLocalizedPath('/portfolio', currentLang) },
+  { name: 'Residential & Building Renovation', href: getLocalizedPath('/contact', currentLang) },
+  { name: 'Housing & Commercial Development', href: getLocalizedPath('/portfolio', currentLang) },
   { name: 'Leakage Repair', href: getLocalizedPath('/contact', currentLang) },
   { name: 'Waterproofing Works', href: getLocalizedPath('/contact', currentLang) },
-  { name: 'PBG/SLF Permit Processing', href: getLocalizedPath('/contact', currentLang) },
+  { name: 'PBG / SLF Permit Processing', href: getLocalizedPath('/contact', currentLang) },
   { name: '3D Model Making', href: getLocalizedPath('/contact', currentLang) },
 ] : [
   { name: 'Gambar Perencanaan', href: '/contact' },
@@ -39,226 +43,390 @@ const servicesList = currentLang === 'en' ? [
   { name: 'Pembuatan RAB', href: '/contact' },
   { name: 'Uji Tanah Geolistrik', href: '/contact' },
   { name: 'Perhitungan Struktur', href: '/contact' },
-  { name: 'Renovasi Rumah Tinggal/Gedung Bertingkat', href: '/contact' },
-  { name: 'Pembangunan Kawasan Perumahan/Komersial', href: '/portfolio' },
+  { name: 'Renovasi Rumah & Gedung', href: '/contact' },
+  { name: 'Pembangunan Perumahan & Komersial', href: '/portfolio' },
   { name: 'Perbaikan Kebocoran', href: '/contact' },
   { name: 'Pekerjaan Waterproofing', href: '/contact' },
-  { name: 'Pengurusan PBG/SLF', href: '/contact' },
+  { name: 'Pengurusan PBG / SLF', href: '/contact' },
   { name: 'Pembuatan Maket', href: '/contact' },
 ];
 
-const waFooterMessage = currentLang === 'en'
+const waFooterMessage = isEn
   ? 'Hello Bina Project Team, I would like to consult on my building project and cost estimation.'
   : 'Halo Tim Arsitek Bina Project, saya ingin konsultasi rencana proyek konstruksi/interior dan estimasi RAB gratis.';
+
+const mainWaHref = createWhatsAppUrl({
+  customMessage: waFooterMessage,
+  whatsappNumber: siteConfig.contact.whatsappNumber,
+});
 ---
 
-<footer class="modern-footer">
-  <!--============================== Top Callout Strip (shadcn Style) ==============================-->
-  <div class="footer-callout-wrapper">
-    <div class="container">
-      <div class="footer-callout-card">
-        <div class="row align-items-center justify-content-between gy-4">
-          <div class="col-lg-7">
-            <h3 class="callout-title mb-2">
-              {currentLang === 'en' ? 'Safe Solution, Building Your Dream Space' : 'Solusi Aman Membangun Ruang Impian Anda'}
-            </h3>
-            <p class="callout-desc mb-0">
-              {currentLang === 'en' 
-                ? 'Discuss design concepts, land surveys and budget calculations with no commitment costs upfront with Bina Project Team.'
-                : 'Diskusikan konsep desain, survey lokasi lahan dan kalkulasi anggaran tanpa biaya komitmen di awal Bersama Tim Bina Project'
-              }
-            </p>
-          </div>
-          <div class="col-lg-auto">
-            <a
-              href={createWhatsAppUrl({ customMessage: waFooterMessage, whatsappNumber: siteConfig.contact.whatsappNumber })}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="footer-cta-btn"
-            >
-              <Icon name="simple-icons:whatsapp" width="20" height="20" class="me-2" />
-              <span>{t('footer.ctaButton')}</span>
-              <Icon name="solar:arrow-right-up-linear" width="16" height="16" class="ms-2 arrow-icon" />
-            </a>
-          </div>
-        </div>
+<footer
+  class="modern-footer ft-parallax-footer"
+  id="footer"
+  data-wa-number={siteConfig.contact.whatsappNumber}
+  data-wa-fallback={waFooterMessage}
+>
+  <!-- Top Atmospheric Building Construction Parallax Stage -->
+  <div class="ft-stage">
+    <div class="ft-parallax-canvas" aria-hidden="true">
+      <div class="ft-layer ft-layer--sky" data-ft-layer="sky"></div>
+
+      <div class="ft-layer ft-layer--photo" data-ft-layer="photo">
+        <img
+          src={constructionPhoto.src}
+          alt=""
+          width={constructionPhoto.width}
+          height={constructionPhoto.height}
+          loading="lazy"
+          decoding="async"
+          class="ft-construction-photo"
+        />
+      </div>
+
+      <!-- Distant Horizon Multi-Story Structural Frames & Twin Cranes -->
+      <div class="ft-layer ft-layer--skyline" data-ft-layer="skyline">
+        <svg class="ft-svg-skyline" viewBox="0 0 1440 420" fill="none" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="ft-bldg-far" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E3B68" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#0A1320" stop-opacity="0.96" />
+            </linearGradient>
+          </defs>
+          <!-- Distant left structure under concrete pour -->
+          <path d="M40 420V215H170V178H255V420H40Z" fill="url(#ft-bldg-far)" />
+          <g stroke="#84ACDF" stroke-opacity="0.2" stroke-width="1">
+            <line x1="60" y1="215" x2="60" y2="410" />
+            <line x1="115" y1="215" x2="115" y2="410" />
+            <line x1="170" y1="178" x2="170" y2="410" />
+            <line x1="212" y1="178" x2="212" y2="410" />
+            <line x1="40" y1="255" x2="255" y2="255" />
+            <line x1="40" y1="295" x2="255" y2="295" />
+            <line x1="40" y1="335" x2="255" y2="335" />
+          </g>
+          <!-- Distant far-left utility crane -->
+          <g stroke="#84ACDF" stroke-opacity="0.24" stroke-width="1.3">
+            <line x1="212" y1="178" x2="212" y2="88" />
+            <line x1="224" y1="178" x2="224" y2="96" />
+            <line x1="138" y1="100" x2="365" y2="100" />
+            <line x1="218" y1="88" x2="152" y2="100" />
+            <line x1="218" y1="88" x2="345" y2="100" />
+            <line x1="315" y1="100" x2="315" y2="162" stroke-dasharray="3 3" />
+          </g>
+          <!-- Center low horizon building massing -->
+          <path d="M310 420V285H445V260H605V305H835V255H985V295H1140V420H310Z" fill="#0E1D34" fill-opacity="0.72" />
+          <g stroke="#84ACDF" stroke-opacity="0.14" stroke-width="1">
+            <line x1="470" y1="260" x2="470" y2="395" />
+            <line x1="515" y1="260" x2="515" y2="395" />
+            <line x1="560" y1="260" x2="560" y2="395" />
+            <line x1="870" y1="255" x2="870" y2="395" />
+            <line x1="920" y1="255" x2="920" y2="395" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Foreground Architectural Frame, Scaffolding & Main Tower Crane -->
+      <div class="ft-layer ft-layer--crane" data-ft-layer="foreground">
+        <svg class="ft-svg-crane" viewBox="0 0 1440 460" fill="none" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="ft-steel-tower" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#22416D" stop-opacity="0.88" />
+              <stop offset="100%" stop-color="#0A1320" stop-opacity="1" />
+            </linearGradient>
+          </defs>
+
+          <!-- Left Foreground Architectural Frame In Progress -->
+          <g>
+            <rect x="0" y="250" width="196" height="210" fill="url(#ft-steel-tower)" />
+            <g stroke="#84ACDF" stroke-opacity="0.32" stroke-width="1.2">
+              <line x1="0" y1="286" x2="196" y2="286" />
+              <line x1="0" y1="322" x2="196" y2="322" />
+              <line x1="0" y1="358" x2="196" y2="358" />
+              <line x1="48" y1="250" x2="48" y2="450" />
+              <line x1="98" y1="250" x2="98" y2="450" />
+              <line x1="148" y1="250" x2="148" y2="450" />
+              <!-- Exposed rebar rods on top slab -->
+              <line x1="18" y1="234" x2="18" y2="250" />
+              <line x1="48" y1="230" x2="48" y2="250" />
+              <line x1="98" y1="230" x2="98" y2="250" />
+              <line x1="148" y1="232" x2="148" y2="250" />
+              <line x1="194" y1="226" x2="194" y2="250" />
+            </g>
+          </g>
+
+          <!-- Right Main Multi-Story Building Core + Scaffolding -->
+          <g>
+            <rect x="1120" y="184" width="320" height="276" fill="url(#ft-steel-tower)" />
+            <g stroke="#84ACDF" stroke-opacity="0.35" stroke-width="1.2">
+              <line x1="1120" y1="224" x2="1440" y2="224" />
+              <line x1="1120" y1="264" x2="1440" y2="264" />
+              <line x1="1120" y1="304" x2="1440" y2="304" />
+              <line x1="1120" y1="344" x2="1440" y2="344" />
+              <line x1="1175" y1="184" x2="1175" y2="450" />
+              <line x1="1245" y1="184" x2="1245" y2="450" />
+              <line x1="1315" y1="184" x2="1315" y2="450" />
+              <line x1="1385" y1="184" x2="1385" y2="450" />
+              <!-- Cross bracing scaffolding -->
+              <line x1="1120" y1="224" x2="1175" y2="264" stroke-opacity="0.22" />
+              <line x1="1175" y1="224" x2="1120" y2="264" stroke-opacity="0.22" />
+              <line x1="1120" y1="264" x2="1175" y2="304" stroke-opacity="0.22" />
+              <line x1="1175" y1="264" x2="1120" y2="304" stroke-opacity="0.22" />
+            </g>
+            <!-- Warm occupied floor interior site worklights -->
+            <rect x="1192" y="236" width="36" height="16" rx="2" fill="#F59E0B" fill-opacity="0.28" />
+            <rect x="1264" y="276" width="36" height="16" rx="2" fill="#84ACDF" fill-opacity="0.28" />
+            <rect x="1334" y="236" width="36" height="16" rx="2" fill="#84ACDF" fill-opacity="0.22" />
+          </g>
+
+          <!-- Main Foreground Tower Crane (Right) -->
+          <g stroke="#84ACDF" stroke-opacity="0.58" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Vertical mast truss -->
+            <line x1="1064" y1="68" x2="1064" y2="450" />
+            <line x1="1088" y1="68" x2="1088" y2="450" />
+            <line x1="1064" y1="100" x2="1088" y2="124" stroke-opacity="0.42" />
+            <line x1="1088" y1="124" x2="1064" y2="148" stroke-opacity="0.42" />
+            <line x1="1064" y1="148" x2="1088" y2="172" stroke-opacity="0.42" />
+            <line x1="1088" y1="172" x2="1064" y2="196" stroke-opacity="0.42" />
+            <line x1="1064" y1="196" x2="1088" y2="220" stroke-opacity="0.42" />
+            <line x1="1088" y1="220" x2="1064" y2="244" stroke-opacity="0.42" />
+            <line x1="1064" y1="244" x2="1088" y2="268" stroke-opacity="0.42" />
+            <line x1="1088" y1="268" x2="1064" y2="292" stroke-opacity="0.42" />
+            <!-- Apex tower peak & counter-jib -->
+            <path d="M1064 68L1076 32L1088 68" />
+            <line x1="1076" y1="32" x2="800" y2="74" stroke-opacity="0.44" stroke-width="1.25" />
+            <line x1="1076" y1="32" x2="1224" y2="74" stroke-opacity="0.44" stroke-width="1.25" />
+            <!-- Horizontal jib & boom truss -->
+            <line x1="775" y1="74" x2="1238" y2="74" />
+            <line x1="785" y1="88" x2="1230" y2="88" stroke-opacity="0.48" />
+            <!-- Counterweight block -->
+            <rect x="1188" y="88" width="44" height="22" rx="3" fill="#22416D" stroke="#84ACDF" stroke-opacity="0.6" />
+            <!-- Cab -->
+            <rect x="1044" y="88" width="22" height="18" rx="3" fill="#162947" stroke="#84ACDF" stroke-opacity="0.65" />
+            <!-- Trolley + suspended steel load -->
+            <rect x="862" y="88" width="20" height="8" rx="2" fill="#84ACDF" fill-opacity="0.7" />
+            <line x1="872" y1="96" x2="872" y2="188" stroke-opacity="0.55" stroke-dasharray="4 3" />
+            <path d="M864 188H880L872 199Z" fill="#84ACDF" fill-opacity="0.6" />
+            <!-- Crane safety beacon lights -->
+            <circle cx="1076" cy="29" r="3.5" fill="#F59E0B" stroke="none" />
+            <circle cx="776" cy="74" r="3" fill="#F59E0B" stroke="none" />
+          </g>
+        </svg>
       </div>
     </div>
-  </div>
 
-  <!--============================== Main 4-Column Bento Area ==============================-->
-  <div class="footer-main-area">
+    <div class="ft-horizon-fade" aria-hidden="true"></div>
+
     <div class="container">
-      <div class="row gy-5 justify-content-between">
-        <!-- Col 1: Brand & Profile -->
-        <div class="col-lg-4 col-md-6">
-          <div class="footer-col pe-xl-4">
-            <div class="footer-logo mb-25">
-              <a href={getLocalizedPath('/', currentLang)} class="d-inline-block">
-                <img src="/assets/img/logo.svg" alt="Bina Project Logo" width="200" height="70" class="logo-brightness" />
-              </a>
-            </div>
-            <p class="footer-bio mb-25">
-              {currentLang === 'en'
-                ? 'A professional company in planning design, interior contractor,'
-                : 'Perusahaan profesional yang bergerak di bidang'
-              }<br />
-              {currentLang === 'en'
-                ? 'construction contractor, and guaranteed waterproofing.'
-                : 'desain perencanaan, kontraktor interior,'
-              }<br />
-              {currentLang === 'en'
-                ? ''
-                : 'kontraktor konstruksi dan waterproofing dengan'
-              }<br />
-              {currentLang === 'en'
-                ? ''
-                : 'garansi'
-              }
-            </p>
-            <div class="footer-social-row">
-              {siteConfig.socials.map((social) => (
-                <a
-                  target="_blank"
-                  href={social.url}
-                  aria-label={social.label}
-                  class="footer-social-circle"
-                  rel="noopener noreferrer"
-                >
-                  <Icon name={social.icon} width="16" height="16" />
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
+      <div class="ft-hero-inner">
+        <p class="ft-eyebrow">
+          <span class="ft-eyebrow-dot" aria-hidden="true"></span>
+          <span>{isEn ? 'DESIGN & GENERAL CONTRACTOR' : 'ARSITEKTUR & KONTRAKTOR BANGUNAN'}</span>
+        </p>
 
-        <!-- Col 2: Navigasi Cepat -->
-        <div class="col-lg-2 col-md-6 col-sm-6 col-12">
-          <div class="footer-col">
-            <h4 class="footer-col-title mb-25">{t('footer.quickLinks')}</h4>
-            <ul class="footer-link-list p-0 m-0">
-              {quickLinks.map((nav, index) => (
-                <li>
-                  <a href={nav.href} class="footer-link">
-                    <Icon name="solar:alt-arrow-right-linear" width="14" height="14" class="link-chevron me-2" />
-                    <span>{index === 0 && currentLang === 'id' ? 'Beranda' : nav.name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <h2 class="ft-slogan">
+          {isEn ? 'Safe Solutions to Build Your Dream Space' : 'Solusi Aman Membangun Ruang Impian'}
+        </h2>
 
-        <!-- Col 3: Jasa Layanan -->
-        <div class="col-lg-3 col-md-6 col-sm-6 col-12">
-          <div class="footer-col">
-            <h4 class="footer-col-title mb-25">{currentLang === 'en' ? 'Services' : 'Jasa Layanan'}</h4>
-            <ul class="footer-link-list p-0 m-0">
-              {servicesList.map((service) => (
-                <li>
-                  <a href={service.href} class="footer-link">
-                    <Icon name="solar:alt-arrow-right-linear" width="14" height="14" class="link-chevron me-2" />
-                    <span>{service.name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <p class="ft-subtitle">
+          {t('footer.ctaDesc')}
+        </p>
 
-        <!-- Col 4: Informasi Kontak & Status -->
-        <div class="col-lg-3 col-md-6">
-          <div class="footer-col">
-            <h4 class="footer-col-title mb-25">{currentLang === 'en' ? 'Contact Us' : 'Kontak Kami'}</h4>
-            <div class="footer-contact-cards">
-              <!-- Address -->
-              <a href={siteConfig.contact.googleMapsUrl} target="_blank" rel="noopener noreferrer" class="footer-contact-card">
-                <div class="contact-card-icon">
-                  <Icon name="solar:map-point-linear" width="16" height="16" />
-                </div>
-                <div>
-                  <span class="contact-card-label">{currentLang === 'en' ? 'Office' : 'Kantor'}</span>
-                  <p class="contact-card-value mb-0">{siteConfig.contact.address}</p>
-                </div>
-              </a>
-
-              <!-- Phone / WhatsApp -->
-              <a href={siteConfig.contact.whatsappUrl} target="_blank" rel="noopener noreferrer" class="footer-contact-card">
-                <div class="contact-card-icon">
-                  <Icon name="simple-icons:whatsapp" width="16" height="16" />
-                </div>
-                <div>
-                  <span class="contact-card-label">WhatsApp</span>
-                  <p class="contact-card-value mb-0">{siteConfig.contact.phoneDisplay}</p>
-                </div>
-              </a>
-
-              <!-- Email -->
-              <a href={`mailto:${siteConfig.contact.email}`} class="footer-contact-card">
-                <div class="contact-card-icon">
-                  <Icon name="solar:letter-linear" width="16" height="16" />
-                </div>
-                <div>
-                  <span class="contact-card-label">Email</span>
-                  <p class="contact-card-value mb-0">{siteConfig.contact.email}</p>
-                </div>
-              </a>
-
-               <!-- Jam Operasional -->
-               <div class="footer-contact-card">
-                 <div class="contact-card-icon">
-                   <Icon name="solar:clock-circle-linear" width="16" height="16" />
-                 </div>
-                 <div>
-                   <span class="contact-card-label">{t('footer.officeHoursTitle')}</span>
-                   {currentLang === 'en' ? (
-                     <>
-                       <p class="contact-card-value mb-0">Monday - Saturday: 08.00 - 16.00 WIB</p>
-                       <p class="contact-card-value mb-0">Sunday / Public Holidays: Closed</p>
-                     </>
-                   ) : (
-                     <>
-                       <p class="contact-card-value mb-0">Hari Senin – Sabtu: 08.00-16.00 WIB</p>
-                       <p class="contact-card-value mb-0">Hari Minggu / Tanggal Merah: Libur</p>
-                     </>
-                   )}
-                 </div>
-               </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!--============================== Bottom Copyright Bar ==============================-->
-  <div class="footer-copyright-bar">
-    <div class="container">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2">
-          <p class="copyright-text mb-0">
-            &copy; {currentYear} Bina Project.
-          </p>
-          <span class="recency-pill d-inline-flex align-items-center">
-            <span class="recency-pulse me-1.5" aria-hidden="true"></span>
-            <span class="recency-label">
-              {currentLang === 'en' ? 'Updated: ' : 'Pembaruan: '}
-              <time datetime={new Date().toISOString().split('T')[0]}>
-                {new Date().toLocaleDateString(currentLang === 'en' ? 'en-US' : 'id-ID', { month: 'long', year: 'numeric' })}
-              </time>
+        <div class="ft-cta-actions">
+          <a
+            href={mainWaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="ft-cta-pill"
+          >
+            <Icon name="simple-icons:whatsapp" width="19" height="19" aria-hidden="true" />
+            <span>{t('footer.ctaButton')}</span>
+            <span class="ft-cta-badge" aria-hidden="true">
+              <Icon name="solar:arrow-right-up-linear" width="18" height="18" />
             </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lower Unified Deep-Navy Multi-Column Directory -->
+  <div class="ft-body">
+    <div class="container">
+      <div class="ft-grid">
+        <!-- Column 1: Brand Statement, Quick Consultation Form & Socials -->
+        <div class="ft-brand-col">
+          <a href={getLocalizedPath('/', currentLang)} class="ft-logo-link" aria-label="Bina Project Home">
+            <img
+              src={logoWhiteWebp.src}
+              alt="Bina Project Logo"
+              width={logoWhiteWebp.width}
+              height={logoWhiteWebp.height}
+              loading="lazy"
+              decoding="async"
+              class="ft-logo-img"
+            />
+          </a>
+
+          <p class="ft-about-text">
+            {t('footer.about')}
+          </p>
+
+          <form class="ft-wa-form" id="ftWaQuickForm" novalidate>
+            <label for="ftWaQuickInput" class="ft-wa-label">
+              {isEn ? 'Quick WhatsApp project inquiry' : 'Tanya estimasi cepat via WhatsApp'}
+            </label>
+            <div class="ft-wa-pill">
+              <input
+                type="text"
+                id="ftWaQuickInput"
+                name="projectNote"
+                class="ft-wa-input"
+                maxlength="240"
+                autocomplete="off"
+                placeholder={isEn ? 'E.g. 2-story house build in Malang...' : 'Misal: Bangun rumah 2 lantai di Malang...'}
+              />
+              <button
+                type="submit"
+                class="ft-wa-submit"
+                aria-label={isEn ? 'Send inquiry to WhatsApp' : 'Kirim pertanyaan ke WhatsApp'}
+              >
+                <Icon name="solar:arrow-right-linear" width="18" height="18" aria-hidden="true" />
+              </button>
+            </div>
+            <p class="ft-wa-status" id="ftWaStatus" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="ft-social-row" aria-label={isEn ? 'Social Media' : 'Media Sosial'}>
+            {siteConfig.socials.map((social) => (
+              <a
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
+                class="ft-social-link"
+              >
+                <Icon name={social.icon} width="17" height="17" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <!-- Column 2: Quick Links -->
+        <nav aria-label={t('footer.quickLinks')}>
+          <h3 class="ft-col-title">{t('footer.quickLinks')}</h3>
+          <ul class="ft-link-list">
+            {quickLinks.map((nav) => (
+              <li>
+                <a href={nav.href} class="ft-nav-link">
+                  {nav.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <!-- Column 3: Construction & Architectural Services -->
+        <nav aria-label={t('footer.services')}>
+          <h3 class="ft-col-title">{t('footer.services')}</h3>
+          <ul class="ft-link-list">
+            {servicesList.map((service) => (
+              <li>
+                <a href={service.href} class="ft-nav-link">
+                  {service.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <!-- Column 4: Direct Studio Contact & Operating Hours -->
+        <div>
+          <h3 class="ft-col-title">{isEn ? 'Contact Studio' : 'Kontak Kami'}</h3>
+          <ul class="ft-contact-list">
+            <li class="ft-contact-item">
+              <span class="ft-contact-icon" aria-hidden="true">
+                <Icon name="solar:map-point-linear" width="17" height="17" />
+              </span>
+              <div class="ft-contact-meta">
+                <span class="ft-contact-label">{isEn ? 'Studio Office' : 'Kantor Studio'}</span>
+                <a
+                  href={siteConfig.contact.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ft-contact-val"
+                >
+                  {siteConfig.contact.address}
+                </a>
+              </div>
+            </li>
+
+            <li class="ft-contact-item">
+              <span class="ft-contact-icon" aria-hidden="true">
+                <Icon name="simple-icons:whatsapp" width="16" height="16" />
+              </span>
+              <div class="ft-contact-meta">
+                <span class="ft-contact-label">WhatsApp</span>
+                <a
+                  href={siteConfig.contact.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ft-contact-val"
+                >
+                  {siteConfig.contact.phoneDisplay}
+                </a>
+              </div>
+            </li>
+
+            <li class="ft-contact-item">
+              <span class="ft-contact-icon" aria-hidden="true">
+                <Icon name="solar:letter-linear" width="17" height="17" />
+              </span>
+              <div class="ft-contact-meta">
+                <span class="ft-contact-label">Email</span>
+                <a href={`mailto:${siteConfig.contact.email}`} class="ft-contact-val">
+                  {siteConfig.contact.email}
+                </a>
+              </div>
+            </li>
+
+            <li class="ft-contact-item">
+              <span class="ft-contact-icon" aria-hidden="true">
+                <Icon name="solar:clock-circle-linear" width="17" height="17" />
+              </span>
+              <div class="ft-contact-meta">
+                <span class="ft-contact-label">{t('footer.officeHoursTitle')}</span>
+                <span class="ft-contact-val">{t('footer.officeHoursDays')}</span>
+                <span class="ft-hours-sub">{t('footer.officeHoursHolidays')}</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Legal & Copyright Bar -->
+  <div class="ft-bottom-bar">
+    <div class="container">
+      <div class="ft-bottom-inner">
+        <div class="ft-copy-group">
+          <p class="ft-copy-text">
+            &copy; {currentYear} Bina Project. {t('footer.rights')}
+          </p>
+          <span class="ft-region-pill">
+            <span class="ft-region-dot" aria-hidden="true"></span>
+            <span>Malang &amp; Surabaya, Jawa Timur</span>
           </span>
         </div>
-        <div class="copyright-links d-flex align-items-center gap-4">
-          <a href={getLocalizedPath('/syarat-ketentuan', currentLang)} class="bottom-link">
-            {currentLang === 'en' ? 'Terms & Conditions' : 'Syarat & Ketentuan'}
+
+        <div class="ft-legal-links">
+          <a href={getLocalizedPath('/syarat-ketentuan', currentLang)} class="ft-legal-link">
+            {isEn ? 'Terms & Conditions' : 'Syarat & Ketentuan'}
           </a>
-          <span class="link-dot">•</span>
-          <a href={getLocalizedPath('/about', currentLang)} class="bottom-link">
+          <a href={getLocalizedPath('/about', currentLang)} class="ft-legal-link">
             {t('nav.about')}
           </a>
-          <span class="link-dot">•</span>
-          <a href={getLocalizedPath('/contact', currentLang)} class="bottom-link">
+          <a href={getLocalizedPath('/contact', currentLang)} class="ft-legal-link">
             {t('nav.contact')}
           </a>
         </div>
@@ -267,294 +435,95 @@ const waFooterMessage = currentLang === 'en'
   </div>
 </footer>
 
-<style>
-  .modern-footer {
-    position: relative;
-    background: var(--bina-gradient-dark, linear-gradient(180deg, #0D192B 0%, #0A1320 100%));
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    color: #94A3B8;
-    overflow: hidden;
-  }
+<script>
+  function initFooterExperience() {
+    const footerEl = document.getElementById('footer') as HTMLElement | null;
+    if (!footerEl || footerEl.dataset.ftInitialized === 'true') return;
+    footerEl.dataset.ftInitialized = 'true';
 
-  .footer-callout-wrapper,
-  .footer-main-area,
-  .footer-copyright-bar {
-    position: relative;
-    z-index: 2;
-  }
+    // 1. Viewport-gated construction parallax engine (GPU translate3d via --ft-parallax)
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let isVisible = false;
+    let rafId = 0;
 
-  /* Top Callout Strip */
-  .footer-callout-wrapper {
-    padding-top: 60px;
-    padding-bottom: 20px;
-  }
+    const updateParallax = () => {
+      rafId = 0;
+      if (reducedMotionQuery.matches) {
+        footerEl.style.setProperty('--ft-parallax', '0px');
+        return;
+      }
+      const rect = footerEl.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const progress = Math.min(Math.max((vh - rect.top) / (vh + Math.min(rect.height, 640)), 0), 1);
+      const offsetPx = ((progress - 0.5) * 92).toFixed(2);
+      footerEl.style.setProperty('--ft-parallax', `${offsetPx}px`);
+    };
 
-  .footer-callout-card {
-    background: rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius-xl, 24px);
-    padding: 35px 45px;
-    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.3);
-  }
+    const onScrollOrResize = () => {
+      if (!isVisible || rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateParallax);
+    };
 
-  .callout-title {
-    color: #FFFFFF;
-    font-size: clamp(20px, 2.2vw, 26px);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  .callout-desc {
-    color: #94A3B8;
-    font-size: 15px;
-    line-height: 1.6;
-    max-width: 600px;
-  }
-
-  .footer-cta-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #008069;
-    color: #FFFFFF !important;
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.04em;
-    padding: 14px 26px;
-    border-radius: var(--radius-full, 9999px);
-    text-decoration: none;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 4px 20px rgba(0, 128, 105, 0.35);
-  }
-
-  .footer-cta-btn:hover {
-    background-color: #075E54;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0, 128, 105, 0.5);
-    color: #FFFFFF !important;
-  }
-
-  .arrow-icon {
-    transition: transform 0.3s ease;
-  }
-
-  .footer-cta-btn:hover .arrow-icon {
-    transform: translate(2px, -2px);
-  }
-
-  /* Main Area */
-  .footer-main-area {
-    padding-top: 40px;
-    padding-bottom: 60px;
-  }
-
-  .footer-col-title {
-    color: #FFFFFF;
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    position: relative;
-    display: inline-block;
-  }
-
-  .footer-bio {
-    font-size: 14px;
-    line-height: 1.7;
-    color: #94A3B8;
-    white-space: pre-wrap;
-  }
-
-  .logo-brightness {
-    filter: brightness(0) invert(1);
-    opacity: 0.95;
-  }
-
-  /* Social Icons */
-  .footer-social-row {
-    display: flex;
-    gap: 10px;
-  }
-
-  .footer-social-circle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #CBD5E1;
-    transition: all 0.25s ease;
-  }
-
-  .footer-social-circle:hover {
-    background: var(--bina-gold, #F68A0A);
-    border-color: var(--bina-gold, #F68A0A);
-    color: #FFFFFF;
-    transform: translateY(-3px);
-  }
-
-  /* Links */
-  .footer-link-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .footer-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    color: #94A3B8;
-    font-size: 14px;
-    text-decoration: none;
-    transition: all 0.2s ease;
-  }
-
-  .link-chevron {
-    color: var(--bina-gold, #F68A0A);
-    transition: transform 0.2s ease;
-    opacity: 0.7;
-  }
-
-  .footer-link:hover {
-    color: #FFFFFF;
-    transform: translateX(4px);
-  }
-
-  .footer-link:hover .link-chevron {
-    opacity: 1;
-    transform: translateX(2px);
-  }
-
-  /* Contact Cards */
-  .footer-contact-cards {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .footer-contact-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 12px 14px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 12px;
-    color: inherit;
-    text-decoration: none;
-    transition: all 0.25s ease;
-  }
-
-  .footer-contact-card:hover {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.15);
-    color: #FFFFFF;
-  }
-
-  .contact-card-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: rgba(246, 138, 10, 0.12);
-    color: var(--bina-gold, #F68A0A);
-    flex-shrink: 0;
-  }
-
-  .contact-card-label {
-    display: block;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #64748B;
-    font-weight: 600;
-    margin-bottom: 2px;
-  }
-
-  .contact-card-value {
-    font-size: 13px;
-    font-weight: 500;
-    color: #CBD5E1;
-    line-height: 1.4;
-  }
-
-  /* Copyright Bar */
-  .footer-copyright-bar {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 24px 0;
-    font-size: 13px;
-  }
-
-  .copyright-text {
-    color: #64748B;
-  }
-
-  .copyright-text strong {
-    color: #94A3B8;
-  }
-
-  .bottom-link {
-    color: #64748B;
-    text-decoration: none;
-    transition: color 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 4px 6px;
-  }
-
-  .bottom-link:hover {
-    color: #F8FAFC;
-  }
-
-  .link-dot {
-    color: #334155;
-    font-size: 10px;
-  }
-
-  .recency-pill {
-    background: rgba(56, 189, 248, 0.08);
-    border: 1px solid rgba(56, 189, 248, 0.2);
-    border-radius: 9999px;
-    padding: 2px 10px;
-    font-size: 11.5px;
-    color: #94A3B8;
-  }
-
-  .recency-pulse {
-    width: 6px;
-    height: 6px;
-    background-color: #10B981;
-    border-radius: 50%;
-    display: inline-block;
-    box-shadow: 0 0 6px #10B981;
-  }
-
-  .recency-label time {
-    color: #CBD5E1;
-    font-weight: 500;
-  }
-
-  @media (max-width: 991px) {
-    .footer-callout-card {
-      padding: 28px 24px;
-      text-align: center;
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            isVisible = entry.isIntersecting;
+            if (isVisible) {
+              updateParallax();
+            }
+          }
+        },
+        { rootMargin: '120px 0px' }
+      );
+      observer.observe(footerEl);
+    } else {
+      isVisible = true;
+      updateParallax();
     }
-    .callout-desc {
-      margin: 0 auto;
-    }
-    .footer-callout-card .col-lg-auto {
-      margin-top: 10px;
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    reducedMotionQuery.addEventListener('change', updateParallax);
+
+    // 2. Quick WhatsApp inquiry pill form
+    const waForm = document.getElementById('ftWaQuickForm') as HTMLFormElement | null;
+    const waInput = document.getElementById('ftWaQuickInput') as HTMLInputElement | null;
+    const waStatus = document.getElementById('ftWaStatus') as HTMLElement | null;
+
+    if (waForm && waInput) {
+      waForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawNote = waInput.value.replace(/[\u0000-\u001F\u007F-\u009F]/g, '').trim();
+        const waNumber = (footerEl.dataset.waNumber || '6281335335304').replace(/[^0-9]/g, '');
+        const fallbackMsg = footerEl.dataset.waFallback || 'Halo Tim Bina Project, saya ingin konsultasi proyek.';
+        const finalMsg = rawNote
+          ? (document.documentElement.lang === 'en'
+              ? `Hello Bina Project Team, I would like to inquire about: ${rawNote}`
+              : `Halo Tim Arsitek Bina Project, saya ingin konsultasi rencana proyek: ${rawNote}`)
+          : fallbackMsg;
+
+        const targetUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(finalMsg)}`;
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+
+        if (typeof (window as any).trackLead === 'function') {
+          (window as any).trackLead('whatsapp', 'footer_quick_inquiry');
+        }
+
+        if (waStatus) {
+          waStatus.textContent =
+            document.documentElement.lang === 'en'
+              ? 'Opening WhatsApp consultation...'
+              : 'Membuka WhatsApp konsultasi...';
+        }
+      });
     }
   }
-</style>
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFooterExperience);
+  } else {
+    initFooterExperience();
+  }
+  document.addEventListener('astro:page-load', initFooterExperience);
+</script>

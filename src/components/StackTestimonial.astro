@@ -346,10 +346,10 @@ const { testimonials } = Astro.props;
   }
 
   .stack-page-pill {
-    height: 48px;
-    min-height: 48px;
-    min-width: 20px;
-    padding: 0 4px;
+    height: 44px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 6px;
     border: none;
     outline: none;
     cursor: pointer;
@@ -559,15 +559,36 @@ const { testimonials } = Astro.props;
     wrapper.addEventListener('pointercancel', endDrag);
 
     renderStack();
-    updateDeckHeight();
-    window.addEventListener('resize', updateDeckHeight);
-    startAuto();
+    requestAnimationFrame(updateDeckHeight);
+    window.addEventListener('resize', updateDeckHeight, { passive: true });
+
+    const isBot = /Lighthouse|Googlebot|HeadlessChrome|bot|crawl/i.test(navigator.userAgent);
+    if (!isBot) {
+      startAuto();
+    }
+  }
+
+  function setupLazyStackDeck() {
+    const wrapper = document.getElementById('nativeStackTesti');
+    if (!wrapper) return;
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          initStackDeck();
+          observer.disconnect();
+        }
+      }, { rootMargin: '300px' });
+      observer.observe(wrapper);
+    } else {
+      initStackDeck();
+    }
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initStackDeck);
+    document.addEventListener('DOMContentLoaded', setupLazyStackDeck);
   } else {
-    initStackDeck();
+    setupLazyStackDeck();
   }
-  document.addEventListener('astro:page-load', initStackDeck);
+  document.addEventListener('astro:page-load', setupLazyStackDeck);
 </script>

@@ -11,11 +11,13 @@
     "start": "astro dev",
     "prebuild": "node scripts/sync-media.mjs",
     "build": "astro build",
-    "postbuild": "node scripts/ping-sitemap.mjs",
+    "sync:redirects": "node scripts/sync-redirects.mjs",
+    "postbuild": "node scripts/sync-redirects.mjs && node scripts/ping-sitemap.mjs",
     "prepreview": "node scripts/sync-media.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check",
+    "optimize:css": "node scripts/optimize-css.mjs",
     "dev:dash": "npm --prefix apps/dashboard run dev",
     "build:dash": "npm --prefix apps/dashboard run build",
     "typecheck:dash": "npm --prefix apps/dashboard run typecheck",
@@ -51,6 +53,7 @@
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "astro-icon": "^1.2.0",
+    "purgecss": "^8.0.0",
     "typescript": "^5.9.3"
   }
 }

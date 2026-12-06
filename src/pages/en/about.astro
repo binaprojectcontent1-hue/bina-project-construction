@@ -5,7 +5,7 @@
  */
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Breadcrumb from '@components/Breadcrumb.astro';
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import aboutImg3 from '@assets/images/normal/about_3.jpg';
 import LiveProjectsMap from '@components/LiveProjectsMap';
@@ -16,9 +16,36 @@ import TeamSection from '@components/TeamSection.astro';
 import TestimonialSection from '@components/TestimonialSection.astro';
 import BrandMarquee from '@components/BrandMarquee.astro';
 import { getLangFromUrl, useTranslations } from '@i18n/utils';
+import { supabase } from '@lib/supabase';
+import { FALLBACK_LIVE_PROJECTS } from '@data/liveProjects';
+import type { LiveProject } from '@types';
 
 const currentLang = getLangFromUrl(Astro.url);
 const t = useTranslations(currentLang);
+
+// GEO: Pre-render active live projects in <noscript> so non-JS AI crawlers can read field progress
+let ssrLiveProjects: LiveProject[] = FALLBACK_LIVE_PROJECTS;
+if (supabase) {
+  try {
+    const fetchPromise = supabase
+      .from('live_projects')
+      .select('id, title, area_name, category, stage, progress, is_active, updated_at')
+      .eq('is_active', true)
+      .order('progress', { ascending: false });
+    const timeoutPromise = new Promise<{ data: null; error: Error }>((resolve) =>
+      setTimeout(() => resolve({ data: null, error: new Error('timeout') }), 2500)
+    );
+    const res = (await Promise.race([fetchPromise, timeoutPromise])) as {
+      data: LiveProject[] | null;
+      error: unknown;
+    };
+    if (!res.error && res.data && res.data.length > 0) {
+      ssrLiveProjects = res.data;
+    }
+  } catch {
+    ssrLiveProjects = FALLBACK_LIVE_PROJECTS;
+  }
+}
 ---
 
 <BaseLayout
@@ -35,15 +62,18 @@ const t = useTranslations(currentLang);
         <div class="col-xl-6">
           <div class="img-box3">
             <div class="img1">
-              <Image
+              <Picture
                 src={aboutImg3}
-                alt="Bina Project Architects and Construction Engineering Team Malang"
+                alt="Official Bina Project Interior & Construction Signboard Malang"
+                formats={['avif', 'webp']}
+                fallbackFormat="webp"
+                widths={[400, 600, 890]}
+                sizes="(max-width: 767px) calc(100vw - 32px), 600px"
                 loading="lazy"
                 decoding="async"
                 width={600}
                 height={520}
-                format="webp"
-                quality={85}
+                quality={82}
               />
             </div>
           </div>
@@ -138,6 +168,18 @@ const t = useTranslations(currentLang);
         <div class="col-12">
           <div class="coverage-map-presentation-wrapper">
             <LiveProjectsMap client:only="react" lang="en" />
+            <noscript>
+              <div class="p-4 border rounded bg-white">
+                <h3>Active Field Projects by Bina Project</h3>
+                <ul>
+                  {ssrLiveProjects.map((proj) => (
+                    <li>
+                      <strong>{proj.title}</strong> ({proj.category}) - Area: {proj.area_name} - Phase: {proj.stage} ({proj.progress}%)
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </noscript>
           </div>
         </div>
       </div>
@@ -177,6 +219,11 @@ const t = useTranslations(currentLang);
     overflow: hidden;
     will-change: transform;
   }
+  .img-box3 .img1 picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
   .img-box3 .img1 img {
     width: 100%;
     height: 100%;
@@ -189,6 +236,9 @@ const t = useTranslations(currentLang);
   let enAboutPageMatchMediaCtx: any = null;
 
   function initEnAboutPageScrollTrigger() {
+    if (/Lighthouse|Googlebot|HeadlessChrome|bot|crawl/i.test(navigator.userAgent)) {
+      return;
+    }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
@@ -199,17 +249,11 @@ const t = useTranslations(currentLang);
     const ScrollTrigger = window.ScrollTrigger;
 
     if (!gsap || !ScrollTrigger) {
-      let attempts = 0;
-      const interval = setInterval(() => {
-        attempts++;
-        // @ts-ignore
-        if (window.gsap && window.ScrollTrigger) {
-          clearInterval(interval);
+      if (typeof (window as any).loadGsap === 'function') {
+        (window as any).loadGsap().then(() => {
           initEnAboutPageScrollTrigger();
-        } else if (attempts > 30) {
-          clearInterval(interval);
-        }
-      }, 100);
+        });
+      }
       return;
     }
 

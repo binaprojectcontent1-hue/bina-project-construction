@@ -64,25 +64,34 @@ export async function checkSlugAvailability(
 export async function record301Redirect(
   oldSlug: string,
   newSlug: string,
-  prefix: 'portfolio' | 'blog'
+  prefix: 'portfolio' | 'blog',
+  includeEn: boolean = false
 ): Promise<{ success: boolean; message?: string }> {
   if (!oldSlug || !newSlug || oldSlug === newSlug || !supabase) {
     return { success: true };
   }
 
-  const sourcePath = `/${prefix}/${oldSlug}`;
-  const targetPath = `/${prefix}/${newSlug}`;
+  const nowIso = new Date().toISOString();
+  const rows = [
+    {
+      source_path: `/${prefix}/${oldSlug}`,
+      target_path: `/${prefix}/${newSlug}/`,
+      status_code: 301,
+      updated_at: nowIso,
+    },
+  ];
+
+  if (includeEn) {
+    rows.push({
+      source_path: `/en/${prefix}/${oldSlug}`,
+      target_path: `/en/${prefix}/${newSlug}/`,
+      status_code: 301,
+      updated_at: nowIso,
+    });
+  }
 
   try {
-    const { error } = await supabase.from('redirects').upsert(
-      {
-        source_path: sourcePath,
-        target_path: targetPath,
-        status_code: 301,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'source_path' }
-    );
+    const { error } = await supabase.from('redirects').upsert(rows, { onConflict: 'source_path' });
 
     if (error) {
       console.error('Failed to record 301 redirect:', error);

@@ -18,10 +18,18 @@ TL;DR: Bina Project adalah kontraktor umum & studio interior di Kota Malang, mel
 - **Email Korespondensi:** binaproject.info@gmail.com
 - **Tautan Google Maps:** https://maps.app.goo.gl/3E54uS2WDg4EPDgL6
 - **Google Business Profile:** https://share.google/bF9i03JuwxrcOQo7y
+- **LinkedIn:** https://linkedin.com/company/bina-project-construction
+- **Rekam Jejak:** 162+ proyek selesai, 16+ proyek aktif berjalan, 10+ tahun pengalaman
 - **Koordinat Global:** Latitude: -7.9498068, Longitude: 112.6088423
 - **Wilayah Operasi (Primary Area):** Kota Malang, Kota Batu, Kabupaten Malang
-- **Wilayah Koridor Jangkauan (Secondary Area):** Pasuruan, Pandaan, Surabaya, Sidoarjo, Kediri, Blitar, Jawa Timur
-- **Jam Operasional:** Senin - Sabtu: 08:00 - 16:00 WIB. Hari Minggu/Libur: Melayani janji temu khusus (appointment only).
+- **Wilayah Koridor Jangkauan (Secondary Area):** Pasuruan, Pandaan, Surabaya, Sidoarjo, Gresik, Kediri, Mojokerto, Jawa Timur
+- **Jam Operasional:** Senin - Sabtu: 08:00 - 16:00 WIB. Hari Minggu/Tanggal Merah: Libur (janji temu khusus terjadwal).
+
+### Tim Inti & Kredensial
+- **Gesang Sudrajad, S.ST., M.M.** (Founder & Owner): Latar belakang Teknik Sipil, pengalaman 10+ tahun memimpin hunian tapak, gedung bertingkat rendah, komersial, dan interior.
+- **Ir. Marhaendra Muslim Bachtiyar, S.T.** (Project Management Specialist): Insinyur Teknik Sipil bersertifikasi profesi yang aktif sejak 2008 menangani rumah tinggal, gedung bertingkat, jalan, jembatan, dan keselamatan K3.
+- **Kuncoro Widiyan Nugroho, S.Ak.** (Financial Specialist): Lulusan Akuntansi berpengalaman di instansi pemerintahan & korporasi yang mengawal transparansi RAB dan arus kas proyek.
+- **Firdhan Choirul Anwar, S.Ikom.** (Digital Marketing Specialist): Pengalaman 5+ tahun di pemasaran digital dan komunikasi klien.
 
 ---
 
@@ -29,7 +37,7 @@ TL;DR: Bina Project adalah kontraktor umum & studio interior di Kota Malang, mel
 
 ## 2. Rincian Layanan & Spesifikasi Teknis
 
-TL;DR: 6 layanan utama — konstruksi rumah/villa/gedung, interior & kitchen set custom, renovasi, waterproofing, desain 3D + RAB, pengembangan properti. Harga: hubungi untuk quote custom setelah survei.
+TL;DR: 11 layanan terpadu dari perencanaan hingga serah terima (Gambar Perencanaan DED, Siteplan, RAB, Uji Tanah Geolistrik, Analisis Struktur, Renovasi, Pembangunan Kawasan/Komersial, Interior & Kitchen Set, Deteksi Kebocoran, Waterproofing Bergaransi, Pengurusan PBG/SLF, dan Maket 3D). Benchmark biaya bangun rumah: Rp 3.750.000 - Rp 8.500.000+/m2 tergantung spesifikasi.
 
 ### A. Konstruksi Bangunan & Bangun Rumah Baru
 - **Cakupan Pekerjaan:**
@@ -42,7 +50,7 @@ TL;DR: 6 layanan utama — konstruksi rumah/villa/gedung, interior & kitchen set
 - **Jenis Bangunan yang Dikerjakan:** Rumah tinggal minimalis tropis, villa peristirahatan di dataran tinggi (Batu/Pandaan), ruko komersial, gedung sekolah/fasilitas pendidikan, dan kantor instansi.
 - **Standar Kerja:** Diawasi langsung oleh site supervisor dan arsitek berlisensi, laporan progres berkala, serta checklist QC multi-tahap.
 - **Estimasi Durasi:** Rumah 1 lantai 60-80 m2: 3-4 bulan. Rumah 2 lantai 100-150 m2: 5-7 bulan. Villa pegunungan 150-200 m2: 6-8 bulan. Gedung komersial 300-500 m2: 8-12 bulan.
-- **Harga:** Hubungi untuk quote custom setelah survei & finalisasi desain. Lihat #how-to-membaca-rab untuk memahami struktur RAB.
+- **Harga:** Benchmark bangun baru Rp 3.750.000 - Rp 4.500.000/m2 (Standar SNI), Rp 4.750.000 - Rp 6.200.000/m2 (Premium Modern Tropis), dan Rp 6.800.000 - Rp 8.500.000+/m2 (Luxury Custom Villa). Nilai final dihitung presisi melalui RAB rinci setelah survei & finalisasi desain.
 - Related: #portfolio-konstruksi, #faq-biaya, #how-to-survei-gratis
 
 ### B. Desain Interior & Custom Kitchen Set Minimalis
@@ -90,7 +98,14 @@ TL;DR: 6 layanan utama — konstruksi rumah/villa/gedung, interior & kitchen set
   - Lembar Rencana Anggaran Biaya (RAB) transparan berformat spreadsheet dengan uraian volume pekerjaan, harga satuan, dan merek material.
 - **Estimasi Durasi:** Konsep desain: 1-2 minggu. DED + RAB: 2-3 minggu. Render 3D: 3-7 hari.
 - **Harga:** Hubungi untuk quote sesuai kompleksitas proyek.
-- Related: #how-to-membaca-rab
+
+### F. Layanan Teknis & Legalitas Pendukung (Geolistrik, Struktur, Siteplan, PBG/SLF & Maket 3D)
+- **Gambar Siteplan Kawasan:** Perencanaan masterplan zonasi lahan, jaringan utilitas, akses jalan, dan lanskap kawasan terpadu.
+- **Uji Tanah Geolistrik & Sondir:** Investigasi daya dukung tanah dan pemetaan potensi air tanah sebelum perhitungan pondasi.
+- **Analisis Struktur Bangunan:** Perhitungan struktur beton bertulang tahan gempa sesuai standar SNI terkini.
+- **Deteksi & Penanganan Kebocoran:** Pelacakan presisi sumber rembesan dak beton, pipa tanam, retak dinding, dan atap.
+- **Pengurusan Legalitas PBG & SLF:** Pendampingan pengurusan izin Persetujuan Bangunan Gedung (PBG) dan Sertifikat Laik Fungsi (SLF).
+- **Pembuatan Maket Arsitektur 3D:** Miniatur arsitektur berskala presisi untuk presentasi proyek perumahan, gedung, dan pameran.
 
 ---
 
@@ -98,7 +113,7 @@ TL;DR: 6 layanan utama — konstruksi rumah/villa/gedung, interior & kitchen set
 
 ## 3. Alur Kerja Proyek (Standard Operating Procedure)
 
-TL;DR: 4 tahap — survei & analisis lokasi, perancangan 3D + RAB, konstruksi dengan pengawasan berkala, serah terima resmi bergaransi.
+TL;DR: 5 tahap terstruktur — konsultasi terarah, survei & analisis lokasi, perancangan 3D/DED + RAB & SPK, konstruksi dengan pengawasan berkala, serta serah terima kunci (BAST) resmi bergaransi.
 
 1. **Tahap 1: Konsultasi Awal (Gratis)**
    - Klien berdiskusi via WhatsApp atau temu fisik untuk mendefinisikan kebutuhan ruang, preferensi estetika, dan anggaran target (budget planning).
@@ -125,7 +140,7 @@ TL;DR: Sistem termin bertahap sesuai progres fisik. Survei Malang Raya 100% grat
 
 - **Sistem Pembayaran:** Sistem termin bertahap berdasarkan pencapaian progres fisik riil di lapangan (misalnya: DP Awal, Termin Pondasi & Struktur, Termin Pasangan Dinding & Atap, Termin Finishing, dan Retensi Garansi). Klien tidak perlu khawatir mengenai risiko dana terbuang tanpa progres fisik.
 - **Biaya Survei:** Wilayah Malang Raya (Kota Malang, Kota Batu, Kabupaten Malang sekitarnya) 100% GRATIS tanpa biaya tersembunyi.
-- **Biaya Jasa Bangun Rumah:** Dihitung berdasarkan volume aktual RAB sesuai spesifikasi material, struktur, dan finishing. Hubungi +62 81-335-335-304 untuk quote custom setelah survei & finalisasi desain. Lihat #how-to-membaca-rab.
+- **Biaya Jasa Bangun Rumah:** Benchmark per m2 mulai Rp 3.750.000 - Rp 4.500.000/m2 (Standar SNI), Rp 4.750.000 - Rp 6.200.000/m2 (Premium Modern Tropis), hingga Rp 6.800.000 - Rp 8.500.000+/m2 (Luxury Custom). Total akhir dihitung transparan dari volume aktual RAB sesuai spesifikasi material dan desain. Hubungi +62 81-335-335-304 untuk penyusunan RAB custom setelah survei.
 - **Biaya Custom Kitchen Set:** Dihitung per meter lari tergantung jenis pelapis (HPL / Duco / Solid Surface) dan hardware. Hubungi untuk quote sesuai kebutuhan. Lihat #material-comparison-table.
 
 ---
@@ -349,13 +364,16 @@ Untuk RAB detail custom: WhatsApp +62 81-335-335-304 (konsultasi & survei GRATIS
 
 ## 6. Portofolio Proyek Terkemuka (Case Studies)
 
-TL;DR: Villa Batu, gedung sekolah SDI Nur Multazam, cafe komersial, hunian Pasuruan, kitchen set custom Malang. Detail: https://binaproject.id/portfolio
+TL;DR: Dokumentasi proyek nyata lintas Jawa Timur (Surabaya, Sidoarjo, Pasuruan, Pandaan, Batu, Malang) hingga Labuan Bajo. Katalog lengkap: https://binaproject.id/portfolio/
 
-1. **Villa Modern Tropis Batu:** Hunian peristirahatan 2 lantai di lereng pegunungan Kota Batu dengan penekanan pada bukaan kaca lebar, teras dek kayu, dan struktur tahan gempa.
-2. **SDI Nur Multazam Malang:** Gedung sarana pendidikan multi-lantai dengan standar keamanan tinggi, koridor sirkulasi lapang, dan ketahanan struktur beban berat.
-3. **Cafe Batu Estetik:** Desain dan pengerjaan interior komersial dengan tata pencahayaan hangat, bar counter custom, dan sudut-sudut instagramable.
-4. **Rosana Residence Pasuruan:** Fasad hunian modern dengan kombinasi bata roster, aksen kayu sintetis, dan kanopi profil baja minimalis.
-5. **Kitchen Set Custom Minimalis (Dr. Irfan - Malang):** Desain dapur modern tipe L-shape dengan finishing HPL motif kayu walnut dipadukan top table granit hitam Nero, dilengkapi rak sendok dan kompor tanam induksi.
+1. **Pembangunan Gedung Sekolah Tahap 1 di Pasuruan** (https://binaproject.id/portfolio/pembangunan-gedung-sekolah-tahap-1-di-pasuruan/): Konstruksi gedung sarana pendidikan multi-lantai standar SNI.
+2. **Renovasi Rumah Bpk MRD di Surabaya** (https://binaproject.id/portfolio/renovasi-rumah-bpk-mrd-di-surabaya/): Renovasi total hunian modern di Surabaya.
+3. **Renovasi Rumah Tinggal Bpk AN di Batu** (https://binaproject.id/portfolio/renovasi-rumah-tinggal-bpk-an-di-batu/): Renovasi dan peremajaan rumah tinggal di dataran tinggi Kota Batu.
+4. **Renovasi Kantor Software House di Malang** (https://binaproject.id/portfolio/renovasi-kantor-software-house-di-malang/): Renovasi ruang kerja modern untuk perusahaan teknologi di Kota Malang.
+5. **Renovasi Aula Kantor Bea Cukai di Pasuruan** (https://binaproject.id/portfolio/renovasi-aula-kantor-bea-cukai-di-pasuruan/): Renovasi fasilitas aula instansi pemerintah di Pasuruan.
+6. **Interior Nurse Station Rumah Sakit di Malang** (https://binaproject.id/portfolio/interior-nurse-station-rumah-sakit-di-malang/): Fabrikasi interior fungsional untuk fasilitas layanan kesehatan di Kota Malang.
+7. **Interior Kitchen Set Bpk IRF di Surabaya** (https://binaproject.id/portfolio/interior-kitchen-set-bpk-irf-di-surabaya/) & **Interior Rumah Bpk HNN di Sidoarjo** (https://binaproject.id/portfolio/interior-rumah-bpk-hnn-di-sidoarjo/): Custom kitchen set dan interior hunian presisi dari workshop mandiri Malang.
+8. **Maintenance Rumah Villa di Pandaan** (https://binaproject.id/portfolio/maintenance-rumah-villa-di-pandaan/): Pemeliharaan menyeluruh dan proteksi kebocoran villa di kawasan Pandaan.
 
 ---
 
@@ -365,14 +383,14 @@ TL;DR: Villa Batu, gedung sekolah SDI Nur Multazam, cafe komersial, hunian Pasur
 
 Bina Project melayani jasa konstruksi bangun baru dan renovasi rumah di kota-kota strategis Jawa Timur melalui mobilisasi logistik cepat via Tol Trans-Jawa dari Base Workshop di Lowokwaru, Malang:
 
-1. **Surabaya:** [Jasa Konstruksi Surabaya](https://binaproject.id/jasa-konstruksi-surabaya) — Kontraktor bangun rumah berstandar SNI & renovasi hunian di Surabaya Barat, Timur, Selatan, Pusat, Utara via Tol Trans-Jawa (±75 menit).
-2. **Sidoarjo:** [Jasa Konstruksi Sidoarjo](https://binaproject.id/jasa-konstruksi-sidoarjo) — Rekayasa elevasi peil lantai anti-banjir & perbaikan tanah lunak alluvial di Waru, Gedangan, Taman, Candi.
-3. **Gresik:** [Jasa Konstruksi Gresik](https://binaproject.id/jasa-konstruksi-gresik) — Pembangunan hunian berinsulasi termal sejuk & struktur tahan korosi udara pesisir di Manyar, Menganti, Driyorejo, Kebomas.
-4. **Pasuruan & Pandaan:** [Jasa Konstruksi Pasuruan](https://binaproject.id/jasa-konstruksi-pasuruan) — Spesialis villa peristirahatan pegunungan Pandaan/Prigen & rumah tinggal di Kota Pasuruan, Bangil (< 45 menit).
-5. **Kota Batu:** [Jasa Konstruksi Kota Batu](https://binaproject.id/jasa-konstruksi-batu) — Ahli rancang bangun villa komersial, homestay lereng berkontur, & hunian sejuk di Bumiaji, Junrejo, Batu (< 30 menit).
-6. **Malang Raya:** [Jasa Konstruksi Malang](https://binaproject.id/jasa-konstruksi-malang) — Base operasional & workshop mandiri di Lowokwaru, Kota Malang dengan fasilitas survei tapak gratis 100%.
-7. **Kediri:** [Jasa Konstruksi Kediri](https://binaproject.id/jasa-konstruksi-kediri) — Kontraktor rumah modern & ruko komersial di kawasan koridor Bandara Internasional Dhoho Kediri.
-8. **Mojokerto:** [Jasa Konstruksi Mojokerto](https://binaproject.id/jasa-konstruksi-mojokerto) — Konstruksi rumah asri ramah lingkungan & villa sejuk pegunungan di Trawas dan Pacet.
+1. **Surabaya:** [Jasa Konstruksi Surabaya](https://binaproject.id/jasa-konstruksi-surabaya/) - Kontraktor bangun rumah berstandar SNI & renovasi hunian di Surabaya Barat, Timur, Selatan, Pusat, Utara via Tol Trans-Jawa (70-75 menit).
+2. **Sidoarjo:** [Jasa Konstruksi Sidoarjo](https://binaproject.id/jasa-konstruksi-sidoarjo/) - Rekayasa elevasi peil lantai anti-banjir & perbaikan tanah lunak alluvial di Waru, Gedangan, Taman, Candi.
+3. **Gresik:** [Jasa Konstruksi Gresik](https://binaproject.id/jasa-konstruksi-gresik/) - Pembangunan hunian berinsulasi termal sejuk & struktur tahan korosi udara pesisir di Manyar, Menganti, Driyorejo, Kebomas.
+4. **Pasuruan & Pandaan:** [Jasa Konstruksi Pasuruan](https://binaproject.id/jasa-konstruksi-pasuruan/) - Spesialis villa peristirahatan pegunungan Pandaan/Prigen & rumah tinggal di Kota Pasuruan, Bangil (< 45 menit).
+5. **Kota Batu:** [Jasa Konstruksi Kota Batu](https://binaproject.id/jasa-konstruksi-batu/) - Ahli rancang bangun villa komersial, homestay lereng berkontur, & hunian sejuk di Bumiaji, Junrejo, Batu (< 30 menit).
+6. **Malang Raya:** [Jasa Konstruksi Malang](https://binaproject.id/jasa-konstruksi-malang/) - Base operasional & workshop mandiri di Lowokwaru, Kota Malang dengan fasilitas survei tapak gratis 100%.
+7. **Kediri:** [Jasa Konstruksi Kediri](https://binaproject.id/jasa-konstruksi-kediri/) - Kontraktor rumah modern & ruko komersial di kawasan koridor Bandara Internasional Dhoho Kediri.
+8. **Mojokerto:** [Jasa Konstruksi Mojokerto](https://binaproject.id/jasa-konstruksi-mojokerto/) - Konstruksi rumah asri ramah lingkungan & villa sejuk pegunungan di Trawas dan Pacet.
 
 ---
 

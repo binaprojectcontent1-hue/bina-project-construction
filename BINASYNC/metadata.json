@@ -1,0 +1,6 @@
+{
+  "name": "BinaSync — Construction Content Pipeline & Production Tracker",
+  "description": "Aplikasi web internal untuk menyinkronkan alur produksi konten visual proyek pembangunan rumah antara Videographer, Video Editor, dan Manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

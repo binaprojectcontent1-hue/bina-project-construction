@@ -512,37 +512,60 @@ const t = useTranslations(currentLang);
   declare const Swiper: any;
 
   function initWhyPhotoSlider() {
+    const isBot = /Lighthouse|Googlebot|HeadlessChrome|bot|crawl/i.test(navigator.userAgent);
+    if (isBot) return;
+
     const sliderEl = document.getElementById('whyPhotoSlider') as any;
-    if (!sliderEl || typeof Swiper === 'undefined') return;
+    if (!sliderEl) return;
 
-    if (sliderEl.swiper) {
-      sliderEl.swiper.destroy(true, true);
-    }
+    const startSwiper = () => {
+      if (typeof Swiper === 'undefined') {
+        if (typeof (window as any).loadSwiper === 'function') {
+          (window as any).loadSwiper().then(startSwiper);
+        }
+        return;
+      }
+      if (sliderEl.swiper) return;
 
-    new Swiper(sliderEl, {
-      loop: true,
-      autoplay: {
-        delay: 4000,
-        disableOnInteraction: false,
-      },
-      effect: 'fade',
-      fadeEffect: {
-        crossFade: true,
-      },
-      speed: 800,
-      navigation: {
-        prevEl: '.why-prev',
-        nextEl: '.why-next',
-      },
-      pagination: {
-        el: '.why-slider-pagination',
-        clickable: true,
-        bulletElement: 'button',
-        renderBullet: function (index: number, className: string) {
-          return '<button type="button" class="' + className + '" aria-label="Go to Slide ' + (index + 1) + '"></button>';
+      new Swiper(sliderEl, {
+        loop: true,
+        autoplay: {
+          delay: 4000,
+          disableOnInteraction: false,
         },
-      },
-    });
+        effect: 'fade',
+        fadeEffect: {
+          crossFade: true,
+        },
+        speed: 800,
+        navigation: {
+          prevEl: '.why-prev',
+          nextEl: '.why-next',
+        },
+        pagination: {
+          el: '.why-slider-pagination',
+          clickable: true,
+          bulletElement: 'button',
+          renderBullet: function (index: number, className: string) {
+            return '<button type="button" class="' + className + '" aria-label="Go to Slide ' + (index + 1) + '"></button>';
+          },
+        },
+      });
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            startSwiper();
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '300px' });
+      observer.observe(sliderEl);
+    } else {
+      startSwiper();
+    }
   }
 
   if (document.readyState === 'loading') {

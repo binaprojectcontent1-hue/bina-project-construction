@@ -193,8 +193,8 @@ const waUrl = createWhatsAppUrl({
   /* Mobile Responsive */
   @media (max-width: 767px) {
     .floating-wa-wrapper {
-      bottom: 24px;
-      right: 20px;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      right: calc(16px + env(safe-area-inset-right, 0px));
     }
 
     .floating-wa-btn {

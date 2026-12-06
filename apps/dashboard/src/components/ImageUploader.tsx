@@ -65,6 +65,11 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         .toLowerCase()
         .replace(/[^a-z0-9]/g, '-');
 
+      const readableWords = cleanFileName
+        .split('-')
+        .filter((part) => /^[a-z]{3,}$/.test(part) && !/^(?:img|dsc|pxl|vid|wa|whatsapp|screenshot|image|photo|foto|untitled|tanpa|judul)$/.test(part));
+      const suggestedAlt = readableWords.length >= 2 ? `Foto ${readableWords.join(' ')} Bina Project` : '';
+
       setUploading(true);
 
       // Priority 1: GitHub Storage (Dedicated Media Repo)
@@ -73,8 +78,8 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         // Save own domain URL (https://binaproject.id/media/...)
         onChange(ghRes.own_domain_url);
 
-        if (!altText) {
-          onAltChange(`Foto ${cleanFileName.replace(/-/g, ' ')} Bina Project`);
+        if (!altText && suggestedAlt) {
+          onAltChange(suggestedAlt);
         }
         return;
       }
@@ -93,8 +98,8 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         const { data } = supabase.storage.from(bucket).getPublicUrl(filePath);
         if (data?.publicUrl) {
           onChange(`/media/${filePath}`);
-          if (!altText) {
-            onAltChange(`Dokumentasi ${cleanFileName.replace(/-/g, ' ')} Bina Project`);
+          if (!altText && suggestedAlt) {
+            onAltChange(suggestedAlt);
           }
         }
         return;

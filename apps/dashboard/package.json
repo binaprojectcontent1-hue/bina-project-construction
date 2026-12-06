@@ -12,7 +12,9 @@
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
     "@supabase/supabase-js": "^2.48.1",
+    "@tiptap/extension-image": "3.31.3",
     "@tiptap/extension-link": "^3.31.3",
+    "@tiptap/extension-table": "3.31.3",
     "@tiptap/pm": "^3.31.3",
     "@tiptap/react": "^3.31.3",
     "@tiptap/starter-kit": "^3.31.3",

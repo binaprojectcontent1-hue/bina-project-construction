@@ -125,12 +125,11 @@ export async function submitToIndexNow(urls: string[]): Promise<IndexingResult> 
 }
 
 /**
- * Ping search engines regarding sitemap updates
+ * Ping search engines regarding sitemap updates (Bing only; Google sitemap ping deprecated in 2023)
  */
-export async function pingSearchEngines(sitemapUrl: string = `${SITE_ORIGIN}/sitemap.xml`): Promise<void> {
+export async function pingSearchEngines(sitemapUrl: string = `${SITE_ORIGIN}/sitemap-index.xml`): Promise<void> {
   const encoded = encodeURIComponent(sitemapUrl);
   const endpoints = [
-    `https://www.google.com/ping?sitemap=${encoded}`,
     `https://www.bing.com/ping?sitemap=${encoded}`,
   ];
 
@@ -144,14 +143,18 @@ export async function pingSearchEngines(sitemapUrl: string = `${SITE_ORIGIN}/sit
 }
 
 /**
- * Convenience helper to submit a single content item (article or portfolio)
+ * Convenience helper to submit a single content item (article or portfolio) using canonical trailing slash
  */
 export async function submitContentUrl(
   type: 'blog' | 'portfolio',
-  slug: string
+  slug: string,
+  options?: { includeEn?: boolean }
 ): Promise<IndexingResult> {
-  const url = `${SITE_ORIGIN}/${type}/${slug}`;
-  const result = await submitToIndexNow([url]);
+  const urls = [`${SITE_ORIGIN}/${type}/${slug}/`];
+  if (options?.includeEn) {
+    urls.push(`${SITE_ORIGIN}/en/${type}/${slug}/`);
+  }
+  const result = await submitToIndexNow(urls);
 
   // Also fire sitemap ping in the background
   pingSearchEngines().catch(() => {});

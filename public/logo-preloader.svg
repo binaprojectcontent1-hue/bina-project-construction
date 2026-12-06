@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 430 430" role="img" aria-label="Memuat">
+  <!--
+    Logo preloader v3: rumah -> logo (gaya premium, sekali lalu loop aksen)
+    Intro (sekali, +-1.9 detik): kotak muncul -> badan rumah naik -> atap mendarat -> pintu terbuka
+                                 -> badan rumah turun keluar, atap membesar menjadi logo -> terkunci.
+    Loop (tiap 2.8 detik)      : detak halus + halo menyebar -> kilau menyapu -> atap melayang & "bernapas".
+    Ubah tempo loop: ganti semua 2.8s. Jeda mulai loop: ganti semua 1.86s.
+  -->
+  <style>
+    .bpl-tilein,.bpl-bumpi,.bpl-beat,.bpl-bodyin,.bpl-bodyout,.bpl-door,.bpl-roofin,.bpl-land,.bpl-morph,
+    .bpl-float,.bpl-hl,.bpl-hr,.bpl-shin,.bpl-shl,.bpl-halo,.bpl-sheen{transform-box:view-box;transform-origin:0 0;animation-fill-mode:both}
+    .bpl-halo{opacity:0}
+
+    /* ---------- INTRO (sekali) ---------- */
+    .bpl-tilein{animation:bpl-tilein .55s 0s 1 both}
+    .bpl-bodyin{animation:bpl-bodyin .5s .12s 1 both}
+    .bpl-roofin{animation:bpl-roofin .45s .38s 1 both}
+    .bpl-land{animation:bpl-land .32s .68s 1 both}
+    .bpl-door{animation:bpl-door .3s .8s 1 both}
+    .bpl-bodyout{animation:bpl-bodyout .46s 1.36s 1 both}
+    .bpl-morph{animation:bpl-morph .74s 1.4s 1 both}
+    .bpl-bumpi{animation:bpl-bumpi .5s 1.82s 1 both}
+    .bpl-shin{animation:bpl-shin .7s 1.8s 1 both}
+
+    /* ---------- LOOP (berulang) ---------- */
+    .bpl-beat{animation:bpl-beat 2.8s 1.86s infinite both}
+    .bpl-float{animation:bpl-float 2.8s 1.86s infinite both}
+    .bpl-hl{animation:bpl-hl 2.8s 1.86s infinite both}
+    .bpl-hr{animation:bpl-hr 2.8s 1.86s infinite both}
+    .bpl-shl{animation:bpl-shl 2.8s 1.86s infinite both}
+    .bpl-halo{animation:bpl-halo 2.8s 1.86s infinite both}
+    .bpl-sheen{animation:bpl-sheen 2.8s 1.86s infinite both}
+
+    @keyframes bpl-tilein{
+      0%{opacity:0;transform:scale(.7);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
+      40%{opacity:1}
+      72%{transform:scale(1.025);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      100%{opacity:1;transform:scale(1)}}
+    /* badan rumah naik dari bawah */
+    @keyframes bpl-bodyin{
+      0%{transform:translateY(230px);animation-timing-function:cubic-bezier(.16,.84,.3,1)}
+      80%{transform:translateY(-4px);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      100%{transform:translateY(0)}}
+    /* atap jatuh dari atas lalu memantul kecil */
+    @keyframes bpl-roofin{
+      0%{transform:translateY(-230px);animation-timing-function:cubic-bezier(.55,0,.85,.4)}
+      68%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+      84%{transform:translateY(-6px);animation-timing-function:cubic-bezier(.5,0,.6,1)}
+      100%{transform:translateY(0)}}
+    /* rumah sedikit mengempis saat atap mendarat */
+    @keyframes bpl-land{
+      0%{transform:scale(1);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+      30%{transform:scale(1.03,.95);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      65%{transform:scale(.99,1.01);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      100%{transform:scale(1)}}
+    /* pintu terbuka dari bawah */
+    @keyframes bpl-door{
+      0%{transform:translateY(56px);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+      100%{transform:translateY(0)}}
+    /* badan rumah ancang-ancang lalu turun keluar kotak */
+    @keyframes bpl-bodyout{
+      0%{transform:translateY(0);animation-timing-function:cubic-bezier(.3,0,.5,1)}
+      15%{transform:translateY(-3px);animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+      100%{transform:translateY(270px)}}
+    /* atap rumah membesar menjadi logo */
+    @keyframes bpl-morph{
+      0%{transform:translateY(-14px) scale(.6);animation-timing-function:cubic-bezier(.3,0,.4,1)}
+      16%{transform:translateY(-12px) scale(.588);animation-timing-function:cubic-bezier(.3,0,.15,1)}
+      68%{transform:translateY(2px) scale(1.035);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      86%{transform:translateY(0) scale(.992);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      100%{transform:translateY(0) scale(1)}}
+    @keyframes bpl-bumpi{
+      0%{transform:scale(1);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+      35%{transform:scale(1.035);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      70%{transform:scale(.993);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      100%{transform:scale(1)}}
+    @keyframes bpl-shin{0%{opacity:0}100%{opacity:1}}
+
+    @keyframes bpl-beat{
+      0%{transform:scale(1);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+      6%{transform:scale(1.016);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      18%,100%{transform:scale(1)}}
+    @keyframes bpl-float{
+      0%,10%{transform:translateY(0);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      55%{transform:translateY(-6px);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      100%{transform:translateY(0)}}
+    @keyframes bpl-hl{
+      0%,10%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      55%{transform:rotate(1.2deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      100%{transform:rotate(0deg)}}
+    @keyframes bpl-hr{
+      0%,10%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      55%{transform:rotate(-1.2deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      100%{transform:rotate(0deg)}}
+    @keyframes bpl-shl{
+      0%,10%{opacity:1;transform:scale(1);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      55%{opacity:.6;transform:scale(1.035);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      100%{opacity:1;transform:scale(1)}}
+    @keyframes bpl-halo{
+      0%{opacity:0;transform:scale(1)}
+      1%{opacity:.3;transform:scale(1);animation-timing-function:cubic-bezier(.15,.6,.3,1)}
+      55%,100%{opacity:0;transform:scale(1.3)}}
+    @keyframes bpl-sheen{
+      0%,12%{transform:translateX(0);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+      42%,100%{transform:translateX(650px)}}
+
+    /* perangkat yang mematikan animasi: logo diam + denyut halus */
+    @keyframes bpl-pulse{50%{opacity:.55}}
+    @media (prefers-reduced-motion:reduce){
+      .bpl-tilein,.bpl-bumpi,.bpl-beat,.bpl-bodyin,.bpl-bodyout,.bpl-door,.bpl-roofin,.bpl-land,.bpl-morph,
+      .bpl-float,.bpl-hl,.bpl-hr,.bpl-shin,.bpl-shl,.bpl-halo,.bpl-sheen{animation:none}
+      .bpl-bodyout{display:none}
+      .bpl-pulse{animation:bpl-pulse 1.6s ease-in-out infinite}}
+  </style>
+  <defs>
+    <!-- gradien bayangan kontak: gelap tepat di sambungan, memudar mulus sepanjang balok -->
+    <linearGradient id="bpl-g" gradientUnits="userSpaceOnUse" x1="175.5" y1="126.5" x2="281.5" y2="232.5">
+      <stop offset="0.000" stop-color="#a4a4a4"/><stop offset="0.071" stop-color="#b0b0b0"/><stop offset="0.143" stop-color="#bbbbbb"/><stop offset="0.214" stop-color="#c5c5c5"/><stop offset="0.286" stop-color="#cecece"/><stop offset="0.357" stop-color="#d6d6d6"/><stop offset="0.429" stop-color="#dddddd"/><stop offset="0.500" stop-color="#e3e3e3"/><stop offset="0.571" stop-color="#e8e8e8"/><stop offset="0.643" stop-color="#ededed"/><stop offset="0.714" stop-color="#f0f0f0"/><stop offset="0.786" stop-color="#f2f2f2"/><stop offset="0.857" stop-color="#f4f4f4"/><stop offset="0.929" stop-color="#f5f5f5"/><stop offset="1.000" stop-color="#f5f5f5"/>
+    </linearGradient>
+    <linearGradient id="bpl-sh" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="bpl-soft" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+    <clipPath id="bpl-c"><path d="M144.4 75.6A15 15 0 0 1 165.6 75.6L285.8 195.8A13 13 0 0 1 285.8 214.2L263.2 236.8A13 13 0 0 1 244.8 236.8L155 147L71.2 230.8A13 13 0 0 1 52.8 230.8L30.2 208.2A13 13 0 0 1 30.2 189.8Z"/></clipPath>
+    <clipPath id="bpl-tile"><rect width="310" height="310" rx="62"/></clipPath>
+    <clipPath id="bpl-cl"><path d="M-300 602L189.929 112.071A10 10 0 0 0 189.929 97.929L-100-192H-300Z"/></clipPath>
+  </defs>
+
+  <g class="bpl-pulse">
+    <g transform="translate(155 155)">
+      <g class="bpl-tilein">
+        <g class="bpl-halo"><rect x="-155" y="-155" width="310" height="310" rx="62" fill="#14b6e8"/></g>
+        <g class="bpl-bumpi">
+          <g class="bpl-beat">
+            <g transform="translate(-155 -155)">
+              <rect width="310" height="310" rx="62" fill="#14b6e8"/>
+              <g clip-path="url(#bpl-tile)">
+                <!-- bayangan lembut di bawah atap (muncul saat logo terkunci) -->
+                <g class="bpl-shin">
+                  <g transform="translate(160 175)">
+                    <g class="bpl-shl">
+                      <g transform="translate(-160 -175)">
+                        <path transform="translate(0 12)" filter="url(#bpl-soft)" fill="#06587a" fill-opacity=".2" d="M144.4 75.6A15 15 0 0 1 165.6 75.6L285.8 195.8A13 13 0 0 1 285.8 214.2L263.2 236.8A13 13 0 0 1 244.8 236.8L155 147L71.2 230.8A13 13 0 0 1 52.8 230.8L30.2 208.2A13 13 0 0 1 30.2 189.8Z"/>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- rumah (mengempis bersama saat atap mendarat) -->
+                <g transform="translate(155 258)"><g class="bpl-land"><g transform="translate(-155 -258)">
+
+                  <!-- badan rumah + pintu -->
+                  <g class="bpl-bodyout"><g class="bpl-bodyin">
+                    <path fill="#fff" d="M103 248V163.7L150.76 115.94Q155 111.7 159.24 115.94L207 163.7V248Q207 258 197 258H113Q103 258 103 248Z"/>
+                    <rect class="bpl-door" x="137" y="204" width="36" height="70" rx="18" fill="#14b6e8"/>
+                  </g></g>
+
+                  <!-- atap = logo -->
+                  <g class="bpl-roofin">
+                    <g transform="translate(155 62)"><g class="bpl-morph"><g transform="translate(-155 -62)">
+                      <g class="bpl-float">
+                        <!-- balok kanan (bawah) -->
+                        <g transform="translate(155 106)"><g class="bpl-hr"><g transform="translate(-155 -106)">
+                          <path fill="#fff" d="M175.506 85.494L285.8 195.8A13 13 0 0 1 285.8 214.2L263.2 236.8A13 13 0 0 1 244.8 236.8L134.494 126.506A29 29 0 0 1 175.506 85.494Z"/>
+                          <g clip-path="url(#bpl-c)"><path fill="url(#bpl-g)" d="M155 147L186.8 115.2A13 13 0 0 1 205.2 115.2L305 215L264 256Z"/></g>
+                        </g></g></g>
+                        <!-- balok kiri (atas) -->
+                        <g transform="translate(155 106)"><g class="bpl-hl"><g transform="translate(-155 -106)">
+                          <g clip-path="url(#bpl-cl)">
+                            <path fill="#fff" d="M144.4 75.6A15 15 0 0 1 165.6 75.6L285.8 195.8A13 13 0 0 1 285.8 214.2L263.2 236.8A13 13 0 0 1 244.8 236.8L155 147L71.2 230.8A13 13 0 0 1 52.8 230.8L30.2 208.2A13 13 0 0 1 30.2 189.8Z"/>
+                          </g>
+                        </g></g></g>
+                      </g>
+                    </g></g></g>
+                  </g>
+
+                </g></g></g>
+
+                <!-- kilau (di atas semuanya; terlihat di biru & bayangan abu-abu) -->
+                <g transform="rotate(30 155 155)"><rect class="bpl-sheen" x="-250" y="-220" width="90" height="750" fill="url(#bpl-sh)"/></g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

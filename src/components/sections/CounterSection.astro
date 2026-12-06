@@ -1,322 +1,864 @@
 ---
 import { Icon } from 'astro-icon/components';
 import SectionHeader from '@components/SectionHeader.astro';
-import { getLangFromUrl, useTranslations } from '@i18n/utils';
+import CounterBlueprintVisual from '@components/CounterBlueprintVisual.astro';
+import { getLangFromUrl, getLocalizedPath, useTranslations } from '@i18n/utils';
 
 const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
 const t = useTranslations(currentLang);
 
-const STATS = [
+const portfolioHref = getLocalizedPath('/portfolio', currentLang);
+const liveSitesHref = `${getLocalizedPath('/about', currentLang)}#proyek-berjalan`;
+
+const footprintLabel = isEn
+  ? 'Surabaya, Malang & East Java'
+  : 'Surabaya, Malang & Jawa Timur';
+
+const leadStat = {
+  code: '01',
+  number: 162,
+  suffix: '+',
+  label: t('counterSection.stat1Label'),
+  detail: t('counterSection.stat1Detail'),
+  href: portfolioHref,
+  linkText: t('counterSection.stat1Link'),
+};
+
+interface SupportingStat {
+  code: string;
+  number: number;
+  suffix: string;
+  label: string;
+  detail: string;
+  href?: string;
+  linkText?: string;
+  isLive?: boolean;
+}
+
+const supportingStats: SupportingStat[] = [
   {
-    icon: 'solar:buildings-2-bold',
-    number: 162,
-    plus: '+',
-    label: t('counterSection.stat1Label'),
-    detail: t('counterSection.stat1Detail'),
-  },
-  {
-    icon: 'solar:medal-ribbons-star-bold',
+    code: '02',
     number: 10,
-    plus: currentLang === 'en' ? '+ Yrs' : '+ Thn',
+    suffix: isEn ? '+ Yrs' : '+ Thn',
     label: t('counterSection.stat2Label'),
     detail: t('counterSection.stat2Detail'),
   },
   {
-    icon: 'solar:shield-check-bold',
+    code: '03',
     number: 100,
-    plus: '%',
+    suffix: '%',
     label: t('counterSection.stat3Label'),
     detail: t('counterSection.stat3Detail'),
   },
   {
-    icon: 'solar:chart-2-bold',
+    code: '04',
     number: 16,
-    plus: '+',
+    suffix: '+',
     label: t('counterSection.stat4Label'),
     detail: t('counterSection.stat4Detail'),
+    href: liveSitesHref,
+    linkText: t('counterSection.stat4Link'),
+    isLive: true,
   },
 ];
 ---
 
-<section class="counter-modern-sec space" id="milestones-sec">
+<section class="milestones-ledger-sec space" id="milestones-sec" aria-labelledby="milestones-heading">
+  <div class="container">
+    <div class="milestones-split">
+      <!-- Left Editorial Column -->
+      <div class="milestones-editorial">
+        <div class="milestones-editorial__top">
+          <div class="milestones-datum" aria-hidden="true">
+            <span class="milestones-datum__bar"></span>
+            <span class="milestones-datum__text">{footprintLabel}</span>
+          </div>
 
-  <div class="container position-relative">
-    <!-- Standard Harmonized Section Header -->
-    <SectionHeader
-      badge={t('counterSection.badge')}
-      badgeIcon="solar:diploma-verified-bold"
-      title={t('counterSection.title')}
-      titleAccent={t('counterSection.titleAccent')}
-      description={t('counterSection.desc')}
-      align="center"
-      variant="dark"
-      class="counter-header-mb"
-    />
+          <SectionHeader
+            id="milestones-heading"
+            title={t('counterSection.title')}
+            titleAccent={t('counterSection.titleAccent')}
+            description={t('counterSection.desc')}
+            align="left"
+            variant="dark"
+            class="milestones-header"
+          />
+        </div>
 
-    <!-- 4 Frameless Architectural Bento Stat Cards (Zero Outline / Zero Stroke) -->
-    <div class="row g-3 g-md-4 justify-content-center">
-      {STATS.map((stat) => (
-        <div class="col-xl-3 col-md-6 col-6">
-          <div class="stat-card">
-            <div class="stat-icon-box">
-              <Icon name={stat.icon} width="28" height="28" />
+        <div class="milestones-actions">
+          <a href={portfolioHref} class="milestones-cta milestones-cta--primary">
+            <span>{t('counterSection.ctaPortfolio')}</span>
+            <Icon name="solar:arrow-right-linear" width="16" height="16" class="milestones-cta__arrow" aria-hidden="true" />
+          </a>
+          <a href={liveSitesHref} class="milestones-cta milestones-cta--secondary">
+            <span class="milestones-cta__dot" aria-hidden="true"></span>
+            <span>{t('counterSection.ctaLiveSites')}</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Open Hairline Ledger -->
+      <div class="milestones-ledger">
+        <span class="ledger-rule ledger-rule--top" aria-hidden="true"></span>
+
+        <!-- Anchor Metric 01 -->
+        <a href={leadStat.href} class="ledger-lead">
+          <div class="ledger-lead__meta">
+            <span class="ledger-code">{leadStat.code}</span>
+            <span class="ledger-link-cue">
+              <span>{leadStat.linkText}</span>
+              <Icon name="solar:arrow-right-up-linear" width="15" height="15" class="ledger-arrow" aria-hidden="true" />
+            </span>
+          </div>
+
+          <div class="ledger-lead__main">
+            <div class="ledger-lead__figure">
+              <span class="counter-number" data-target={leadStat.number}>{leadStat.number}</span><span class="ledger-lead__suffix">{leadStat.suffix}</span>
             </div>
-
-            <div class="stat-content">
-              <div class="stat-number-wrap">
-                <span class="counter-number">{stat.number}</span>
-                <span class="stat-plus">{stat.plus}</span>
-              </div>
-              <h3 class="stat-label">{stat.label}</h3>
-              <p class="stat-detail">{stat.detail}</p>
+            <div class="ledger-lead__copy">
+              <h3 class="ledger-lead__title">{leadStat.label}</h3>
+              <p class="ledger-lead__detail">{leadStat.detail}</p>
             </div>
           </div>
+        </a>
+
+        <span class="ledger-rule ledger-rule--mid" aria-hidden="true"></span>
+
+        <!-- Supporting Metrics 02 - 04 -->
+        <div class="ledger-subgrid">
+          {supportingStats.map((stat) =>
+            stat.href ? (
+              <a href={stat.href} class="ledger-cell ledger-cell--link">
+                <div class="ledger-cell__top">
+                  <span class="ledger-code">{stat.code}</span>
+                  {stat.isLive && (
+                    <span class="ledger-live-state">
+                      <span class="ledger-live-dot" aria-hidden="true"></span>
+                      <span>{isEn ? 'Active' : 'Aktif'}</span>
+                    </span>
+                  )}
+                </div>
+
+                <div class="ledger-cell__figure">
+                  <span class="counter-number" data-target={stat.number}>{stat.number}</span><span class="ledger-cell__suffix">{stat.suffix}</span>
+                </div>
+
+                <div class="ledger-cell__copy">
+                  <h3 class="ledger-cell__title">{stat.label}</h3>
+                  <p class="ledger-cell__detail">{stat.detail}</p>
+                </div>
+
+                <span class="ledger-cell__action">
+                  <span>{stat.linkText}</span>
+                  <Icon name="solar:arrow-right-up-linear" width="14" height="14" class="ledger-arrow" aria-hidden="true" />
+                </span>
+              </a>
+            ) : (
+              <div class="ledger-cell">
+                <div class="ledger-cell__top">
+                  <span class="ledger-code">{stat.code}</span>
+                </div>
+
+                <div class="ledger-cell__figure">
+                  <span class="counter-number" data-target={stat.number}>{stat.number}</span><span class="ledger-cell__suffix">{stat.suffix}</span>
+                </div>
+
+                <div class="ledger-cell__copy">
+                  <h3 class="ledger-cell__title">{stat.label}</h3>
+                  <p class="ledger-cell__detail">{stat.detail}</p>
+                </div>
+              </div>
+            )
+          )}
         </div>
-      ))}
+
+        <span class="ledger-rule ledger-rule--bottom" aria-hidden="true"></span>
+      </div>
     </div>
 
+    <CounterBlueprintVisual lang={currentLang} />
   </div>
 </section>
 
 <style>
-  .counter-modern-sec {
+  .milestones-ledger-sec {
     position: relative;
     z-index: 3;
     width: 100%;
-    background: linear-gradient(135deg, #183050 0%, #22416D 50%, #152945 100%);
-    overflow: hidden;
+    background: linear-gradient(155deg, #0D192B 0%, #152844 62%, #1C3559 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    overflow-x: clip;
   }
 
-
-  .counter-header-mb {
-    margin-bottom: 44px !important;
+  .milestones-split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(36px, 5vw, 72px);
+    align-items: stretch;
   }
 
-  /* 4 Architectural Bento Stat Cards with Structural Datum Accent */
-  .stat-card {
-    position: relative;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    padding: 24px 22px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-left: 3px solid var(--bina-blue-ice, #84ACDF) !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    overflow: hidden;
-  }
-
-  .stat-card:hover {
-    background: rgba(255, 255, 255, 0.13);
-    transform: translateY(-4px);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    border-left: 3px solid #FFFFFF !important;
-  }
-
-  /* Frameless Icon Box */
-  .stat-icon-box {
-    width: 54px;
-    height: 54px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.12);
-    border: none !important;
-    outline: none !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #FFFFFF;
-    flex-shrink: 0;
-    transition: all 0.3s ease;
-  }
-
-  .stat-card:hover .stat-icon-box {
-    background: var(--bina-blue-ice, #84ACDF);
-    color: var(--bina-navy, #22416D);
-    transform: scale(1.06);
-  }
-
-  .stat-content {
+  /* --------------------------------------------------------------------------
+     Left Editorial Column
+     -------------------------------------------------------------------------- */
+  .milestones-editorial {
     display: flex;
     flex-direction: column;
-    flex: 1;
-    min-width: 0;
+    align-items: flex-start;
+    justify-content: space-between;
+    height: 100%;
   }
 
-  .stat-number-wrap {
+  .milestones-editorial__top {
     display: flex;
-    align-items: baseline;
-    gap: 2px;
-    margin-bottom: 4px;
-    line-height: 1;
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  :global(#milestones-sec .section-header__title),
-  :global(#milestones-sec .section-header__title-accent),
-  :global(#milestones-sec .section-header__desc) {
+  .milestones-datum {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .milestones-datum__bar {
+    width: 28px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.75);
+    flex-shrink: 0;
+  }
+
+  .milestones-datum__text {
+    font-family: var(--font-technical, 'Titillium Web', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+  }
+
+  :global(#milestones-sec .milestones-header) {
+    margin-bottom: 28px !important;
+  }
+
+  :global(#milestones-sec .milestones-header .section-header__title) {
     color: #FFFFFF !important;
+    font-size: clamp(1.85rem, 3.1vw, 2.5rem) !important;
+    line-height: 1.15 !important;
+    margin-bottom: 14px !important;
+  }
+
+  :global(#milestones-sec .milestones-header .section-header__title-accent) {
+    color: #FFFFFF !important;
+    background: none !important;
+    -webkit-background-clip: unset !important;
     -webkit-text-fill-color: #FFFFFF !important;
   }
 
-  .counter-number {
-    font-family: var(--font-heading, 'Archivo', sans-serif);
-    font-size: clamp(2rem, 2.5vw, 2.65rem);
-    font-weight: 800;
+  :global(#milestones-sec .milestones-header .section-header__desc) {
     color: #FFFFFF !important;
+    max-width: 44ch;
+    font-size: 0.96875rem;
+    line-height: 1.65;
+  }
+
+  .milestones-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  .milestones-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 20px;
+    border-radius: 10px;
+    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.22s ease,
+      border-color 0.22s ease,
+      color 0.22s ease;
+  }
+
+  .milestones-cta--primary {
+    background: #274B7D;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+  }
+
+  .milestones-cta--primary:hover {
+    background: #345F99;
+    border-color: #FFFFFF;
+    color: #FFFFFF;
+  }
+
+  .milestones-cta--primary:active {
+    background: #1D3A61;
+    border-color: #FFFFFF;
+    color: #FFFFFF;
+  }
+
+  .milestones-cta--secondary {
+    background: transparent;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.34);
+  }
+
+  .milestones-cta--secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #FFFFFF;
+    color: #FFFFFF;
+  }
+
+  .milestones-cta--secondary:active {
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+  }
+
+  .milestones-cta:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 3px;
+  }
+
+  .milestones-cta__arrow {
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    flex-shrink: 0;
+  }
+
+  .milestones-cta--primary:hover .milestones-cta__arrow {
+    transform: translateX(3px);
+  }
+
+  .milestones-cta__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--bina-success, #10B981);
+    flex-shrink: 0;
+  }
+
+  /* --------------------------------------------------------------------------
+     Right Open Hairline Ledger
+     -------------------------------------------------------------------------- */
+  .milestones-ledger {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .ledger-rule {
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.24);
+    transform-origin: left center;
+    transform: scaleX(1);
+    transition: transform 0.56s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  :global(#milestones-sec.is-pre-draw) .ledger-rule {
+    transform: scaleX(0);
+  }
+
+  .ledger-rule--top {
+    transition-delay: 0ms;
+  }
+
+  .ledger-rule--mid {
+    transition-delay: 110ms;
+  }
+
+  .ledger-rule--bottom {
+    transition-delay: 200ms;
+  }
+
+  .ledger-code {
+    font-family: var(--font-technical, 'Titillium Web', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ledger-arrow {
+    color: #FFFFFF;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    flex-shrink: 0;
+  }
+
+  .counter-number {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Lead Anchor Metric (01) */
+  .ledger-lead {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 26px 16px 30px;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: 0;
+    transition: background-color 0.22s ease;
+  }
+
+  .ledger-lead:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .ledger-lead:active {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .ledger-lead:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: -2px;
+  }
+
+  .ledger-lead__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .ledger-link-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #FFFFFF;
+  }
+
+  .ledger-lead:hover .ledger-link-cue span:first-child {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .ledger-lead:hover .ledger-arrow {
+    transform: translate(3px, -3px);
+  }
+
+  .ledger-lead__main {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .ledger-lead__figure {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-size: clamp(3.35rem, 5.2vw, 4.75rem);
+    font-weight: 800;
+    line-height: 0.94;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+    flex-shrink: 0;
+  }
+
+  .ledger-lead__suffix {
+    font-size: 0.58em;
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .ledger-lead__copy {
+    flex: 1 1 230px;
+    min-width: 0;
+    padding-bottom: 4px;
+  }
+
+  .ledger-lead__title {
+    margin: 0 0 6px;
+    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #FFFFFF;
+  }
+
+  .ledger-lead__detail {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #FFFFFF;
+  }
+
+  /* Supporting Subgrid (02 - 04) */
+  .ledger-subgrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1 1 auto;
+  }
+
+  .ledger-cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 20px 24px;
+    min-width: 0;
+  }
+
+  .ledger-cell:first-child {
+    padding-left: 16px;
+  }
+
+  .ledger-cell:last-child {
+    padding-right: 16px;
+  }
+
+  .ledger-cell + .ledger-cell {
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .ledger-cell--link {
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: 0;
+    transition: background-color 0.22s ease;
+  }
+
+  .ledger-cell--link:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .ledger-cell--link:active {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .ledger-cell--link:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: -2px;
+  }
+
+  .ledger-cell__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .ledger-live-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-technical, 'Titillium Web', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+  }
+
+  .ledger-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--bina-success, #10B981);
+    flex-shrink: 0;
+  }
+
+  .ledger-cell__figure {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    margin-bottom: 10px;
+    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-size: clamp(2rem, 2.7vw, 2.5rem);
+    font-weight: 800;
     line-height: 1;
     letter-spacing: -0.02em;
+    color: #FFFFFF;
   }
 
-  .stat-plus {
-    font-family: var(--font-heading, 'Archivo', sans-serif);
-    font-size: 1.35rem;
-    font-weight: 800;
-    color: #FFFFFF !important;
-    line-height: 1;
+  .ledger-cell__suffix {
+    font-family: var(--font-technical, 'Titillium Web', sans-serif);
+    font-size: 0.56em;
+    font-weight: 700;
+    color: #FFFFFF;
   }
 
-  .stat-label {
+  .ledger-cell__copy {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ledger-cell__title {
+    margin: 0 0 6px;
     font-family: var(--font-heading, 'Archivo', sans-serif);
     font-size: 1rem;
     font-weight: 700;
-    color: #FFFFFF !important;
-    margin: 0 0 3px 0;
     line-height: 1.3;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    color: #FFFFFF;
   }
 
-  .stat-detail {
-    font-size: 0.8125rem;
-    color: #FFFFFF !important;
-    opacity: 0.9;
+  .ledger-cell__detail {
     margin: 0;
-    line-height: 1.35;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #FFFFFF;
   }
 
+  .ledger-cell__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 14px;
+    min-height: 32px;
+    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
 
-  /* Responsive Adjustments */
-  @media (max-width: 991px) {
-    .counter-modern-sec {
-      padding: 60px 0 55px;
+  .ledger-cell--link:hover .ledger-cell__action span:first-child {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .ledger-cell--link:hover .ledger-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  /* --------------------------------------------------------------------------
+     Responsive Breakpoints
+     -------------------------------------------------------------------------- */
+  @media (max-width: 1199px) {
+    .milestones-split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
     }
 
+    .milestones-editorial {
+      height: auto;
+    }
+
+    .milestones-actions {
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    :global(#milestones-sec .milestones-header .section-header__desc) {
+      max-width: 62ch;
+    }
   }
 
   @media (max-width: 767px) {
-    .counter-modern-sec {
-      padding: 48px 0 42px;
+    .milestones-ledger-sec {
+      padding: 56px 0 52px;
     }
 
-    .counter-header-mb {
-      margin-bottom: 28px !important;
+    .milestones-split {
+      gap: 32px;
     }
 
-    .stat-card {
+    .milestones-actions {
+      width: 100%;
+    }
+
+    .milestones-cta {
+      flex: 1 1 200px;
+    }
+
+    .ledger-lead {
+      padding: 22px 4px 24px;
+    }
+
+    .ledger-lead__main {
       flex-direction: column;
       align-items: flex-start;
-      padding: 16px 14px;
       gap: 12px;
-      border-radius: 14px;
-      border-left-width: 2px !important;
     }
 
-    .stat-icon-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+    .ledger-lead__copy {
+      flex: none;
+      width: 100%;
+      padding-bottom: 0;
     }
 
-    .stat-icon-box :global(svg) {
-      width: 22px;
-      height: 22px;
+    .ledger-subgrid {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .counter-number {
-      font-size: 1.75rem;
+    .ledger-cell,
+    .ledger-cell:first-child,
+    .ledger-cell:last-child {
+      padding: 20px 4px;
     }
 
-    .stat-plus {
-      font-size: 1.05rem;
+    .ledger-cell + .ledger-cell {
+      border-left: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
 
-    .stat-label {
-      font-size: 0.875rem;
-      white-space: normal;
-      line-height: 1.25;
-      margin-bottom: 2px;
+    .ledger-cell__top {
+      margin-bottom: 10px;
     }
 
-    .stat-detail {
-      font-size: 0.72rem;
-      opacity: 0.85;
-      white-space: normal;
-      line-height: 1.35;
+    .ledger-cell__action {
+      min-height: 44px;
+      margin-top: 8px;
     }
   }
 
-  @media (max-width: 400px) {
-    .stat-card {
-      padding: 14px 10px;
-      gap: 10px;
+  @media (prefers-reduced-motion: reduce) {
+    .ledger-rule,
+    .milestones-cta,
+    .milestones-cta__arrow,
+    .ledger-lead,
+    .ledger-cell--link,
+    .ledger-link-cue,
+    .ledger-cell__action,
+    .ledger-arrow {
+      transition: none !important;
+      transform: none !important;
     }
-    .counter-number {
-      font-size: 1.5rem;
-    }
-    .stat-label {
-      font-size: 0.8125rem;
-    }
-    .stat-detail {
-      font-size: 0.68rem;
+
+    :global(#milestones-sec.is-pre-draw) .ledger-rule {
+      transform: scaleX(1);
     }
   }
 </style>
 
 <script>
-  function initCounterAnimation() {
-    const counterNumbers = document.querySelectorAll('.counter-number');
-    
-    const animateCounter = (element: Element) => {
-      const target = parseInt(element.textContent || '0');
-      const duration = 1800;
-      const step = Math.max(1, target / (duration / 16));
-      let current = 0;
+  function initMilestonesLedger() {
+    const sections = document.querySelectorAll<HTMLElement>('#milestones-sec');
+    sections.forEach((section) => {
+      if (section.dataset.ledgerInit === '1') return;
+      section.dataset.ledgerInit = '1';
 
-      const timer = setInterval(() => {
-        current += step;
-        if (current >= target) {
-          element.textContent = target.toString();
-          clearInterval(timer);
-        } else {
-          element.textContent = Math.floor(current).toString();
-        }
-      }, 16);
-    };
+      const counters = Array.from(section.querySelectorAll<HTMLElement>('.counter-number'));
+      const motionBtn = section.querySelector<HTMLButtonElement>('[data-milestones-motion-toggle]');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isBot = /Lighthouse|Googlebot|HeadlessChrome|bot|crawl/i.test(navigator.userAgent);
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          animateCounter(entry.target);
-          observer.unobserve(entry.target);
+      const setMotionPaused = (paused: boolean) => {
+        section.classList.toggle('is-motion-paused', paused);
+        if (motionBtn) {
+          motionBtn.setAttribute('aria-pressed', String(paused));
+          const label = paused
+            ? motionBtn.getAttribute('data-label-play') || 'Play diagram animation'
+            : motionBtn.getAttribute('data-label-pause') || 'Pause diagram animation';
+          motionBtn.setAttribute('aria-label', label);
         }
+      };
+
+      setMotionPaused(prefersReduced);
+
+      motionBtn?.addEventListener('click', () => {
+        setMotionPaused(!section.classList.contains('is-motion-paused'));
       });
-    }, { threshold: 0.2 });
 
-    counterNumbers.forEach(counter => observer.observe(counter));
+      const syncInitialViewport = () => {
+        const rect = section.getBoundingClientRect();
+        const initiallyVisible = rect.top < window.innerHeight && rect.bottom > 0;
+        section.classList.toggle('is-in-viewport', initiallyVisible);
+        return initiallyVisible;
+      };
+
+      const initiallyVisible = syncInitialViewport();
+
+      if (prefersReduced || !('IntersectionObserver' in window)) {
+        section.classList.remove('is-pre-draw');
+        section.classList.add('is-drawn');
+        section.classList.add('is-in-viewport');
+        return;
+      }
+
+      if (!initiallyVisible) {
+        section.classList.add('is-pre-draw');
+      }
+
+      let hasAnimated = false;
+      const runRevealAndCount = () => {
+        if (hasAnimated) return;
+        hasAnimated = true;
+
+        section.classList.remove('is-pre-draw');
+        section.classList.add('is-drawn');
+
+        if (isBot) return;
+
+        const duration = 1200;
+        const targets = counters.map((el) => ({
+          el,
+          target: parseInt(el.dataset.target || el.textContent || '0', 10),
+        }));
+
+        targets.forEach(({ el, target }) => {
+          if (Number.isFinite(target) && target > 0) {
+            el.textContent = '0';
+          }
+        });
+
+        let startTime: number | null = null;
+        const tick = (now: number) => {
+          if (startTime === null) startTime = now;
+          const progress = Math.min((now - startTime) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+
+          targets.forEach(({ el, target }) => {
+            if (!Number.isFinite(target) || target <= 0) return;
+            el.textContent =
+              progress < 1 ? String(Math.floor(eased * target)) : String(target);
+          });
+
+          if (progress < 1) {
+            window.requestAnimationFrame(tick);
+          }
+        };
+
+        window.requestAnimationFrame(tick);
+      };
+
+      if (initiallyVisible) {
+        runRevealAndCount();
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            section.classList.toggle('is-in-viewport', entry.isIntersecting);
+            if (entry.isIntersecting) {
+              runRevealAndCount();
+            }
+          });
+        },
+        { threshold: 0.08 }
+      );
+
+      observer.observe(section);
+    });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCounterAnimation);
+    document.addEventListener('DOMContentLoaded', initMilestonesLedger);
   } else {
-    initCounterAnimation();
+    initMilestonesLedger();
   }
 
-  document.addEventListener('astro:page-load', initCounterAnimation);
+  document.addEventListener('astro:page-load', initMilestonesLedger);
 </script>

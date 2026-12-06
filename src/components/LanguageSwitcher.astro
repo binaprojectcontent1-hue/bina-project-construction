@@ -35,12 +35,13 @@ const enPath = getLocalizedPath(currentPath, 'en');
   .lang-switcher-dock {
     display: inline-flex;
     align-items: center;
-    background: rgba(255, 255, 255, 0.9);
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(203, 213, 225, 0.8);
+    border: 1px solid rgba(203, 213, 225, 0.85);
     border-radius: 9999px;
-    padding: 3px 5px;
-    font-size: 11px;
+    padding: 3px 4px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.04em;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
@@ -52,22 +53,12 @@ const enPath = getLocalizedPath(currentPath, 'en');
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 4px 7px;
+    padding: 6px 10px;
+    min-height: 30px;
     border-radius: 9999px;
-    color: #64748B;
+    color: #475569;
     text-decoration: none;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .lang-pill::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    min-width: 48px;
-    min-height: 48px;
-    width: 100%;
-    height: 100%;
+    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
   }
   .lang-pill:hover {
     color: #0E1E38;
@@ -78,9 +69,25 @@ const enPath = getLocalizedPath(currentPath, 'en');
     box-shadow: 0 1px 4px rgba(24, 49, 88, 0.25);
   }
   .lang-divider {
-    color: #CBD5E1;
-    margin: 0 2px;
+    color: #94A3B8;
+    margin: 0 1px;
     font-size: 10px;
     font-weight: 400;
+    pointer-events: none;
+  }
+  @media (max-width: 991px), (pointer: coarse) {
+    .lang-switcher-dock {
+      padding: 2px;
+      gap: 4px;
+    }
+    .lang-divider {
+      display: none;
+    }
+    .lang-pill {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
   }
 </style>

@@ -15,7 +15,10 @@ Allow: /assets/img/
 Allow: /assets/css/
 Allow: /assets/js/
 
-# OpenAI / SearchGPT / ChatGPT Browsing
+# OpenAI / ChatGPT Search & Browsing
+User-agent: OAI-SearchBot
+Allow: /
+
 User-agent: GPTBot
 Allow: /
 
@@ -52,7 +55,6 @@ Allow: /
 User-agent: FacebookBot
 Allow: /
 
-# Sitemaps and LLM Discovery Standard
+# Sitemap Kanonik Tunggal
 Sitemap: https://binaproject.id/sitemap-index.xml
-Sitemap: https://binaproject.id/sitemap.xml
 

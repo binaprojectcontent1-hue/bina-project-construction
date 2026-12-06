@@ -1,0 +1,2072 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import BeforeAfterSlider from '@components/BeforeAfterSlider.astro';
+import { Icon } from 'astro-icon/components';
+import { getMediaUrl } from '@lib/cdn';
+import { siteConfig } from '@config/site';
+import { createWhatsAppUrl } from '@utils/whatsapp';
+import { getCategoryLabel } from '@i18n/utils';
+import type { Project } from '@types';
+
+interface Props {
+  project: Project;
+  allProjects: Project[];
+  lang?: 'id' | 'en';
+}
+
+const { project, allProjects, lang = 'id' } = Astro.props;
+const isEn = lang === 'en';
+
+const categoryLabel = isEn
+  ? getCategoryLabel(project.category, 'en') || project.category
+  : project.category;
+
+const homePath = isEn ? '/en/' : '/';
+const portfolioPath = isEn ? '/en/portfolio/' : '/portfolio/';
+const detailBasePath = isEn ? '/en/portfolio' : '/portfolio';
+
+const projectWaMessage = isEn
+  ? `Hello Bina Project Architectural Team, I just viewed your portfolio "${project.title}" (${categoryLabel}) on your website. I have a similar project vision and would like to consult on preliminary cost estimates and schedule a site survey. Thank you.`
+  : `Halo Tim Arsitek Bina Project, saya baru melihat portofolio "${project.title}" (${project.category}) di website. Saya memiliki rencana proyek dengan konsep serupa dan ingin konsultasi estimasi RAB serta survei. Terima kasih.`;
+const projectWaUrl = createWhatsAppUrl({ customMessage: projectWaMessage });
+
+const coverUrl = getMediaUrl(project.cover_image);
+
+// Filter out raw Canva/camera export filenames before writing alt attributes.
+const isJunkAlt = (val?: string | null): boolean =>
+  !val || /tanpa judul|piksel|^\s*foto\s+\d+|whatsapp|img_|dsc_|screenshot/i.test(val);
+
+const coverAlt = isJunkAlt(project.alt_cover_image)
+  ? isEn
+    ? `Featured Photo of ${project.title} (${categoryLabel}) in ${project.location} by Bina Project`
+    : `Foto Utama Proyek ${project.title} (${project.category}) di ${project.location} oleh Bina Project`
+  : project.alt_cover_image!.trim();
+
+const pageTitle = isEn
+  ? `${project.title} - Bina Project Portfolio`
+  : project.meta_title || `${project.title} - Portofolio Bina Project`;
+
+const pageDescription = project.meta_description || project.description;
+const canonicalSlugUrl = `${siteConfig.siteUrl}${isEn ? '/en' : ''}/portfolio/${project.slug}/`;
+
+function inferGalleryCaption(imgSrc: string, fallback: string): string {
+  const name = (imgSrc || '').toLowerCase();
+  if (isEn) {
+    if (name.includes('kitchen') || name.includes('dapur')) return 'Custom kitchen set craftsmanship by Bina Project';
+    if (name.includes('facade') || name.includes('fasad') || name.includes('front')) return 'Exterior building facade realized by Bina Project';
+    if (name.includes('living') || name.includes('ruang-tamu') || name.includes('ruangtamu')) return 'Minimalist living area interior by Bina Project';
+    if (name.includes('bedroom') || name.includes('kamar')) return 'Functional bedroom architectural interior by Bina Project';
+    if (name.includes('bathroom') || name.includes('kamar-mandi')) return 'Waterproofed bathroom finishing by Bina Project';
+    return fallback;
+  }
+  if (name.includes('kitchen') || name.includes('dapur')) return 'Area kitchen set custom dengan finishing rapi oleh Bina Project';
+  if (name.includes('facade') || name.includes('fasad') || name.includes('front')) return 'Fasad eksterior bangunan hasil pengerjaan Bina Project';
+  if (name.includes('living') || name.includes('ruang-tamu') || name.includes('ruangtamu')) return 'Ruang tamu dengan interior minimalis oleh Bina Project';
+  if (name.includes('bedroom') || name.includes('kamar')) return 'Kamar tidur dengan desain interior fungsional oleh Bina Project';
+  if (name.includes('bathroom') || name.includes('kamar-mandi')) return 'Kamar mandi dengan finishing waterproof oleh Bina Project';
+  return fallback;
+}
+
+// Break single-block DB descriptions into readable editorial paragraphs without altering content.
+function formatNarrativeParagraphs(rawText?: string | null): string[] {
+  const cleaned = (rawText || '').trim();
+  if (!cleaned) return [];
+
+  const explicitBlocks = cleaned
+    .split(/\r?\n\s*\r?\n/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+  if (explicitBlocks.length > 1) return explicitBlocks;
+
+  const protectedText = cleaned.replace(
+    /\b(Bpk|Ibu|Ny|Tn|Dr|Ir|Prof|Jl|No|Rt|Rw|Kec|Kab|PT|CV|UD|S\.T|S\.Ars|S\.Ak|M\.M|dkk|Mr|Mrs|Ms|St)\./gi,
+    '$1\u0000'
+  );
+  const sentences = protectedText
+    .split(/(?<=[.!?])\s+(?=[A-Z0-9"“])/)
+    .map((s) => s.replace(/\u0000/g, '.').trim())
+    .filter(Boolean);
+
+  if (sentences.length <= 3) return [cleaned];
+
+  const paragraphs: string[] = [];
+  let bucket: string[] = [];
+  let bucketLen = 0;
+
+  for (const sentence of sentences) {
+    bucket.push(sentence);
+    bucketLen += sentence.length;
+    if (bucket.length >= 3 || bucketLen >= 390) {
+      paragraphs.push(bucket.join(' '));
+      bucket = [];
+      bucketLen = 0;
+    }
+  }
+  if (bucket.length > 0) {
+    if (paragraphs.length > 0 && bucket.length === 1 && bucket[0].length < 140) {
+      paragraphs[paragraphs.length - 1] = `${paragraphs[paragraphs.length - 1]} ${bucket[0]}`;
+    } else {
+      paragraphs.push(bucket.join(' '));
+    }
+  }
+  return paragraphs;
+}
+
+const narrativeParagraphs = formatNarrativeParagraphs(project.description);
+
+const galleryImageList: string[] = Array.isArray(project.gallery_images)
+  ? project.gallery_images.filter((src): src is string => typeof src === 'string' && src.trim().length > 0)
+  : [];
+
+const galleryItems = galleryImageList.map((imgSrc, index) => {
+  const imgUrl = getMediaUrl(imgSrc);
+  const defaultCaption = isEn
+    ? `Documentation of ${project.title} (${categoryLabel}) - Photo ${index + 1} by Bina Project`
+    : `Dokumentasi ${project.title} (${project.category}) - Foto ${index + 1} oleh Bina Project`;
+  const caption = inferGalleryCaption(imgSrc, defaultCaption);
+  const alt = isEn
+    ? `Documentation ${project.title} ${categoryLabel} - Photo ${index + 1}`
+    : `Dokumentasi ${project.title} ${project.category} - Foto ${index + 1}`;
+  return { imgSrc, imgUrl, alt, caption, index };
+});
+
+const INITIAL_GALLERY_COUNT = 7;
+const hasHiddenGallery = galleryItems.length > INITIAL_GALLERY_COUNT;
+
+const lightboxSlides = [
+  {
+    src: coverUrl,
+    alt: coverAlt,
+    caption: isEn ? `Featured view: ${project.title}` : `Foto utama: ${project.title}`,
+  },
+  ...galleryItems.map((item) => ({
+    src: item.imgUrl,
+    alt: item.alt,
+    caption: item.caption,
+  })),
+];
+
+const dossierSpecs = [
+  {
+    label: isEn ? 'Client' : 'Klien',
+    value: project.client || (isEn ? 'Private Client' : 'Klien Bina Project'),
+  },
+  {
+    label: isEn ? 'Category' : 'Kategori',
+    value: categoryLabel,
+  },
+  {
+    label: isEn ? 'Location' : 'Lokasi',
+    value: project.location,
+  },
+  {
+    label: isEn ? 'Year' : 'Tahun Proyek',
+    value: project.project_date,
+  },
+  project.renovation_duration
+    ? {
+        label: isEn ? 'Duration' : 'Durasi Pengerjaan',
+        value: project.renovation_duration,
+      }
+    : null,
+  project.transformation_scope
+    ? {
+        label: isEn ? 'Scope' : 'Lingkup Pekerjaan',
+        value: project.transformation_scope,
+      }
+    : null,
+].filter((item): item is { label: string; value: string } => Boolean(item && item.value));
+
+// Resolve sequential navigation and related projects from real published records.
+const currentIdx = allProjects.findIndex((item) => item.slug === project.slug);
+const prevProject = currentIdx > 0 ? allProjects[currentIdx - 1] : null;
+const nextProject = currentIdx >= 0 && currentIdx < allProjects.length - 1 ? allProjects[currentIdx + 1] : null;
+
+const otherProjects = allProjects.filter((item) => item.slug !== project.slug);
+const sameCategoryProjects = otherProjects.filter(
+  (item) => (item.category || '').toLowerCase() === (project.category || '').toLowerCase()
+);
+const fallbackProjects = otherProjects.filter(
+  (item) => (item.category || '').toLowerCase() !== (project.category || '').toLowerCase()
+);
+const relatedProjects = [...sameCategoryProjects, ...fallbackProjects].slice(0, 3);
+
+// Structured data: CreativeWork, ImageGallery, and BreadcrumbList connected to Organization @id.
+const projectSchema = {
+  '@context': 'https://schema.org',
+  '@type': ['CreativeWork', 'VisualArtwork'],
+  '@id': `${canonicalSlugUrl}#project`,
+  name: project.title,
+  headline: pageTitle,
+  description: pageDescription,
+  image: coverUrl,
+  url: canonicalSlugUrl,
+  creator: { '@id': `${siteConfig.siteUrl}/#organization` },
+  locationCreated: { '@type': 'Place', name: project.location },
+  dateCreated: project.project_date,
+  datePublished: project.published_at || undefined,
+  inLanguage: isEn ? 'en-US' : 'id-ID',
+};
+
+const imageGallerySchema =
+  galleryItems.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'ImageGallery',
+        name: isEn ? `Photo Gallery of ${project.title}` : `Galeri Foto ${project.title}`,
+        description: isEn
+          ? `Visual documentation of ${categoryLabel} - ${project.title} in ${project.location} by Bina Project`
+          : `Dokumentasi visual proyek ${project.category} - ${project.title} di ${project.location} oleh Bina Project`,
+        image: galleryItems.map((item) => ({
+          '@type': 'ImageObject',
+          '@id': `${canonicalSlugUrl}#image-${item.index + 1}`,
+          contentUrl: item.imgUrl,
+          caption: item.caption,
+          creator: { '@id': `${siteConfig.siteUrl}/#organization` },
+          copyrightHolder: { '@id': `${siteConfig.siteUrl}/#organization` },
+          representativeOfPage: item.index === 0,
+        })),
+      }
+    : null;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: isEn ? 'Home' : 'Beranda',
+      item: `${siteConfig.siteUrl}${homePath}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: isEn ? 'Portfolio' : 'Portofolio',
+      item: `${siteConfig.siteUrl}${portfolioPath}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: project.title,
+      item: canonicalSlugUrl,
+    },
+  ],
+};
+
+const ogImageUrl =
+  project.og_image_type === 'raw_cover' && coverUrl
+    ? coverUrl
+    : `${siteConfig.siteUrl}/og/portfolio/${project.slug}.png`;
+
+const lightboxId = `pd-lightbox-${project.slug}`;
+const slidesJson = JSON.stringify(lightboxSlides);
+---
+
+<BaseLayout
+  lang={lang}
+  title={pageTitle}
+  description={pageDescription}
+  ogImage={ogImageUrl}
+  canonicalUrl={canonicalSlugUrl}
+  preloadImage={coverUrl}
+>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(projectSchema)} />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  {imageGallerySchema && (
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(imageGallerySchema)} />
+  )}
+
+  <article class="pd-monograph" data-pd-root data-lightbox-target={lightboxId}>
+    <!-- Band 1: Monograph Header and Cover Plate -->
+    <header class="pd-hero-band">
+      <div class="pd-container">
+        <nav class="pd-breadcrumb" aria-label={isEn ? 'Breadcrumb navigation' : 'Navigasi breadcrumb'}>
+          <ol class="pd-breadcrumb-list">
+            <li><a href={homePath}>{isEn ? 'Home' : 'Beranda'}</a></li>
+            <li aria-hidden="true" class="pd-breadcrumb-sep">/</li>
+            <li><a href={portfolioPath}>{isEn ? 'Portfolio' : 'Portofolio'}</a></li>
+            <li aria-hidden="true" class="pd-breadcrumb-sep">/</li>
+            <li aria-current="page" class="pd-breadcrumb-current">{project.title}</li>
+          </ol>
+        </nav>
+
+        <div class="pd-title-block">
+          <div class="pd-meta-line">
+            <span class="pd-meta-category">{categoryLabel}</span>
+            <span class="pd-meta-divider" aria-hidden="true"></span>
+            <span class="pd-meta-loc">{project.location}</span>
+            {project.project_date && (
+              <>
+                <span class="pd-meta-divider" aria-hidden="true"></span>
+                <span class="pd-meta-year">{project.project_date}</span>
+              </>
+            )}
+          </div>
+
+          <h1 class="pd-title">{project.title}</h1>
+        </div>
+
+        <figure class="page-img pd-cover-frame">
+          <img
+            src={coverUrl}
+            alt={coverAlt}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            width="1280"
+            height="720"
+            class="pd-cover-img"
+          />
+          <button
+            type="button"
+            class="pd-cover-expand-btn"
+            data-lightbox-open="0"
+            aria-label={isEn ? `View full-size cover photo of ${project.title}` : `Lihat foto utama ${project.title} ukuran penuh`}
+          >
+            <Icon name="solar:maximize-square-minimalistic-linear" width="18" height="18" aria-hidden="true" />
+            <span>{isEn ? 'Inspect Photo' : 'Perbesar Foto'}</span>
+          </button>
+        </figure>
+      </div>
+    </header>
+
+    <!-- Band 2: Editorial Narrative and Sticky Architectural Dossier -->
+    <section class="pd-story-band" aria-labelledby="pd-story-heading">
+      <div class="pd-container">
+        <div class="pd-story-grid">
+          <div class="pd-narrative-col">
+            <span class="pd-section-kicker" id="pd-story-heading">
+              {isEn ? 'Project Brief & Execution' : 'Ulasan & Eksekusi Proyek'}
+            </span>
+
+            {narrativeParagraphs.length > 0 ? (
+              <div class="pd-narrative-prose">
+                {narrativeParagraphs.map((paragraph, idx) => (
+                  <p class={idx === 0 ? 'pd-lead-paragraph' : 'pd-body-paragraph'}>
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p class="pd-empty-note">
+                {isEn
+                  ? 'Detailed architectural notes for this project have not been published yet.'
+                  : 'Catatan teknis proyek ini belum dipublikasikan.'}
+              </p>
+            )}
+          </div>
+
+          <aside class="pd-dossier-col" aria-label={isEn ? 'Project dossier specifications' : 'Ringkasan data proyek'}>
+            <div class="pd-dossier-card">
+              <div class="pd-dossier-head">
+                <h2 class="pd-dossier-title">{isEn ? 'Project Dossier' : 'Data Proyek'}</h2>
+                <span class="pd-dossier-count">{String(galleryItems.length + 1).padStart(2, '0')} {isEn ? 'Plates' : 'Foto'}</span>
+              </div>
+
+              <dl class="pd-ledger">
+                {dossierSpecs.map((spec) => (
+                  <div class="pd-ledger-row">
+                    <dt class="pd-ledger-label">{spec.label}</dt>
+                    <dd class="pd-ledger-value">{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div class="pd-dossier-actions">
+                <a
+                  href={projectWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="pd-wa-primary-btn"
+                  onclick={`if(typeof window.trackLead==='function') window.trackLead('portfolio_wa_cta', '${project.title.replace(/'/g, "\\'")}');`}
+                >
+                  <Icon name="simple-icons:whatsapp" width="18" height="18" aria-hidden="true" />
+                  <span>{isEn ? 'Consult Similar Project' : 'Konsultasi Proyek Serupa'}</span>
+                </a>
+                <a href={portfolioPath} class="pd-all-link">
+                  <Icon name="solar:arrow-left-linear" width="16" height="16" aria-hidden="true" />
+                  <span>{isEn ? 'Back to All Projects' : 'Kembali ke Semua Proyek'}</span>
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: Conditional Before-After Transformation -->
+    {project.enable_before_after && project.before_image && (
+      <section class="pd-ba-band" aria-label={isEn ? 'Before and after transformation' : 'Perbandingan sebelum dan sesudah'}>
+        <div class="pd-container">
+          <BeforeAfterSlider
+            lang={lang}
+            beforeImage={getMediaUrl(project.before_image)}
+            afterImage={project.after_image ? getMediaUrl(project.after_image) : coverUrl}
+            beforeAlt={isEn ? `Pre-renovation condition of ${project.title}` : `Kondisi sebelum pengerjaan ${project.title}`}
+            afterAlt={isEn ? `Completed result of ${project.title} by Bina Project` : `Hasil pengerjaan ${project.title} oleh Bina Project`}
+            title={isEn ? 'Before and After Condition' : 'Kondisi Sebelum dan Sesudah Pengerjaan'}
+            subtitle={isEn
+              ? 'Drag the handle or use arrow keys to inspect the completed transformation.'
+              : 'Geser pembatas atau gunakan tombol panah keyboard untuk melihat detail perubahan.'}
+            location={project.location}
+            duration={project.renovation_duration}
+            scope={project.transformation_scope || categoryLabel}
+            showFooterCta={false}
+            id={`detailBeforeAfter_${project.slug}`}
+          />
+        </div>
+      </section>
+    )}
+
+    <!-- Band 4: Rhythmic Photo Documentation Gallery -->
+    {galleryItems.length > 0 && (
+      <section class="pd-gallery-band" aria-labelledby="pd-gallery-heading">
+        <div class="pd-container">
+          <div class="pd-gallery-head">
+            <div>
+              <span class="pd-section-kicker">{isEn ? 'Field Documentation' : 'Dokumentasi Lapangan'}</span>
+              <h2 class="pd-section-title" id="pd-gallery-heading">
+                {isEn ? 'Project Photo Archive' : 'Arsip Foto Pengerjaan'}
+              </h2>
+            </div>
+            <p class="pd-gallery-counter">
+              <span class="pd-tabular">{String(galleryItems.length).padStart(2, '0')}</span>
+              <span>{isEn ? 'documented photos' : 'foto dokumentasi'}</span>
+            </p>
+          </div>
+
+          <div class="pd-gallery-grid" data-pd-gallery>
+            {galleryItems.map((item, idx) => {
+              const isLead = idx === 0 && galleryItems.length >= 3;
+              const isExtra = idx >= INITIAL_GALLERY_COUNT;
+              return (
+                <figure
+                  class={`pd-gallery-tile ${isLead ? 'is-lead' : ''}`}
+                  data-gallery-extra={isExtra ? 'true' : undefined}
+                  hidden={isExtra}
+                >
+                  <button
+                    type="button"
+                    class="pd-gallery-trigger"
+                    data-lightbox-open={String(idx + 1)}
+                    aria-label={isEn
+                      ? `Open photo ${idx + 1} of ${galleryItems.length}: ${item.caption}`
+                      : `Buka foto ${idx + 1} dari ${galleryItems.length}: ${item.caption}`}
+                  >
+                    <img
+                      src={item.imgUrl}
+                      alt={item.alt}
+                      loading={idx < 3 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      width="800"
+                      height="550"
+                      class="pd-gallery-img"
+                    />
+                    <span class="pd-tile-index" aria-hidden="true">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span class="pd-tile-zoom" aria-hidden="true">
+                      <Icon name="solar:magnifer-linear" width="18" height="18" />
+                    </span>
+                  </button>
+                </figure>
+              );
+            })}
+          </div>
+
+          {hasHiddenGallery && (
+            <div class="pd-gallery-more-wrap">
+              <button
+                type="button"
+                class="pd-gallery-toggle-btn"
+                data-gallery-toggle
+                aria-expanded="false"
+                data-label-expand={isEn
+                  ? `Show All Photos (${galleryItems.length})`
+                  : `Tampilkan Semua Foto (${galleryItems.length})`}
+                data-label-collapse={isEn ? 'Show Fewer Photos' : 'Ringkas Galeri Foto'}
+              >
+                <span>
+                  {isEn
+                    ? `Show All Photos (${galleryItems.length})`
+                    : `Tampilkan Semua Foto (${galleryItems.length})`}
+                </span>
+                <Icon name="solar:alt-arrow-down-linear" width="16" height="16" class="pd-toggle-chevron" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+
+    <!-- Band 5: Related Projects, Prev/Next Switcher, and Architectural Consultation Strip -->
+    <section class="pd-discovery-band" aria-label={isEn ? 'More projects and consultation' : 'Proyek lainnya dan konsultasi'}>
+      <div class="pd-container">
+        {relatedProjects.length > 0 && (
+          <div class="pd-related-block">
+            <div class="pd-related-head">
+              <div>
+                <span class="pd-section-kicker">{isEn ? 'Continue Exploring' : 'Karya Lainnya'}</span>
+                <h2 class="pd-section-title">{isEn ? 'Related Projects' : 'Proyek Serupa & Terbaru'}</h2>
+              </div>
+              <a href={portfolioPath} class="pd-text-link">
+                {isEn ? 'View full archive' : 'Lihat arsip lengkap'}
+              </a>
+            </div>
+
+            <div class="pd-related-grid">
+              {relatedProjects.map((rel) => {
+                const relCat = isEn ? getCategoryLabel(rel.category, 'en') || rel.category : rel.category;
+                const relImg = getMediaUrl(rel.cover_image);
+                const relHref = `${detailBasePath}/${rel.slug}`;
+                const relAlt = isJunkAlt(rel.alt_cover_image)
+                  ? isEn
+                    ? `${rel.title} (${relCat}) in ${rel.location}`
+                    : `${rel.title} (${rel.category}) di ${rel.location}`
+                  : rel.alt_cover_image!.trim();
+                return (
+                  <article class="pd-related-card">
+                    <a href={relHref} class="pd-related-link">
+                      <div class="pd-related-thumb">
+                        <img
+                          src={relImg}
+                          alt={relAlt}
+                          loading="lazy"
+                          decoding="async"
+                          width="640"
+                          height="420"
+                        />
+                      </div>
+                      <div class="pd-related-body">
+                        <div class="pd-related-meta">
+                          <span>{relCat}</span>
+                          <span aria-hidden="true">/</span>
+                          <span>{rel.location}</span>
+                        </div>
+                        <h3 class="pd-related-title">{rel.title}</h3>
+                      </div>
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {(prevProject || nextProject) && (
+          <nav class="pd-pager" aria-label={isEn ? 'Adjacent project navigation' : 'Navigasi proyek sebelumnya dan berikutnya'}>
+            <div class="pd-pager-slot">
+              {prevProject ? (
+                <a href={`${detailBasePath}/${prevProject.slug}`} class="pd-pager-link">
+                  <span class="pd-pager-dir">
+                    <Icon name="solar:arrow-left-linear" width="16" height="16" aria-hidden="true" />
+                    <span>{isEn ? 'Previous Project' : 'Proyek Sebelumnya'}</span>
+                  </span>
+                  <span class="pd-pager-name">{prevProject.title}</span>
+                </a>
+              ) : (
+                <div class="pd-pager-empty" aria-hidden="true"></div>
+              )}
+            </div>
+
+            <div class="pd-pager-slot pd-pager-slot--next">
+              {nextProject ? (
+                <a href={`${detailBasePath}/${nextProject.slug}`} class="pd-pager-link pd-pager-link--next">
+                  <span class="pd-pager-dir">
+                    <span>{isEn ? 'Next Project' : 'Proyek Berikutnya'}</span>
+                    <Icon name="solar:arrow-right-linear" width="16" height="16" aria-hidden="true" />
+                  </span>
+                  <span class="pd-pager-name">{nextProject.title}</span>
+                </a>
+              ) : (
+                <div class="pd-pager-empty" aria-hidden="true"></div>
+              )}
+            </div>
+          </nav>
+        )}
+
+        <div class="pd-closing-strip">
+          <div class="pd-closing-copy">
+            <span class="pd-closing-kicker">{isEn ? 'Preliminary RAB & Site Survey' : 'Konsultasi RAB & Survei Lokasi'}</span>
+            <h2 class="pd-closing-title">
+              {isEn ? 'Planning a similar project for your property?' : 'Memiliki rencana proyek serupa di properti Anda?'}
+            </h2>
+            <p class="pd-closing-desc">
+              {isEn
+                ? 'Share your site location, approximate floor area, and target timeline with our engineering team to arrange a site review.'
+                : 'Sampaikan lokasi lahan, perkiraan luas pekerjaan, dan kebutuhan ruang Anda untuk menjadwalkan diskusi serta survei tim lapangan kami.'}
+            </p>
+          </div>
+          <div class="pd-closing-actions">
+            <a
+              href={projectWaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pd-closing-btn"
+              onclick={`if(typeof window.trackLead==='function') window.trackLead('portfolio_closing_wa_cta', '${project.title.replace(/'/g, "\\'")}');`}
+            >
+              <Icon name="simple-icons:whatsapp" width="18" height="18" aria-hidden="true" />
+              <span>{isEn ? 'Message Architects on WhatsApp' : 'Hubungi Tim via WhatsApp'}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accessible Gallery Lightbox Modal -->
+    <div
+      class="pd-lightbox"
+      id={lightboxId}
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-label={isEn ? `Photo gallery viewer for ${project.title}` : `Penampil galeri foto ${project.title}`}
+      data-pd-lightbox
+      data-slides={slidesJson}
+      data-loading-label={isEn ? 'Loading photo...' : 'Memuat foto...'}
+      data-error-label={isEn ? 'Photo failed to load. Open the image directly in a new tab.' : 'Foto gagal dimuat. Buka gambar langsung di tab baru.'}
+      data-open-direct-label={isEn ? 'Open original image' : 'Buka gambar asli'}
+    >
+      <div class="pd-lb-header">
+        <span class="pd-lb-counter" data-lb-counter>01 / {String(lightboxSlides.length).padStart(2, '0')}</span>
+        <button
+          type="button"
+          class="pd-lb-close"
+          data-lb-close
+          aria-label={isEn ? 'Close photo viewer' : 'Tutup penampil foto'}
+        >
+          <Icon name="solar:close-circle-linear" width="24" height="24" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div class="pd-lb-stage" data-lb-stage>
+        <button
+          type="button"
+          class="pd-lb-nav pd-lb-prev"
+          data-lb-prev
+          aria-label={isEn ? 'Previous photo' : 'Foto sebelumnya'}
+        >
+          <Icon name="solar:alt-arrow-left-linear" width="22" height="22" aria-hidden="true" />
+        </button>
+
+        <figure class="pd-lb-figure">
+          <div class="pd-lb-status" data-lb-status aria-live="polite"></div>
+          <img class="pd-lb-img" data-lb-img src="" alt="" decoding="async" />
+          <figcaption class="pd-lb-caption" data-lb-caption></figcaption>
+        </figure>
+
+        <button
+          type="button"
+          class="pd-lb-nav pd-lb-next"
+          data-lb-next
+          aria-label={isEn ? 'Next photo' : 'Foto berikutnya'}
+        >
+          <Icon name="solar:alt-arrow-right-linear" width="22" height="22" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  interface LightboxSlide {
+    src: string;
+    alt: string;
+    caption: string;
+  }
+
+  function initPortfolioDetailView() {
+    const roots = document.querySelectorAll<HTMLElement>('[data-pd-root]');
+
+    roots.forEach((root) => {
+      if (root.dataset.pdInitialized === 'true') return;
+      root.dataset.pdInitialized = 'true';
+
+      // 1. Progressive gallery expansion
+      const toggleBtn = root.querySelector<HTMLButtonElement>('[data-gallery-toggle]');
+      const extraTiles = Array.from(root.querySelectorAll<HTMLElement>('[data-gallery-extra]'));
+
+      if (toggleBtn && extraTiles.length > 0) {
+        toggleBtn.addEventListener('click', () => {
+          const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+          const nextState = !isExpanded;
+          toggleBtn.setAttribute('aria-expanded', String(nextState));
+
+          extraTiles.forEach((tile) => {
+            tile.hidden = !nextState;
+          });
+
+          const labelSpan = toggleBtn.querySelector('span');
+          if (labelSpan) {
+            labelSpan.textContent = nextState
+              ? toggleBtn.dataset.labelCollapse || 'Ringkas Galeri'
+              : toggleBtn.dataset.labelExpand || 'Tampilkan Semua';
+          }
+        });
+      }
+
+      // 2. Self-contained multi-image lightbox with keyboard and touch swipe
+      const lightbox = root.querySelector<HTMLElement>('[data-pd-lightbox]');
+      if (!lightbox) return;
+
+      let slides: LightboxSlide[] = [];
+      try {
+        slides = JSON.parse(lightbox.dataset.slides || '[]') as LightboxSlide[];
+      } catch {
+        slides = [];
+      }
+      if (slides.length === 0) return;
+
+      const imgEl = lightbox.querySelector<HTMLImageElement>('[data-lb-img]');
+      const captionEl = lightbox.querySelector<HTMLElement>('[data-lb-caption]');
+      const counterEl = lightbox.querySelector<HTMLElement>('[data-lb-counter]');
+      const statusEl = lightbox.querySelector<HTMLElement>('[data-lb-status]');
+      const closeBtn = lightbox.querySelector<HTMLButtonElement>('[data-lb-close]');
+      const prevBtn = lightbox.querySelector<HTMLButtonElement>('[data-lb-prev]');
+      const nextBtn = lightbox.querySelector<HTMLButtonElement>('[data-lb-next]');
+      const stageEl = lightbox.querySelector<HTMLElement>('[data-lb-stage]');
+
+      if (!imgEl || !captionEl || !counterEl || !statusEl || !closeBtn || !prevBtn || !nextBtn || !stageEl) {
+        return;
+      }
+
+      const loadingLabel = lightbox.dataset.loadingLabel || 'Memuat foto...';
+      const errorLabel = lightbox.dataset.errorLabel || 'Foto gagal dimuat.';
+      const openDirectLabel = lightbox.dataset.openDirectLabel || 'Buka gambar asli';
+
+      let activeIndex = 0;
+      let isOpen = false;
+      let lastTrigger: HTMLElement | null = null;
+      let touchStartX = 0;
+
+      function pad(num: number): string {
+        return String(num).padStart(2, '0');
+      }
+
+      function renderSlide(index: number) {
+        activeIndex = (index + slides.length) % slides.length;
+        const slide = slides[activeIndex];
+        counterEl!.textContent = `${pad(activeIndex + 1)} / ${pad(slides.length)}`;
+        captionEl!.textContent = slide.caption;
+
+        statusEl!.textContent = loadingLabel;
+        statusEl!.hidden = false;
+        imgEl!.classList.add('is-loading');
+        imgEl!.alt = slide.alt;
+        imgEl!.src = slide.src;
+
+        if (imgEl!.complete && imgEl!.naturalWidth > 0) {
+          statusEl!.hidden = true;
+          imgEl!.classList.remove('is-loading');
+        }
+      }
+
+      imgEl.addEventListener('load', () => {
+        statusEl.hidden = true;
+        imgEl.classList.remove('is-loading');
+      });
+
+      imgEl.addEventListener('error', () => {
+        const current = slides[activeIndex];
+        imgEl.classList.remove('is-loading');
+        statusEl.hidden = false;
+        statusEl.textContent = '';
+        const msg = document.createElement('span');
+        msg.textContent = `${errorLabel} `;
+        const link = document.createElement('a');
+        link.href = current?.src || '#';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'pd-lb-error-link';
+        link.textContent = openDirectLabel;
+        statusEl.append(msg, link);
+      });
+
+      function openLightbox(startIndex: number, triggerEl: HTMLElement | null) {
+        lastTrigger = triggerEl;
+        isOpen = true;
+        lightbox!.classList.add('is-open');
+        lightbox!.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        renderSlide(startIndex);
+        closeBtn!.focus();
+      }
+
+      function closeLightbox() {
+        if (!isOpen) return;
+        isOpen = false;
+        lightbox!.classList.remove('is-open');
+        lightbox!.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (lastTrigger && typeof lastTrigger.focus === 'function') {
+          lastTrigger.focus();
+        }
+      }
+
+      root.querySelectorAll<HTMLElement>('[data-lightbox-open]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          const idx = Number.parseInt(trigger.dataset.lightboxOpen || '0', 10);
+          openLightbox(Number.isNaN(idx) ? 0 : idx, trigger);
+        });
+      });
+
+      closeBtn.addEventListener('click', closeLightbox);
+      prevBtn.addEventListener('click', () => renderSlide(activeIndex - 1));
+      nextBtn.addEventListener('click', () => renderSlide(activeIndex + 1));
+
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox || e.target === stageEl) {
+          closeLightbox();
+        }
+      });
+
+      stageEl.addEventListener(
+        'touchstart',
+        (e: TouchEvent) => {
+          if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+        },
+        { passive: true }
+      );
+
+      stageEl.addEventListener(
+        'touchend',
+        (e: TouchEvent) => {
+          if (!isOpen || e.changedTouches.length !== 1) return;
+          const deltaX = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            renderSlide(deltaX > 0 ? activeIndex - 1 : activeIndex + 1);
+          }
+        },
+        { passive: true }
+      );
+
+      const focusableButtons = [closeBtn, prevBtn, nextBtn];
+
+      window.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (!isOpen) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeLightbox();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          renderSlide(activeIndex - 1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          renderSlide(activeIndex + 1);
+        } else if (e.key === 'Tab') {
+          const currentPos = focusableButtons.indexOf(document.activeElement as HTMLButtonElement);
+          if (currentPos === -1) {
+            e.preventDefault();
+            closeBtn.focus();
+          } else {
+            e.preventDefault();
+            const dir = e.shiftKey ? -1 : 1;
+            const nextPos = (currentPos + dir + focusableButtons.length) % focusableButtons.length;
+            focusableButtons[nextPos].focus();
+          }
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPortfolioDetailView);
+  } else {
+    initPortfolioDetailView();
+  }
+  document.addEventListener('astro:page-load', initPortfolioDetailView);
+</script>
+
+<style>
+  /* Base monograph container and shared structural rhythm */
+  .pd-monograph {
+    background-color: #FFFFFF;
+    color: #0F172A;
+  }
+
+  .pd-container {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Band 1: Monograph Header & Cover Plate */
+  .pd-hero-band {
+    padding: 28px 0 56px;
+    border-bottom: 1px solid #E2E8F0;
+    background-color: #FFFFFF;
+  }
+
+  .pd-breadcrumb {
+    margin-bottom: 22px;
+  }
+
+  .pd-breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-family: 'Archivo', sans-serif;
+    font-size: 13px;
+    color: #475569;
+  }
+
+  .pd-breadcrumb-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: #22416D;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .pd-breadcrumb-list a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .pd-breadcrumb-list a:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  .pd-breadcrumb-sep {
+    color: #94A3B8;
+  }
+
+  .pd-breadcrumb-current {
+    color: #475569;
+    font-weight: 500;
+  }
+
+  .pd-title-block {
+    max-width: 860px;
+    margin-bottom: 28px;
+  }
+
+  .pd-meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 12px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #475569;
+  }
+
+  .pd-meta-category {
+    color: #22416D;
+  }
+
+  .pd-meta-divider {
+    width: 14px;
+    height: 1px;
+    background-color: #CBD5E1;
+  }
+
+  .pd-meta-year {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pd-title {
+    font-family: 'Archivo', sans-serif;
+    font-size: clamp(1.85rem, 3.8vw, 3rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: #0F172A;
+    margin: 0;
+  }
+
+  .pd-cover-frame {
+    position: relative;
+    margin: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #E2E8F0;
+    border: 1px solid #E2E8F0;
+    aspect-ratio: 16 / 9;
+    max-height: 640px;
+    width: 100%;
+  }
+
+  .pd-cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .pd-cover-expand-btn {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background-color: rgba(15, 23, 42, 0.86);
+    color: #FFFFFF;
+    font-family: 'Archivo', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .pd-cover-expand-btn:hover {
+    background-color: #22416D;
+  }
+
+  .pd-cover-expand-btn:focus-visible {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 2px;
+  }
+
+  /* Band 2: Editorial Narrative and Sticky Dossier */
+  .pd-story-band {
+    padding: 64px 0;
+    background-color: #FFFFFF;
+  }
+
+  .pd-story-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(290px, 0.92fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .pd-section-kicker {
+    display: block;
+    font-family: 'Archivo', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #22416D;
+    margin-bottom: 14px;
+  }
+
+  .pd-section-title {
+    font-family: 'Archivo', sans-serif;
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #0F172A;
+    margin: 0;
+  }
+
+  .pd-narrative-prose {
+    max-width: 64ch;
+  }
+
+  .pd-lead-paragraph {
+    font-family: 'Titillium Web', sans-serif;
+    font-size: clamp(1.08rem, 1.45vw, 1.22rem);
+    line-height: 1.72;
+    color: #0F172A;
+    font-weight: 600;
+    margin: 0 0 22px;
+  }
+
+  .pd-body-paragraph {
+    font-family: 'Titillium Web', sans-serif;
+    font-size: 1.02rem;
+    line-height: 1.8;
+    color: #334155;
+    margin: 0 0 18px;
+  }
+
+  .pd-body-paragraph:last-child {
+    margin-bottom: 0;
+  }
+
+  .pd-empty-note {
+    font-size: 0.98rem;
+    color: #475569;
+    margin: 0;
+  }
+
+  .pd-dossier-col {
+    position: sticky;
+    top: 96px;
+  }
+
+  .pd-dossier-card {
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-top: 3px solid #22416D;
+    border-radius: 8px;
+    padding: 24px;
+  }
+
+  .pd-dossier-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #CBD5E1;
+  }
+
+  .pd-dossier-title {
+    font-family: 'Archivo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+  }
+
+  .pd-dossier-count {
+    font-family: 'Archivo', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pd-ledger {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin: 0 0 22px;
+  }
+
+  .pd-ledger-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 11px 0;
+    border-bottom: 1px solid #E2E8F0;
+  }
+
+  .pd-ledger-row:first-child {
+    padding-top: 2px;
+  }
+
+  .pd-ledger-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .pd-ledger-label {
+    font-family: 'Archivo', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #475569;
+  }
+
+  .pd-ledger-value {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #0F172A;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .pd-dossier-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pd-wa-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    background-color: #00705B;
+    color: #FFFFFF !important;
+    font-family: 'Archivo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .pd-wa-primary-btn:hover {
+    background-color: #005A49;
+    transform: translateY(-1px);
+  }
+
+  .pd-wa-primary-btn:active {
+    transform: translateY(0);
+  }
+
+  .pd-wa-primary-btn:focus-visible {
+    outline: 3px solid #22416D;
+    outline-offset: 2px;
+  }
+
+  .pd-all-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background-color: #FFFFFF;
+    color: #0F172A !important;
+    font-family: 'Archivo', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .pd-all-link:hover {
+    border-color: #22416D;
+    background-color: #F1F5F9;
+  }
+
+  .pd-all-link:focus-visible {
+    outline: 3px solid #22416D;
+    outline-offset: 2px;
+  }
+
+  /* Band 3: Conditional Before-After Section */
+  .pd-ba-band {
+    padding: 64px 0;
+    background-color: #F8FAFC;
+    border-top: 1px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
+  }
+
+  /* Band 4: Rhythmic Photo Gallery */
+  .pd-gallery-band {
+    padding: 72px 0;
+    background-color: #FFFFFF;
+  }
+
+  .pd-gallery-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #E2E8F0;
+  }
+
+  .pd-gallery-counter {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0;
+    font-family: 'Archivo', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .pd-tabular {
+    font-size: 18px;
+    font-weight: 700;
+    color: #22416D;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pd-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .pd-gallery-tile {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .pd-gallery-tile[hidden] {
+    display: none;
+  }
+
+  .pd-gallery-tile.is-lead {
+    grid-column: span 2;
+  }
+
+  .pd-gallery-trigger {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #E2E8F0;
+    aspect-ratio: 4 / 3;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.25s ease;
+  }
+
+  .pd-gallery-tile.is-lead .pd-gallery-trigger {
+    aspect-ratio: 16 / 9;
+  }
+
+  .pd-gallery-trigger:hover {
+    border-color: #22416D;
+  }
+
+  .pd-gallery-trigger:focus-visible {
+    outline: 3px solid #22416D;
+    outline-offset: 3px;
+  }
+
+  .pd-gallery-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .pd-gallery-trigger:hover .pd-gallery-img {
+    transform: scale(1.03);
+  }
+
+  .pd-tile-index {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background-color: rgba(15, 23, 42, 0.84);
+    color: #FFFFFF;
+    font-family: 'Archivo', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  /* Always visible tap affordance so touch users never have to guess hover states */
+  .pd-tile-zoom {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.94);
+    color: #0F172A;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .pd-gallery-trigger:hover .pd-tile-zoom {
+    background-color: #22416D;
+    color: #FFFFFF;
+  }
+
+  .pd-gallery-more-wrap {
+    margin-top: 28px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .pd-gallery-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: 1.5px solid #22416D;
+    background-color: #FFFFFF;
+    color: #22416D;
+    font-family: 'Archivo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .pd-gallery-toggle-btn:hover {
+    background-color: #22416D;
+    color: #FFFFFF;
+  }
+
+  .pd-gallery-toggle-btn:focus-visible {
+    outline: 3px solid #22416D;
+    outline-offset: 3px;
+  }
+
+  .pd-toggle-chevron {
+    transition: transform 0.25s ease;
+  }
+
+  .pd-gallery-toggle-btn[aria-expanded='true'] .pd-toggle-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Band 5: Related Projects, Prev/Next, and Closing Consultation Strip */
+  .pd-discovery-band {
+    padding: 64px 0 80px;
+    background-color: #F8FAFC;
+    border-top: 1px solid #E2E8F0;
+  }
+
+  .pd-related-block {
+    margin-bottom: 48px;
+  }
+
+  .pd-related-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .pd-text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #22416D;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .pd-text-link:hover {
+    color: #0F172A;
+  }
+
+  .pd-text-link:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  .pd-related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .pd-related-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s ease, transform 0.25s ease;
+  }
+
+  .pd-related-card:hover {
+    border-color: #22416D;
+    transform: translateY(-2px);
+  }
+
+  .pd-related-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .pd-related-link:focus-visible {
+    outline: 3px solid #22416D;
+    outline-offset: -3px;
+  }
+
+  .pd-related-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background-color: #E2E8F0;
+    overflow: hidden;
+  }
+
+  .pd-related-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .pd-related-card:hover .pd-related-thumb img {
+    transform: scale(1.04);
+  }
+
+  .pd-related-body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pd-related-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+  }
+
+  .pd-related-title {
+    font-family: 'Archivo', sans-serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #0F172A;
+    margin: 0;
+  }
+
+  .pd-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid #CBD5E1;
+    border-bottom: 1px solid #CBD5E1;
+    margin-bottom: 44px;
+  }
+
+  .pd-pager-slot {
+    min-width: 0;
+  }
+
+  .pd-pager-slot--next {
+    border-left: 1px solid #CBD5E1;
+  }
+
+  .pd-pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 18px 20px 0;
+    min-height: 76px;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.2s ease;
+  }
+
+  .pd-pager-link--next {
+    padding: 20px 0 20px 18px;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .pd-pager-link:hover .pd-pager-name {
+    color: #22416D;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .pd-pager-link:focus-visible {
+    outline: 3px solid #22416D;
+    outline-offset: -3px;
+  }
+
+  .pd-pager-dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #475569;
+  }
+
+  .pd-pager-name {
+    font-family: 'Archivo', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #0F172A;
+  }
+
+  .pd-closing-strip {
+    background-color: #122138;
+    border-radius: 10px;
+    padding: clamp(28px, 4vw, 44px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 36px;
+    flex-wrap: wrap;
+  }
+
+  .pd-closing-copy {
+    max-width: 60ch;
+  }
+
+  .pd-closing-kicker {
+    display: block;
+    font-family: 'Archivo', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #93C5FD;
+    margin-bottom: 8px;
+  }
+
+  .pd-closing-title {
+    font-family: 'Archivo', sans-serif;
+    font-size: clamp(1.35rem, 2.3vw, 1.8rem);
+    font-weight: 700;
+    line-height: 1.25;
+    color: #FFFFFF;
+    margin: 0 0 10px;
+  }
+
+  .pd-closing-desc {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: #CBD5E1;
+    margin: 0;
+  }
+
+  .pd-closing-actions {
+    flex-shrink: 0;
+  }
+
+  .pd-closing-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    color: #0F172A !important;
+    font-family: 'Archivo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .pd-closing-btn:hover {
+    background-color: #E2E8F0;
+    transform: translateY(-1px);
+  }
+
+  .pd-closing-btn:focus-visible {
+    outline: 3px solid #93C5FD;
+    outline-offset: 3px;
+  }
+
+  /* Self-contained Gallery Lightbox */
+  .pd-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    background-color: rgba(10, 18, 30, 0.98);
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+  }
+
+  .pd-lightbox.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .pd-lb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+
+  .pd-lb-counter {
+    font-family: 'Archivo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .pd-lb-close,
+  .pd-lb-nav {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .pd-lb-close:hover,
+  .pd-lb-nav:hover {
+    background-color: #22416D;
+    border-color: #93C5FD;
+  }
+
+  .pd-lb-close:focus-visible,
+  .pd-lb-nav:focus-visible {
+    outline: 3px solid #93C5FD;
+    outline-offset: 2px;
+  }
+
+  .pd-lb-stage {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .pd-lb-figure {
+    margin: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .pd-lb-status {
+    font-family: 'Archivo', sans-serif;
+    font-size: 13.5px;
+    color: #E2E8F0;
+    text-align: center;
+  }
+
+  .pd-lb-status[hidden] {
+    display: none;
+  }
+
+  .pd-lb-error-link {
+    color: #93C5FD;
+    text-decoration: underline;
+  }
+
+  .pd-lb-img {
+    max-width: 100%;
+    max-height: calc(100dvh - 180px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    transition: opacity 0.2s ease;
+  }
+
+  .pd-lb-img.is-loading {
+    opacity: 0.25;
+  }
+
+  .pd-lb-caption {
+    font-family: 'Titillium Web', sans-serif;
+    font-size: 14.5px;
+    color: #CBD5E1;
+    text-align: center;
+    max-width: 68ch;
+    line-height: 1.5;
+  }
+
+  /* Tablet Breakpoint (768px - 991px) */
+  @media (max-width: 991px) {
+    .pd-hero-band {
+      padding: 20px 0 40px;
+    }
+
+    .pd-breadcrumb-list a {
+      min-height: 44px;
+    }
+
+    .pd-story-band {
+      padding: 44px 0;
+    }
+
+    .pd-story-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    .pd-dossier-col {
+      position: static;
+      order: -1;
+    }
+
+    .pd-ledger {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 20px;
+    }
+
+    .pd-ledger-row {
+      padding: 8px 0;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .pd-ledger-row:last-child {
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 8px;
+    }
+
+    .pd-dossier-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    .pd-wa-primary-btn,
+    .pd-all-link {
+      flex: 1 1 220px;
+    }
+
+    .pd-ba-band,
+    .pd-gallery-band,
+    .pd-discovery-band {
+      padding: 48px 0;
+    }
+
+    .pd-gallery-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .pd-gallery-tile.is-lead {
+      grid-column: span 2;
+    }
+
+    .pd-related-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pd-related-card:nth-child(3) {
+      grid-column: span 2;
+    }
+
+    .pd-tile-zoom {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  /* Phone Breakpoint (<= 767px) */
+  @media (max-width: 767px) {
+    .pd-container {
+      padding: 0 16px;
+    }
+
+    .pd-hero-band {
+      padding: 14px 0 32px;
+    }
+
+    .pd-breadcrumb {
+      margin-bottom: 14px;
+    }
+
+    .pd-title-block {
+      margin-bottom: 20px;
+    }
+
+    .pd-cover-frame {
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+    }
+
+    .pd-cover-expand-btn {
+      right: 10px;
+      bottom: 10px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    .pd-dossier-card {
+      padding: 18px 16px;
+    }
+
+    .pd-dossier-actions {
+      flex-direction: column;
+    }
+
+    .pd-wa-primary-btn,
+    .pd-all-link {
+      flex: none;
+      width: 100%;
+    }
+
+    .pd-gallery-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pd-gallery-tile.is-lead {
+      grid-column: span 2;
+    }
+
+    .pd-gallery-tile.is-lead .pd-gallery-trigger {
+      aspect-ratio: 16 / 10;
+    }
+
+    .pd-tile-index {
+      left: 8px;
+      bottom: 8px;
+      font-size: 10.5px;
+      padding: 2px 6px;
+    }
+
+    .pd-tile-zoom {
+      right: 8px;
+      bottom: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 5px;
+      background-color: rgba(15, 23, 42, 0.78);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .pd-gallery-toggle-btn {
+      width: 100%;
+    }
+
+    .pd-related-grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .pd-related-card:nth-child(3) {
+      grid-column: auto;
+    }
+
+    .pd-pager {
+      grid-template-columns: 1fr;
+    }
+
+    .pd-pager-slot--next {
+      border-left: 0;
+      border-top: 1px solid #CBD5E1;
+    }
+
+    .pd-pager-link,
+    .pd-pager-link--next {
+      padding: 16px 0;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .pd-closing-strip {
+      padding: 24px 20px;
+    }
+
+    .pd-closing-actions,
+    .pd-closing-btn {
+      width: 100%;
+    }
+
+    /* Mobile lightbox puts navigation buttons below the photo so the image uses full viewport width */
+    .pd-lb-stage {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: minmax(0, 1fr) auto;
+      padding: 12px 16px 20px;
+      gap: 12px;
+    }
+
+    .pd-lb-figure {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .pd-lb-prev {
+      grid-column: 1;
+      grid-row: 2;
+      justify-self: end;
+    }
+
+    .pd-lb-next {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: start;
+    }
+
+    .pd-lb-img {
+      max-height: calc(100dvh - 230px);
+    }
+  }
+
+  @media (max-width: 420px) {
+    .pd-meta-line {
+      font-size: 11px;
+      gap: 6px 8px;
+    }
+
+    .pd-meta-divider {
+      width: 8px;
+    }
+
+    .pd-ledger {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pd-gallery-img,
+    .pd-related-thumb img,
+    .pd-related-card,
+    .pd-wa-primary-btn,
+    .pd-closing-btn,
+    .pd-toggle-chevron,
+    .pd-lightbox,
+    .pd-lb-img {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+</style>

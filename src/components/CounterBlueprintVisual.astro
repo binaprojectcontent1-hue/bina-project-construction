@@ -1,0 +1,373 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  lang?: 'id' | 'en';
+}
+
+const { lang = 'id' } = Astro.props;
+const isEn = lang === 'en';
+
+const caption = isEn
+  ? 'STRUCTURAL ELEVATION // BP-STD'
+  : 'ELEVASI STRUKTUR // BP-STD';
+
+const pauseLabel = isEn
+  ? 'Pause architectural diagram animation'
+  : 'Jeda animasi diagram arsitektur';
+
+const playLabel = isEn
+  ? 'Play architectural diagram animation'
+  : 'Putar animasi diagram arsitektur';
+---
+
+<div class="milestones-bp-stage">
+  <div class="milestones-bp-bar">
+    <span class="milestones-bp-caption">{caption}</span>
+    <button
+      type="button"
+      class="milestones-bp-toggle"
+      data-milestones-motion-toggle
+      aria-pressed="false"
+      aria-label={pauseLabel}
+      data-label-pause={pauseLabel}
+      data-label-play={playLabel}
+    >
+      <span class="bp-toggle-icon bp-toggle-icon--pause" aria-hidden="true">
+        <Icon name="solar:pause-linear" width="16" height="16" />
+      </span>
+      <span class="bp-toggle-icon bp-toggle-icon--play" aria-hidden="true">
+        <Icon name="solar:play-linear" width="16" height="16" />
+      </span>
+    </button>
+  </div>
+
+  <div class="milestones-bp-canvas">
+    <svg
+      class="milestones-bp-svg"
+      viewBox="0 0 1040 118"
+      preserveAspectRatio="xMidYMax slice"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <!-- Calibrated Panoramic Ground Datum & Left Elevation Plumb Axis -->
+      <line x1="10" y1="104" x2="1030" y2="104" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1" />
+      <line x1="20" y1="14" x2="20" y2="104" stroke="rgba(255, 255, 255, 0.34)" stroke-width="1" />
+      <line x1="16" y1="104" x2="24" y2="104" stroke="#FFFFFF" stroke-width="1.2" />
+      <line x1="16" y1="78" x2="24" y2="78" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1" />
+      <line x1="16" y1="52" x2="24" y2="52" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1" />
+      <line x1="16" y1="26" x2="24" y2="26" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1" />
+
+      <!-- Drafting Registration Crosshairs -->
+      <path d="M17 14 H23 M20 11 V17" stroke="rgba(255, 255, 255, 0.65)" stroke-width="1" />
+      <path d="M1017 104 H1023 M1020 101 V107" stroke="rgba(255, 255, 255, 0.65)" stroke-width="1" />
+
+      <!-- Zone 1 (Left x=48..258): Two-Story Cantilevered Tropical Villa -->
+      <g class="mbp-villa-base">
+        <path d="M48 44 H258" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="square" />
+        <path d="M62 44 V104 H244 V44" stroke="#FFFFFF" stroke-width="1.4" />
+        <line x1="62" y1="74" x2="244" y2="74" stroke="rgba(255, 255, 255, 0.68)" stroke-width="1.2" />
+        <line x1="128" y1="44" x2="128" y2="104" stroke="rgba(255, 255, 255, 0.65)" stroke-width="1.2" />
+        <line x1="186" y1="44" x2="186" y2="104" stroke="rgba(255, 255, 255, 0.48)" stroke-width="1" />
+        <line x1="84" y1="44" x2="84" y2="74" stroke="rgba(255, 255, 255, 0.34)" stroke-width="1" />
+        <line x1="106" y1="44" x2="106" y2="74" stroke="rgba(255, 255, 255, 0.34)" stroke-width="1" />
+        <line x1="156" y1="74" x2="156" y2="104" stroke="rgba(255, 255, 255, 0.34)" stroke-width="1" />
+        <line x1="214" y1="74" x2="214" y2="104" stroke="rgba(255, 255, 255, 0.34)" stroke-width="1" />
+      </g>
+
+      <!-- Continuous Structural Trace: Villa Perimeter -->
+      <path
+        class="mbp-trace-villa"
+        d="M62 104 V44 H244 V104 H62"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+
+      <!-- Zone 2 (Center-Left x=284..468): Courtyard Pavilion Link -->
+      <g class="mbp-pavilion-base">
+        <path d="M284 68 H468" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="square" />
+        <path d="M298 68 V104 H454 V68" stroke="rgba(255, 255, 255, 0.85)" stroke-width="1.3" />
+        <line x1="350" y1="68" x2="350" y2="104" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1" />
+        <line x1="402" y1="68" x2="402" y2="104" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1" />
+        <line x1="298" y1="86" x2="454" y2="86" stroke="rgba(255, 255, 255, 0.32)" stroke-width="1" />
+      </g>
+
+      <!-- Zone 3 (Center-Right x=502..724): Three-Story Commercial Frame -->
+      <g class="mbp-tower-base">
+        <path d="M502 104 V22 H724 V104" stroke="#FFFFFF" stroke-width="1.5" />
+        <path d="M532 22 V13 H694 V22" stroke="rgba(255, 255, 255, 0.85)" stroke-width="1.3" />
+        <line x1="502" y1="49" x2="724" y2="49" stroke="rgba(255, 255, 255, 0.68)" stroke-width="1.15" />
+        <line x1="502" y1="77" x2="724" y2="77" stroke="rgba(255, 255, 255, 0.68)" stroke-width="1.15" />
+        <line x1="558" y1="22" x2="558" y2="104" stroke="rgba(255, 255, 255, 0.36)" stroke-width="1" />
+        <line x1="613" y1="22" x2="613" y2="104" stroke="rgba(255, 255, 255, 0.36)" stroke-width="1" />
+        <line x1="668" y1="22" x2="668" y2="104" stroke="rgba(255, 255, 255, 0.36)" stroke-width="1" />
+        <line x1="558" y1="49" x2="613" y2="77" stroke="rgba(255, 255, 255, 0.28)" stroke-width="1" />
+        <line x1="613" y1="49" x2="558" y2="77" stroke="rgba(255, 255, 255, 0.28)" stroke-width="1" />
+        <line x1="613" y1="77" x2="668" y2="104" stroke="rgba(255, 255, 255, 0.24)" stroke-width="1" />
+      </g>
+
+      <!-- Continuous Structural Trace: Commercial Tower Perimeter -->
+      <path
+        class="mbp-trace-tower"
+        d="M502 104 V22 H724 V104 H502"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+
+      <!-- Zone 4 (Right x=738..994): Tower Crane Lattice & Cantilever Jib -->
+      <g class="mbp-crane-base">
+        <line x1="884" y1="18" x2="884" y2="104" stroke="#FFFFFF" stroke-width="1.35" />
+        <line x1="898" y1="18" x2="898" y2="104" stroke="#FFFFFF" stroke-width="1.35" />
+        <path
+          d="M884 104 L898 92 L884 80 L898 68 L884 56 L898 44 L884 32 L898 20 L884 18"
+          stroke="rgba(255, 255, 255, 0.45)"
+          stroke-width="1"
+        />
+        <path d="M884 18 L891 6 L898 18" stroke="#FFFFFF" stroke-width="1.35" />
+        <line x1="738" y1="18" x2="988" y2="18" stroke="#FFFFFF" stroke-width="1.6" />
+        <line x1="891" y1="6" x2="748" y2="18" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1" />
+        <line x1="891" y1="6" x2="982" y2="18" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1" />
+        <rect x="968" y="13" width="18" height="10" stroke="#FFFFFF" stroke-width="1.2" fill="rgba(255, 255, 255, 0.16)" />
+      </g>
+
+      <!-- Looping Crane Trolley & Extending Hoist Cable -->
+      <g class="mbp-crane-trolley">
+        <rect x="858" y="15" width="12" height="5" fill="#FFFFFF" />
+        <line class="mbp-crane-cable" x1="864" y1="20" x2="864" y2="48" stroke="#FFFFFF" stroke-width="1.2" />
+        <path class="mbp-crane-hook" d="M861 48 H867 M864 48 V53 C864 55 867 55 867 53" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" />
+      </g>
+
+      <!-- Full-Width Elevation Laser Scanner Line -->
+      <g class="mbp-laser-group">
+        <polygon points="16,19 22,22 16,25" fill="#FFFFFF" />
+        <line x1="26" y1="22" x2="732" y2="22" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1" stroke-dasharray="5 5" />
+      </g>
+
+      <!-- Structural Survey Datum Rings -->
+      <circle cx="271" cy="104" r="2.2" fill="#FFFFFF" />
+      <circle class="mbp-survey-ring" cx="271" cy="104" r="5" stroke="#FFFFFF" stroke-width="1.2" />
+      <circle cx="742" cy="104" r="2.2" fill="#FFFFFF" />
+      <circle class="mbp-survey-ring" cx="742" cy="104" r="5" stroke="#FFFFFF" stroke-width="1.2" />
+    </svg>
+  </div>
+</div>
+
+<style>
+  .milestones-bp-stage {
+    width: 100%;
+    margin-top: clamp(32px, 3.8vw, 44px);
+    padding: 10px 0 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .milestones-bp-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .milestones-bp-caption {
+    font-family: var(--font-technical, 'Titillium Web', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+  }
+
+  .milestones-bp-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: transparent;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .milestones-bp-toggle:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #FFFFFF;
+  }
+
+  .milestones-bp-toggle:active {
+    background: rgba(255, 255, 255, 0.18);
+    transform: none !important;
+  }
+
+  .milestones-bp-toggle:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+  }
+
+  .bp-toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bp-toggle-icon--play {
+    display: none;
+  }
+
+  :global(#milestones-sec.is-motion-paused) .bp-toggle-icon--pause {
+    display: none;
+  }
+
+  :global(#milestones-sec.is-motion-paused) .bp-toggle-icon--play {
+    display: inline-flex;
+  }
+
+  .milestones-bp-canvas {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .milestones-bp-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 1040 / 118;
+  }
+
+  .mbp-trace-villa {
+    stroke-dasharray: 64 500;
+    stroke-dashoffset: 564;
+    animation: mbpTraceVilla 7.8s linear infinite;
+  }
+
+  .mbp-trace-tower {
+    stroke-dasharray: 64 560;
+    stroke-dashoffset: 624;
+    animation: mbpTraceTower 9s linear infinite;
+  }
+
+  .mbp-crane-trolley {
+    animation: mbpCraneTrolley 8.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+
+  .mbp-crane-cable {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: mbpCraneCable 8.6s ease-in-out infinite;
+  }
+
+  .mbp-crane-hook {
+    animation: mbpCraneHook 8.6s ease-in-out infinite;
+  }
+
+  .mbp-laser-group {
+    animation: mbpLaserScan 7s ease-in-out infinite;
+  }
+
+  .mbp-survey-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mbpSurveyPulse 4s ease-out infinite;
+  }
+
+  :global(#milestones-sec:not(.is-in-viewport)) .milestones-bp-svg *,
+  :global(#milestones-sec.is-motion-paused) .milestones-bp-svg * {
+    animation-play-state: paused !important;
+  }
+
+  @keyframes mbpTraceVilla {
+    0% {
+      stroke-dashoffset: 564;
+    }
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes mbpTraceTower {
+    0% {
+      stroke-dashoffset: 624;
+    }
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes mbpCraneTrolley {
+    0%, 100% {
+      transform: translateX(0px);
+    }
+    50% {
+      transform: translateX(-108px);
+    }
+  }
+
+  @keyframes mbpCraneCable {
+    0%, 100% {
+      transform: scaleY(0.7);
+    }
+    50% {
+      transform: scaleY(1.18);
+    }
+  }
+
+  @keyframes mbpCraneHook {
+    0%, 100% {
+      transform: translateY(-8.4px);
+    }
+    50% {
+      transform: translateY(5px);
+    }
+  }
+
+  @keyframes mbpLaserScan {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(72px);
+    }
+  }
+
+  @keyframes mbpSurveyPulse {
+    0% {
+      transform: scale(0.5);
+      opacity: 0.85;
+    }
+    100% {
+      transform: scale(2.1);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .milestones-bp-stage {
+      margin-top: 28px;
+    }
+
+    .milestones-bp-svg {
+      height: 92px;
+      aspect-ratio: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .milestones-bp-svg * {
+      animation: none !important;
+    }
+
+    .milestones-bp-toggle {
+      transition: none !important;
+    }
+  }
+</style>

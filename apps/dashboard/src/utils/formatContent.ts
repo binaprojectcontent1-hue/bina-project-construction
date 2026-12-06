@@ -1,38 +1,282 @@
 /**
- * Editorial Article Formatter & Typographic Beautifier for Dashboard
- * Converts plain text / drafts / pasted content into clean, semantic HTML
- * with paragraphs, headings, bullet lists, bold text, and blockquotes.
+ * Build-time & Client Allowlist HTML Sanitizer + Editorial Article Formatter
+ * Canonical mirror kept in sync with src/lib/formatContent.ts for standalone dashboard builds.
  */
 
-/**
- * Strips dangerous tags and attributes to prevent XSS attacks.
- */
+const DANGEROUS_CONTAINER_TAGS = [
+  'script',
+  'style',
+  'svg',
+  'math',
+  'iframe',
+  'object',
+  'embed',
+  'form',
+  'template',
+  'noscript',
+  'textarea',
+  'title',
+  'head',
+  'applet',
+  'canvas',
+];
+
+const ALLOWED_TAGS = new Set([
+  'p',
+  'br',
+  'hr',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'strong',
+  'b',
+  'em',
+  'i',
+  'u',
+  's',
+  'del',
+  'mark',
+  'code',
+  'pre',
+  'ul',
+  'ol',
+  'li',
+  'blockquote',
+  'a',
+  'img',
+  'figure',
+  'figcaption',
+  'div',
+  'span',
+  'table',
+  'thead',
+  'tbody',
+  'tfoot',
+  'tr',
+  'th',
+  'td',
+  'caption',
+  'colgroup',
+  'col',
+  'sup',
+  'sub',
+]);
+
+const VOID_TAGS = new Set(['br', 'hr', 'img', 'col']);
+
+function decodeHtmlEntitiesForValidation(value: string): string {
+  return value
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex: string) => {
+      const code = parseInt(hex, 16);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&#(\d+);?/g, (_, dec: string) => {
+      const code = parseInt(dec, 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&colon;/gi, ':')
+    .replace(/&tab;/gi, '')
+    .replace(/&newline;/gi, '')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;/gi, "'");
+}
+
+function escapeAttr(value: string): string {
+  return value
+    .replace(/&(?!(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function isSafeHref(rawValue: string): boolean {
+  const decoded = decodeHtmlEntitiesForValidation(rawValue)
+    .replace(/[\u0000-\u0020\u007F-\u009F]/g, '')
+    .trim();
+  if (!decoded) return false;
+  return /^(?:https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test(decoded);
+}
+
+function isSafeImgSrc(rawValue: string): boolean {
+  const decoded = decodeHtmlEntitiesForValidation(rawValue)
+    .replace(/[\u0000-\u0020\u007F-\u009F]/g, '')
+    .trim();
+  if (!decoded) return false;
+  return /^(?:https?:\/\/|\/(?!\/))/i.test(decoded);
+}
+
+function sanitizeAttributes(tag: string, rawAttrs: string): string {
+  if (!rawAttrs || !rawAttrs.trim()) return '';
+
+  const attrMap = new Map<string, string>();
+  const attrRegex = /([a-zA-Z0-9:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = attrRegex.exec(rawAttrs)) !== null) {
+    const attrName = match[1].toLowerCase();
+    const attrVal = (match[2] ?? match[3] ?? match[4] ?? '').trim();
+
+    if (attrName.startsWith('on') || attrName === 'style' || attrName === 'srcdoc') {
+      continue;
+    }
+
+    if (attrName === 'class') {
+      const safeClasses = attrVal
+        .split(/\s+/)
+        .filter((token) => /^[a-zA-Z0-9_-]{1,64}$/.test(token))
+        .join(' ');
+      if (safeClasses) attrMap.set('class', safeClasses);
+      continue;
+    }
+
+    if (attrName === 'id') {
+      if (/^[a-zA-Z0-9_-]{1,80}$/.test(attrVal)) {
+        attrMap.set('id', attrVal);
+      }
+      continue;
+    }
+
+    if (tag === 'a') {
+      if (attrName === 'href' && isSafeHref(attrVal)) {
+        attrMap.set('href', attrVal);
+      } else if (attrName === 'target' && attrVal === '_blank') {
+        attrMap.set('target', '_blank');
+      } else if (attrName === 'rel') {
+        const safeRel = attrVal
+          .split(/\s+/)
+          .filter((t) => /^(?:noopener|noreferrer|nofollow|ugc|sponsored)$/i.test(t))
+          .join(' ');
+        if (safeRel) attrMap.set('rel', safeRel);
+      } else if (attrName === 'title' && attrVal) {
+        attrMap.set('title', attrVal);
+      }
+      continue;
+    }
+
+    if (tag === 'img') {
+      if (attrName === 'src' && isSafeImgSrc(attrVal)) {
+        attrMap.set('src', attrVal);
+      } else if (attrName === 'alt') {
+        attrMap.set('alt', attrVal);
+      } else if (attrName === 'title' && attrVal) {
+        attrMap.set('title', attrVal);
+      } else if ((attrName === 'width' || attrName === 'height') && /^\d{1,5}$/.test(attrVal)) {
+        attrMap.set(attrName, attrVal);
+      } else if (attrName === 'loading' && (attrVal === 'lazy' || attrVal === 'eager')) {
+        attrMap.set('loading', attrVal);
+      } else if (attrName === 'decoding' && (attrVal === 'async' || attrVal === 'sync' || attrVal === 'auto')) {
+        attrMap.set('decoding', attrVal);
+      }
+      continue;
+    }
+
+    if (tag === 'th' || tag === 'td') {
+      if ((attrName === 'colspan' || attrName === 'rowspan') && /^\d{1,2}$/.test(attrVal)) {
+        attrMap.set(attrName, attrVal);
+      } else if (attrName === 'scope' && /^(?:col|row|colgroup|rowgroup)$/i.test(attrVal)) {
+        attrMap.set('scope', attrVal.toLowerCase());
+      }
+      continue;
+    }
+
+    if (tag === 'col' && attrName === 'span' && /^\d{1,2}$/.test(attrVal)) {
+      attrMap.set('span', attrVal);
+      continue;
+    }
+
+    if (tag === 'ol' && attrName === 'start' && /^\d{1,4}$/.test(attrVal)) {
+      attrMap.set('start', attrVal);
+    }
+  }
+
+  if (tag === 'a' && attrMap.get('target') === '_blank') {
+    const existingRel = new Set((attrMap.get('rel') || '').split(/\s+/).filter(Boolean));
+    existingRel.add('noopener');
+    existingRel.add('noreferrer');
+    attrMap.set('rel', Array.from(existingRel).join(' '));
+  }
+
+  if (tag === 'img' && !attrMap.has('src')) {
+    return '__DROP_TAG__';
+  }
+
+  const serialized: string[] = [];
+  for (const [k, v] of attrMap.entries()) {
+    serialized.push(`${k}="${escapeAttr(v)}"`);
+  }
+  return serialized.length > 0 ? ` ${serialized.join(' ')}` : '';
+}
+
 export function sanitizeHtml(html: string): string {
   if (!html) return '';
-  return html
-    // Remove <script> tags and their content
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    // Remove on* event handlers (onclick, onerror, onload, etc.)
-    .replace(/\s+on\w+\s*=\s*(["']).*?\1/gi, '')
-    .replace(/\s+on\w+\s*=\s*[^\s>]+/gi, '')
-    // Remove javascript: protocol URLs
-    .replace(/href\s*=\s*(["'])\s*javascript:.*?\1/gi, 'href="#"')
-    .replace(/src\s*=\s*(["'])\s*javascript:.*?\1/gi, 'src=""')
-    // Remove <iframe>, <object>, <embed>, <form>, <base>, <meta>, <link> tags
-    .replace(/<\/?(?:iframe|object|embed|form|base|meta|link)\b[^>]*>/gi, '')
-    // Remove style attributes containing expression() or url() with javascript:
-    .replace(/style\s*=\s*(["'])[^"']*expression\s*\([^"']*\1/gi, '')
-    .replace(/style\s*=\s*(["'])[^"']*javascript:[^"']*\1/gi, '');
+
+  let cleaned = html.replace(/<!--[\s\S]*?-->/g, '');
+
+  let previous = '';
+  const containerPattern = new RegExp(
+    `<(${DANGEROUS_CONTAINER_TAGS.join('|')})\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>`,
+    'gi'
+  );
+  const strayDangerousPattern = new RegExp(
+    `<\\/?(?:${DANGEROUS_CONTAINER_TAGS.join('|')}|base|meta|link|input|button|select|option)\\b[^>]*>`,
+    'gi'
+  );
+
+  let guard = 0;
+  while (cleaned !== previous && guard < 5) {
+    previous = cleaned;
+    cleaned = cleaned.replace(containerPattern, '').replace(strayDangerousPattern, '');
+    guard++;
+  }
+
+  return cleaned.replace(/<(\/?)\s*([a-zA-Z][a-zA-Z0-9:-]*)([^>]*)>/g, (_full, closingSlash: string, rawTag: string, rawAttrs: string) => {
+    let tag = rawTag.toLowerCase();
+    if (tag === 'h1') tag = 'h2';
+
+    if (!ALLOWED_TAGS.has(tag)) {
+      return '';
+    }
+
+    if (closingSlash) {
+      return VOID_TAGS.has(tag) ? '' : `</${tag}>`;
+    }
+
+    const sanitizedAttrs = sanitizeAttributes(tag, rawAttrs.replace(/\/\s*$/, ''));
+    if (sanitizedAttrs === '__DROP_TAG__') {
+      return '';
+    }
+
+    return `<${tag}${sanitizedAttrs}>`;
+  });
+}
+
+export function stripHtmlToPlainText(raw: string): string {
+  if (!raw) return '';
+  return raw
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function countWords(raw: string): number {
+  const plain = stripHtmlToPlainText(raw);
+  return plain ? plain.split(' ').filter(Boolean).length : 0;
+}
+
+export function calculateReadingTimeMinutes(raw: string, wordsPerMinute = 200): number {
+  const words = countWords(raw);
+  return Math.max(1, Math.ceil(words / wordsPerMinute));
 }
 
 export function formatInlineTypography(text: string): string {
   return text
-    // Markdown bold: **text**
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    // Markdown italic: *text* or _text_
     .replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>')
     .replace(/(?<!_)_([^_]+)_(?!_)/g, '<em>$1</em>')
-    // Highlight "Trik pertama:", "Trik kedua:", etc. as strong
     .replace(/\b(Trik (?:pertama|kedua|ketiga|keempat|kelima|keenam|ketujuh|terakhir)[^:]*:)/gi, '<strong>$1</strong>');
 }
 
@@ -46,7 +290,6 @@ export function formatPlainTextToHtml(raw: string): string {
     block = block.trim();
     if (!block) continue;
 
-    // 1. Markdown Heading
     const mdHeading = block.match(/^(#{1,6})\s+(.+)$/);
     if (mdHeading) {
       const level = Math.min(mdHeading[1].length + 1, 4);
@@ -54,14 +297,12 @@ export function formatPlainTextToHtml(raw: string): string {
       continue;
     }
 
-    // 2. Numbered Section Heading: e.g. "1. Sesuaikan dengan Tinggi Badan"
     const numHeading = block.match(/^(\d+)[\.\)]\s+([A-Z\xC0-\u024F][^\n.!?]{2,80})$/);
     if (numHeading) {
       formattedBlocks.push(`<h2>${formatInlineTypography(block)}</h2>`);
       continue;
     }
 
-    // 3. Reference or Quote Block: e.g. "Referensi: TikTok @upproject"
     if (/^Referensi:\s*/i.test(block)) {
       formattedBlocks.push(
         `<blockquote class="article-reference"><p><strong>Referensi:</strong> ${formatInlineTypography(block.replace(/^Referensi:\s*/i, ''))}</p></blockquote>`
@@ -69,21 +310,20 @@ export function formatPlainTextToHtml(raw: string): string {
       continue;
     }
 
-    // 4. Multi-line block inspection (List items, sub-points)
-    const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const lines = block.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 
-    // Check if the first line is a heading and the rest is body text in the same block
     const firstLineHeading = lines[0].match(/^(\d+)[\.\)]\s+([A-Z\xC0-\u024F][^\n.!?]{2,80})$/);
     if (firstLineHeading && lines.length > 1) {
       formattedBlocks.push(`<h2>${formatInlineTypography(lines[0])}</h2>`);
       lines.shift();
     }
 
-    // Check if lines form an explicit or semantic list
-    const isExplicitList = lines.every(l => /^[-*•\d+\.]\s+/.test(l));
-    const isItemList = lines.length > 1 && lines.some(l =>
-      /^(Jika\s|Rak\s|Ruang\s|Penyimpanan\s|Pilihlah\s|Gunakan\s|Tambahkan\s|Pertimbangkan\s|Ketinggian\s)/i.test(l)
-    );
+    const isExplicitList = lines.every((l) => /^[-*•\d+\.]\s+/.test(l));
+    const isItemList =
+      lines.length > 1 &&
+      lines.some((l) =>
+        /^(Jika\s|Rak\s|Ruang\s|Penyimpanan\s|Pilihlah\s|Gunakan\s|Tambahkan\s|Pertimbangkan\s|Ketinggian\s)/i.test(l)
+      );
 
     if (isExplicitList || isItemList) {
       const listItems: string[] = [];
@@ -92,7 +332,9 @@ export function formatPlainTextToHtml(raw: string): string {
       for (const line of lines) {
         const bulletMatch = line.match(/^[-*•]\s+(.+)$/);
         const numberedMatch = line.match(/^(\d+)[\.\)]\s+(.+)$/);
-        const itemLineMatch = line.match(/^((?:Jika[^:]+|Pertimbangkan[^:]+|Rak[^:]*|Ruang[^:]*|Penyimpanan[^:]*|Pilihlah[^:]*|Gunakan[^:]*|Tambahkan[^:]*|Ketinggian[^:]*):?)\s*(.*)$/i);
+        const itemLineMatch = line.match(
+          /^((?:Jika[^:]+|Pertimbangkan[^:]+|Rak[^:]*|Ruang[^:]*|Penyimpanan[^:]*|Pilihlah[^:]*|Gunakan[^:]*|Tambahkan[^:]*|Ketinggian[^:]*):?)\s*(.*)$/i
+        );
 
         if (bulletMatch) {
           listItems.push(`  <li>${formatInlineTypography(bulletMatch[1])}</li>`);
@@ -106,7 +348,6 @@ export function formatPlainTextToHtml(raw: string): string {
             listItems.push(`  <li>${formatInlineTypography(line)}</li>`);
           }
         } else {
-          // Concluding sentence inside the list block
           if (listItems.length > 0) {
             formattedBlocks.push(`<ul>\n${listItems.join('\n')}\n</ul>`);
             listItems.length = 0;
@@ -124,7 +365,6 @@ export function formatPlainTextToHtml(raw: string): string {
       continue;
     }
 
-    // 5. Normal Paragraph
     const pText = lines.join(' ');
     formattedBlocks.push(`<p>${formatInlineTypography(pText)}</p>`);
   }
@@ -134,7 +374,7 @@ export function formatPlainTextToHtml(raw: string): string {
 
 export function formatArticleContent(raw: string): string {
   if (!raw) return '';
-  const hasHtmlBlocks = /<\/?(?:p|div|h[1-6]|ul|ol|li|blockquote|table|section|article)\b/i.test(raw);
+  const hasHtmlBlocks = /<\/?(?:p|div|h[1-6]|ul|ol|li|blockquote|table|section|article|figure)\b/i.test(raw);
   if (hasHtmlBlocks) {
     return raw;
   }
@@ -146,3 +386,79 @@ export function formatAndSanitizeArticleContent(raw: string): string {
   return sanitizeHtml(formatted);
 }
 
+export interface ArticleHeading {
+  id: string;
+  text: string;
+  level: 2 | 3;
+}
+
+export interface PreparedArticleContent {
+  html: string;
+  headings: ArticleHeading[];
+  wordCount: number;
+  h2Count: number;
+  hasTable: boolean;
+}
+
+function slugifyHeading(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 64);
+}
+
+export function prepareEditorialArticleHtml(raw: string, lang: 'id' | 'en' = 'id'): PreparedArticleContent {
+  const sanitized = formatAndSanitizeArticleContent(raw);
+  const headings: ArticleHeading[] = [];
+  const usedIds = new Set<string>();
+
+  const withHeadingIds = sanitized.replace(
+    /<h([23])(\s[^>]*)?>([\s\S]*?)<\/h\1>/gi,
+    (fullMatch, levelStr: string, attrs = '', innerHtml: string) => {
+      const level = Number(levelStr) as 2 | 3;
+      const plainText = stripHtmlToPlainText(innerHtml);
+      if (!plainText) return fullMatch;
+
+      const existingIdMatch = attrs.match(/\sid\s*=\s*["']([^"']+)["']/i);
+      let id = existingIdMatch ? existingIdMatch[1].trim() : slugifyHeading(plainText) || `bagian-${headings.length + 1}`;
+      let suffix = 2;
+      while (usedIds.has(id)) {
+        id = `${id.replace(/-\d+$/, '')}-${suffix++}`;
+      }
+      usedIds.add(id);
+
+      headings.push({ id, text: plainText, level });
+
+      if (existingIdMatch) return fullMatch;
+      return `<h${level}${attrs} id="${id}">${innerHtml}</h${level}>`;
+    }
+  );
+
+  const withScrollTables = withHeadingIds.replace(
+    /<table(\s[^>]*)?>([\s\S]*?)<\/table>/gi,
+    '<div class="bd-table-scroll"><table$1>$2</table></div>'
+  );
+
+  const withOptimizedImages = withScrollTables.replace(/<img\b([^>]*)>/gi, (_full, attrs: string) => {
+    let nextAttrs = attrs;
+    if (!/\bloading\s*=/i.test(nextAttrs)) nextAttrs += ' loading="lazy"';
+    if (!/\bdecoding\s*=/i.test(nextAttrs)) nextAttrs += ' decoding="async"';
+    return `<img${nextAttrs}>`;
+  });
+
+  const html =
+    lang === 'en'
+      ? withOptimizedImages.replace(/href="\/contact\/?"/gi, 'href="/en/contact/"')
+      : withOptimizedImages.replace(/href="\/contact"/gi, 'href="/contact/"');
+
+  const wordCount = countWords(html);
+  const h2Count = headings.filter((h) => h.level === 2).length;
+  const hasTable = /<table\b/i.test(html);
+
+  return { html, headings, wordCount, h2Count, hasTable };
+}

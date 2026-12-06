@@ -4,6 +4,7 @@ import ProjectCard from '@components/ProjectCard.astro';
 import SectionHeader from '@components/SectionHeader.astro';
 import { Icon } from 'astro-icon/components';
 import { getLangFromUrl, useTranslations, getLocalizedPath } from '@i18n/utils';
+import '@styles/portfolio-gallery.css';
 
 interface Props {
   projects: Project[];
@@ -11,23 +12,32 @@ interface Props {
 
 const { projects } = Astro.props;
 const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
 const t = useTranslations(currentLang);
 
-const isSlider = projects.length > 3;
-const sliderConfig = JSON.stringify({
-  slidesPerView: 1.18,
-  spaceBetween: 16,
-  loop: true,
-  breakpoints: {
-    576: { slidesPerView: 1.3, spaceBetween: 20 },
-    768: { slidesPerView: 2, spaceBetween: 24 },
-    1200: { slidesPerView: 3, spaceBetween: 24 },
-  },
-});
+const totalProjects = projects.length;
+const isSlider = totalProjects > 3;
+
+function getSignedOffset(index: number, active: number, total: number): number {
+  let diff = (((index - active) % total) + total) % total;
+  if (diff > Math.floor(total / 2)) diff -= total;
+  return diff;
+}
+
+function getSlotName(signedOffset: number): string {
+  if (signedOffset <= -3) return 'hidden-left';
+  if (signedOffset >= 3) return 'hidden-right';
+  return String(signedOffset);
+}
 ---
 
 {projects.length > 0 && (
-<section class="project-area project-sec overflow-hidden space" id="portfolio">
+<section
+  class="project-area project-sec space"
+  id="portfolio"
+  aria-roledescription={isSlider ? 'carousel' : undefined}
+  aria-label={t('projectSlider.title')}
+>
   <div class="container">
     <!-- Architectural Header Row -->
     <div class="project-header-row mb-40">
@@ -43,42 +53,82 @@ const sliderConfig = JSON.stringify({
       <div class="project-header-actions d-none d-md-flex">
         <a href={getLocalizedPath('/portfolio', currentLang)} class="view-all-portfolio-btn">
           <span>{t('projectSlider.viewAll')}</span>
-          <Icon name="solar:arrow-right-linear" width="16" height="16" />
+          <Icon name="solar:arrow-right-linear" width="16" height="16" aria-hidden="true" />
         </a>
         {isSlider && (
           <div class="slider-nav-group">
-            <button data-slider-prev="#projectSlider1" class="custom-nav-btn prev-btn" aria-label={t('projectSlider.prev')}>
-              <Icon name="solar:alt-arrow-left-linear" width="18" height="18" />
+            <button type="button" data-pf-prev class="custom-nav-btn prev-btn" aria-label={t('projectSlider.prev')}>
+              <Icon name="solar:alt-arrow-left-linear" width="18" height="18" aria-hidden="true" />
             </button>
-            <button data-slider-next="#projectSlider1" class="custom-nav-btn next-btn" aria-label={t('projectSlider.next')}>
-              <Icon name="solar:alt-arrow-right-linear" width="18" height="18" />
+            <button type="button" data-pf-next class="custom-nav-btn next-btn" aria-label={t('projectSlider.next')}>
+              <Icon name="solar:alt-arrow-right-linear" width="18" height="18" aria-hidden="true" />
             </button>
           </div>
         )}
       </div>
     </div>
+  </div>
 
-    <!-- Editorial Projects: Clean Grid for <= 3, Swiper Carousel for > 3 -->
-    {isSlider ? (
-      <div class="slider-area position-relative">
-        <div
-          class="swiper th-slider project-slider-editorial"
-          id="projectSlider1"
-          data-slider-options={sliderConfig}
-        >
-          <div class="swiper-wrapper py-3">
-            {projects.map((project) => (
-              <div class="swiper-slide h-auto">
-                <ProjectCard project={project} colClass="w-100 h-100" lang={currentLang} />
-              </div>
-            ))}
-          </div>
+  <!-- Concave 3D Exhibition Gallery (> 3 projects) or Grid (<= 3) -->
+  {isSlider ? (
+    <div class="pf-gallery-outer" data-pf-gallery>
+      <div
+        class="pf-stage"
+        data-pf-stage
+        aria-label={isEn ? 'Interactive 3D portfolio gallery' : 'Galeri portofolio 3D interaktif'}
+      >
+        {projects.map((project, idx) => {
+          const signed = getSignedOffset(idx, 0, totalProjects);
+          const slot = getSlotName(signed);
+          const isVisibleNeighbor = slot === '-1' || slot === '1' || slot === '-2' || slot === '2';
+          const isHiddenRear = slot === 'hidden-left' || slot === 'hidden-right';
 
-          <!-- Pagination Bullets -->
-          <div class="slider-pagination text-center mt-35"></div>
-        </div>
+          return (
+            <div
+              class="pf-slide"
+              data-pf-index={idx}
+              data-offset={slot}
+              data-signed={signed}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${idx + 1} / ${totalProjects}: ${project.title}`}
+              aria-hidden={isHiddenRear ? 'true' : undefined}
+            >
+              <ProjectCard
+                project={project}
+                colClass="w-100 h-100"
+                priority={idx === 0 || idx === 1 || idx === totalProjects - 1}
+                lang={currentLang}
+              />
+              <button
+                type="button"
+                class="pf-slide__select"
+                data-pf-select={idx}
+                aria-label={isEn ? `Focus portfolio ${idx + 1}: ${project.title}` : `Tampilkan portofolio ${idx + 1}: ${project.title}`}
+                hidden={!isVisibleNeighbor}
+                tabindex={isVisibleNeighbor ? 0 : -1}
+              ></button>
+            </div>
+          );
+        })}
       </div>
-    ) : (
+
+      <nav class="pf-dots" aria-label={isEn ? 'Portfolio slide navigation' : 'Navigasi slide portofolio'}>
+        {projects.map((project, idx) => (
+          <button
+            type="button"
+            class="pf-dot-btn"
+            data-pf-dot={idx}
+            aria-current={idx === 0 ? 'true' : undefined}
+            aria-label={isEn ? `Go to portfolio ${idx + 1}: ${project.title}` : `Lihat portofolio ${idx + 1}: ${project.title}`}
+          >
+            <span class="pf-dot" aria-hidden="true"></span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  ) : (
+    <div class="container">
       <div class="row gy-4">
         {projects.map((project) => (
           <div class="col-12 col-md-6 col-lg-4">
@@ -86,163 +136,248 @@ const sliderConfig = JSON.stringify({
           </div>
         ))}
       </div>
-    )}
+    </div>
+  )}
 
-    <!-- Mobile Bottom Navigation & Action Button -->
+  <!-- Mobile Bottom Navigation & Action Button -->
+  <div class="container">
     <div class="project-mobile-action d-md-none mt-30 text-center">
       {isSlider && (
         <div class="slider-nav-group justify-content-center mb-20">
-          <button data-slider-prev="#projectSlider1" class="custom-nav-btn prev-btn" aria-label={t('projectSlider.prev')}>
-            <Icon name="solar:alt-arrow-left-linear" width="18" height="18" />
+          <button type="button" data-pf-prev class="custom-nav-btn prev-btn" aria-label={t('projectSlider.prev')}>
+            <Icon name="solar:alt-arrow-left-linear" width="18" height="18" aria-hidden="true" />
           </button>
-          <button data-slider-next="#projectSlider1" class="custom-nav-btn next-btn" aria-label={t('projectSlider.next')}>
-            <Icon name="solar:alt-arrow-right-linear" width="18" height="18" />
+          <button type="button" data-pf-next class="custom-nav-btn next-btn" aria-label={t('projectSlider.next')}>
+            <Icon name="solar:alt-arrow-right-linear" width="18" height="18" aria-hidden="true" />
           </button>
         </div>
       )}
       <a href={getLocalizedPath('/portfolio', currentLang)} class="view-all-portfolio-btn w-100 justify-content-center">
         <span>{t('projectSlider.viewAll')}</span>
-        <Icon name="solar:arrow-right-linear" width="16" height="16" />
+        <Icon name="solar:arrow-right-linear" width="16" height="16" aria-hidden="true" />
       </a>
     </div>
   </div>
 </section>
 )}
 
-<style>
-  /* ========================================================
-     Latest Project Section - Editorial Portfolio Theme
-     Strictly using #22416D (Bina Navy) Design System
-     ======================================================== */
-  .project-area {
-    background-color: #FFFFFF;
+<script>
+  function initPortfolioGallery() {
+    const sections = document.querySelectorAll<HTMLElement>('#portfolio');
+    sections.forEach((section) => {
+      if (section.dataset.pfGalleryInit === '1') return;
+      section.dataset.pfGalleryInit = '1';
+
+      const stage = section.querySelector<HTMLElement>('[data-pf-stage]');
+      const slides = Array.from(section.querySelectorAll<HTMLElement>('.pf-slide'));
+      const dots = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-pf-dot]'));
+      const prevBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-pf-prev]'));
+      const nextBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-pf-next]'));
+
+      if (!stage || slides.length === 0) return;
+
+      const total = slides.length;
+      const half = Math.floor(total / 2);
+      let activeIndex = 0;
+
+      const getSigned = (idx: number, active: number) => {
+        let diff = (((idx - active) % total) + total) % total;
+        if (diff > half) diff -= total;
+        return diff;
+      };
+
+      const getSlot = (signed: number) => {
+        if (signed <= -3) return 'hidden-left';
+        if (signed >= 3) return 'hidden-right';
+        return String(signed);
+      };
+
+      const render = (animateTeleport: boolean) => {
+        const isMobileViewport = window.innerWidth < 768;
+        const teleportQueue: HTMLElement[] = [];
+
+        slides.forEach((slide, idx) => {
+          const prevSigned = Number(slide.getAttribute('data-signed') || '0');
+          const nextSigned = getSigned(idx, activeIndex);
+          const nextSlot = getSlot(nextSigned);
+
+          if (animateTeleport && Math.abs(nextSigned - prevSigned) > 3) {
+            slide.classList.add('is-teleport');
+            teleportQueue.push(slide);
+          }
+
+          slide.setAttribute('data-signed', String(nextSigned));
+          slide.setAttribute('data-offset', nextSlot);
+
+          const isCenter = nextSlot === '0';
+          const isRearHidden =
+            nextSlot === 'hidden-left' ||
+            nextSlot === 'hidden-right' ||
+            (isMobileViewport && (nextSlot === '-2' || nextSlot === '2'));
+
+          if (isRearHidden) {
+            slide.setAttribute('aria-hidden', 'true');
+          } else {
+            slide.removeAttribute('aria-hidden');
+          }
+
+          const selectBtn = slide.querySelector<HTMLButtonElement>('.pf-slide__select');
+          if (selectBtn) {
+            const interactive = !isCenter && !isRearHidden;
+            selectBtn.hidden = !interactive;
+            selectBtn.tabIndex = interactive ? 0 : -1;
+          }
+        });
+
+        dots.forEach((dot, idx) => {
+          if (idx === activeIndex) {
+            dot.setAttribute('aria-current', 'true');
+          } else {
+            dot.removeAttribute('aria-current');
+          }
+        });
+
+        if (teleportQueue.length > 0) {
+          teleportQueue.forEach((el) => void el.offsetWidth);
+          requestAnimationFrame(() => {
+            teleportQueue.forEach((el) => el.classList.remove('is-teleport'));
+          });
+        }
+      };
+
+      const goTo = (targetIndex: number) => {
+        const normalized = ((targetIndex % total) + total) % total;
+        if (normalized === activeIndex) return;
+        activeIndex = normalized;
+        render(true);
+      };
+
+      const step = (delta: number) => {
+        goTo(activeIndex + delta);
+      };
+
+      slides.forEach((slide) => {
+        const selectBtn = slide.querySelector<HTMLButtonElement>('.pf-slide__select');
+        if (selectBtn) {
+          selectBtn.addEventListener('click', () => {
+            const idx = Number(selectBtn.getAttribute('data-pf-select') || '0');
+            goTo(idx);
+          });
+        }
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const idx = Number(dot.getAttribute('data-pf-dot') || '0');
+          goTo(idx);
+        });
+      });
+
+      prevBtns.forEach((btn) => btn.addEventListener('click', () => step(-1)));
+      nextBtns.forEach((btn) => btn.addEventListener('click', () => step(1)));
+
+      section.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          step(-1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          step(1);
+        }
+      });
+
+      // Live drag feedback & swipe without blocking vertical scroll or center card links
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+      let draggingHorizontal = false;
+      let suppressNextClick = false;
+
+      stage.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          startX = e.clientX;
+          startY = e.clientY;
+          tracking = true;
+          draggingHorizontal = false;
+          suppressNextClick = false;
+        },
+        { passive: true }
+      );
+
+      stage.addEventListener(
+        'pointermove',
+        (e) => {
+          if (!tracking) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+
+          if (!draggingHorizontal) {
+            if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+              draggingHorizontal = true;
+              suppressNextClick = true;
+              stage.classList.add('is-dragging');
+            } else if (Math.abs(dy) > 12) {
+              tracking = false;
+              return;
+            }
+          }
+
+          if (draggingHorizontal) {
+            const clamped = Math.max(-72, Math.min(72, dx * 0.42));
+            stage.style.setProperty('--pf-drag-x', `${clamped.toFixed(1)}px`);
+          }
+        },
+        { passive: true }
+      );
+
+      const finishDrag = (e: PointerEvent) => {
+        if (!tracking) return;
+        const dx = e.clientX - startX;
+        tracking = false;
+        stage.classList.remove('is-dragging');
+        stage.style.removeProperty('--pf-drag-x');
+
+        if (draggingHorizontal && Math.abs(dx) > 44) {
+          step(dx < 0 ? 1 : -1);
+        }
+        draggingHorizontal = false;
+      };
+
+      stage.addEventListener('pointerup', finishDrag, { passive: true });
+      stage.addEventListener('pointercancel', finishDrag, { passive: true });
+
+      stage.addEventListener(
+        'click',
+        (e) => {
+          if (suppressNextClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            suppressNextClick = false;
+          }
+        },
+        true
+      );
+
+      let resizeTimer: number | undefined;
+      window.addEventListener(
+        'resize',
+        () => {
+          window.clearTimeout(resizeTimer);
+          resizeTimer = window.setTimeout(() => render(false), 120);
+        },
+        { passive: true }
+      );
+
+      render(false);
+    });
   }
 
-  .project-header-row {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-    flex-wrap: wrap;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPortfolioGallery);
+  } else {
+    initPortfolioGallery();
   }
-
-  .project-header-text {
-    max-width: 620px;
-  }
-
-  .project-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .view-all-portfolio-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: #EFF6FF;
-    color: #22416D !important;
-    font-size: 13.5px;
-    font-weight: 700;
-    padding: 12px 20px;
-    min-height: 48px;
-    border-radius: 10px;
-    text-decoration: none;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    white-space: nowrap;
-    border: none;
-  }
-
-  .view-all-portfolio-btn:hover {
-    background: #22416D;
-    color: #FFFFFF !important;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(34, 65, 109, 0.2);
-  }
-
-  .slider-nav-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .custom-nav-btn {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    min-height: 48px;
-    border-radius: 50%;
-    background: #FFFFFF;
-    border: 1.5px solid #E2E8F0;
-    color: #22416D;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    outline: none;
-    padding: 0;
-  }
-
-  .custom-nav-btn:hover {
-    background: #22416D;
-    border-color: #22416D;
-    color: #FFFFFF;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(34, 65, 109, 0.25);
-  }
-
-  /* Swiper Slide Flex Heights */
-  :global(.project-slider-editorial .swiper-slide) {
-    height: auto;
-    display: flex;
-  }
-
-  :global(.project-slider-editorial .swiper-slide .cat1),
-  :global(.project-slider-editorial .swiper-slide .cat2),
-  :global(.project-slider-editorial .swiper-slide .cat3) {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-  }
-
-  :global(.project-slider-editorial .editorial-card) {
-    width: 100%;
-    height: 100%;
-  }
-
-  /* Pagination Bullets - Modern Pill indicator with 48px Touch Target */
-  :global(.project-slider-editorial .slider-pagination) {
-    position: relative;
-    z-index: 2;
-  }
-
-  :global(.project-slider-editorial .swiper-pagination-bullet) {
-    width: 8px;
-    height: 8px;
-    background: #94A3B8;
-    opacity: 1;
-    border-radius: 99px;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    margin: 0 4px !important;
-    display: inline-block;
-    box-sizing: content-box !important;
-    padding: 20px 6px !important;
-    background-clip: content-box !important;
-    cursor: pointer;
-  }
-
-  :global(.project-slider-editorial .swiper-pagination-bullet-active) {
-    width: 24px;
-    background: #22416D;
-    border-radius: 99px;
-    background-clip: content-box !important;
-  }
-
-  @media (max-width: 767px) {
-    .project-header-row {
-      margin-bottom: 24px;
-    }
-  }
-</style>
+  document.addEventListener('astro:page-load', initPortfolioGallery);
+</script>

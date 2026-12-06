@@ -9,7 +9,7 @@ import { getAllProjects } from '@lib/portfolioService';
 import { siteConfig } from '@config/site';
 import { createWhatsAppUrl } from '@utils/whatsapp';
 import { Icon } from 'astro-icon/components';
-import { Image } from 'astro:assets';
+import { Image, Picture } from 'astro:assets';
 
 import aboutImg from '@assets/images/normal/about_3.jpg';
 import consultationImg from '@assets/images/normal/consultation_img.jpg';
@@ -28,7 +28,7 @@ interface Props {
 
 const { city } = Astro.props;
 
-const canonicalUrl = `${siteConfig.siteUrl}/jasa-konstruksi-${city.slug}`;
+const canonicalUrl = `${siteConfig.siteUrl}/jasa-konstruksi-${city.slug}/`;
 const cleanSiteUrl = siteConfig.siteUrl.replace(/\/$/, '');
 const waUrl = createWhatsAppUrl({ customMessage: city.whatsappMessage });
 
@@ -92,24 +92,6 @@ const schemaGraph = {
           "text": f.answer
         }
       }))
-    },
-    {
-      "@type": "BreadcrumbList",
-      "@id": `${canonicalUrl}#breadcrumb`,
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Beranda",
-          "item": `${cleanSiteUrl}/`
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": `Jasa Konstruksi ${city.cityName}`,
-          "item": canonicalUrl
-        }
-      ]
     }
   ]
 };
@@ -122,6 +104,7 @@ const cityKeywords = `jasa konstruksi ${city.cityName.toLowerCase()}, kontraktor
   description={city.heroSubheadline}
   keywords={cityKeywords}
   canonicalUrl={canonicalUrl}
+  hasEnAlternate={false}
 >
   <script is:inline type="application/ld+json" set:html={JSON.stringify(schemaGraph)} />
 
@@ -138,15 +121,19 @@ const cityKeywords = `jasa konstruksi ${city.cityName.toLowerCase()}, kontraktor
         <div class="col-xl-6">
           <div class="img-box3">
             <div class="img1 position-relative">
-              <Image
+              <Picture
                 src={aboutImg}
-                alt={`Kontraktor Jasa Konstruksi ${city.cityName} - Bina Project`}
+                alt={`Plang Identitas Resmi Bina Project - Jasa Konstruksi ${city.cityName}`}
+                formats={['avif', 'webp']}
+                fallbackFormat="webp"
+                widths={[400, 600, 890]}
+                sizes="(max-width: 767px) calc(100vw - 32px), 600px"
                 loading="eager"
+                fetchpriority="high"
                 decoding="async"
                 width={600}
                 height={520}
-                format="webp"
-                quality={85}
+                quality={82}
               />
               <div class="city-badge-floating">
                 <span class="city-badge-num">10+</span>
@@ -355,7 +342,7 @@ const cityKeywords = `jasa konstruksi ${city.cityName.toLowerCase()}, kontraktor
             </div>
             <div class="mt-4 pt-3 border-top text-center text-sm-start">
               <span class="text-xs text-slate-500">
-                Lahan Anda di luar daftar di atas? Kami tetap melayani seluruh wilayah {city.cityName}. <a href={waUrl} target="_blank" rel="noopener noreferrer" class="text-theme font-weight-bold">Tanyakan jadwal survei tapak →</a>
+                Lahan Anda di luar daftar di atas? Kami tetap melayani seluruh wilayah {city.cityName}. <a href={waUrl} target="_blank" rel="noopener noreferrer" class="text-theme font-weight-bold city-survey-link">Tanyakan jadwal survei tapak →</a>
               </span>
             </div>
           </div>
@@ -674,6 +661,19 @@ const cityKeywords = `jasa konstruksi ${city.cityName.toLowerCase()}, kontraktor
 </BaseLayout>
 
 <style>
+  .img-box3 .img1 picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .img-box3 .img1 img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 16px;
+  }
+
   /* Floating badge on About Image */
   .city-badge-floating {
     position: absolute;
@@ -937,5 +937,58 @@ const cityKeywords = `jasa konstruksi ${city.cityName.toLowerCase()}, kontraktor
     max-height: 220px;
     width: auto;
     object-fit: contain;
+  }
+
+  .city-survey-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 0;
+  }
+
+  @media (max-width: 767px) {
+    .city-price-box {
+      padding: 26px 20px;
+    }
+
+    .city-harmonized-card {
+      padding: 24px 20px;
+    }
+
+    .faq-accordion-header {
+      padding: 16px 18px;
+      min-height: 52px;
+      font-size: 15px;
+    }
+
+    .faq-accordion-body {
+      padding: 0 18px 18px 18px;
+    }
+
+    .city-district-item {
+      min-height: 44px;
+    }
+  }
+
+  @media (max-width: 575px) {
+    .city-badge-floating {
+      position: static;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 16px;
+      text-align: left;
+    }
+
+    .city-badge-num {
+      font-size: 22px;
+    }
+
+    .city-badge-lbl {
+      margin-top: 0;
+      font-size: 12px;
+    }
   }
 </style>

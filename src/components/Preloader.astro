@@ -1,55 +1,378 @@
 ---
----
-<div id="preloader" class="preloader">
-  <div class="th-preloader">
-    <div class="animation-preloader">
-      <div class="logo-preloader">
-        <img
-          src="/assets/img/icon/bina.webp"
-          alt="Bina Project Logo"
-          width="100"
-          height="100"
-          decoding="async"
-        />
-      </div>
-    </div>
-  </div>
-</div>
+import { getLangFromUrl } from '@i18n/utils';
 
-<style>
+const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
+---
+
+<style is:inline>
   #preloader.preloader {
     position: fixed;
-    top: 0;
-    left: 0;
+    inset: 0;
     width: 100vw;
     height: 100vh;
     background-color: #ffffff;
-    z-index: var(--zi-preloader, 2000);
+    z-index: 2000;
     display: flex;
     align-items: center;
     justify-content: center;
     pointer-events: none;
-    transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+      opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
   }
+
   #preloader.preloader.preloader-hidden {
     opacity: 0;
+    transform: scale(0.985);
     pointer-events: none;
   }
-  .logo-preloader img {
-    width: 100px;
-    height: 100px;
+
+  #preloader .preloader-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #preloader .preloader-svg {
+    width: clamp(118px, 16vw, 148px);
+    height: auto;
     display: block;
+    overflow: visible;
+  }
+
+  /* Inline animated SVG keyframes from public/logo-preloader.svg */
+  #preloader .preloader-svg .bpl-tilein,
+  #preloader .preloader-svg .bpl-bumpi,
+  #preloader .preloader-svg .bpl-beat,
+  #preloader .preloader-svg .bpl-bodyin,
+  #preloader .preloader-svg .bpl-bodyout,
+  #preloader .preloader-svg .bpl-door,
+  #preloader .preloader-svg .bpl-roofin,
+  #preloader .preloader-svg .bpl-land,
+  #preloader .preloader-svg .bpl-morph,
+  #preloader .preloader-svg .bpl-float,
+  #preloader .preloader-svg .bpl-hl,
+  #preloader .preloader-svg .bpl-hr,
+  #preloader .preloader-svg .bpl-shin,
+  #preloader .preloader-svg .bpl-shl,
+  #preloader .preloader-svg .bpl-halo,
+  #preloader .preloader-svg .bpl-sheen {
+    transform-box: view-box;
+    transform-origin: 0 0;
+    animation-fill-mode: both;
+  }
+
+  #preloader .preloader-svg .bpl-halo {
+    opacity: 0;
+  }
+
+  #preloader .preloader-svg .bpl-tilein { animation: bpl-tilein 0.55s 0s 1 both; }
+  #preloader .preloader-svg .bpl-bodyin { animation: bpl-bodyin 0.5s 0.12s 1 both; }
+  #preloader .preloader-svg .bpl-roofin { animation: bpl-roofin 0.45s 0.38s 1 both; }
+  #preloader .preloader-svg .bpl-land { animation: bpl-land 0.32s 0.68s 1 both; }
+  #preloader .preloader-svg .bpl-door { animation: bpl-door 0.3s 0.8s 1 both; }
+  #preloader .preloader-svg .bpl-bodyout { animation: bpl-bodyout 0.46s 1.36s 1 both; }
+  #preloader .preloader-svg .bpl-morph { animation: bpl-morph 0.74s 1.4s 1 both; }
+  #preloader .preloader-svg .bpl-bumpi { animation: bpl-bumpi 0.5s 1.82s 1 both; }
+  #preloader .preloader-svg .bpl-shin { animation: bpl-shin 0.7s 1.8s 1 both; }
+
+  #preloader .preloader-svg .bpl-beat { animation: bpl-beat 2.8s 1.86s infinite both; }
+  #preloader .preloader-svg .bpl-float { animation: bpl-float 2.8s 1.86s infinite both; }
+  #preloader .preloader-svg .bpl-hl { animation: bpl-hl 2.8s 1.86s infinite both; }
+  #preloader .preloader-svg .bpl-hr { animation: bpl-hr 2.8s 1.86s infinite both; }
+  #preloader .preloader-svg .bpl-shl { animation: bpl-shl 2.8s 1.86s infinite both; }
+  #preloader .preloader-svg .bpl-halo { animation: bpl-halo 2.8s 1.86s infinite both; }
+  #preloader .preloader-svg .bpl-sheen { animation: bpl-sheen 2.8s 1.86s infinite both; }
+
+  @keyframes bpl-tilein {
+    0% { opacity: 0; transform: scale(0.7); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+    40% { opacity: 1; }
+    72% { transform: scale(1.025); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes bpl-bodyin {
+    0% { transform: translateY(230px); animation-timing-function: cubic-bezier(0.16, 0.84, 0.3, 1); }
+    80% { transform: translateY(-4px); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    100% { transform: translateY(0); }
+  }
+
+  @keyframes bpl-roofin {
+    0% { transform: translateY(-230px); animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4); }
+    68% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+    84% { transform: translateY(-6px); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+    100% { transform: translateY(0); }
+  }
+
+  @keyframes bpl-land {
+    0% { transform: scale(1); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+    30% { transform: scale(1.03, 0.95); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    65% { transform: scale(0.99, 1.01); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes bpl-door {
+    0% { transform: translateY(56px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+    100% { transform: translateY(0); }
+  }
+
+  @keyframes bpl-bodyout {
+    0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1); }
+    15% { transform: translateY(-3px); animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35); }
+    100% { transform: translateY(270px); }
+  }
+
+  @keyframes bpl-morph {
+    0% { transform: translateY(-14px) scale(0.6); animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+    16% { transform: translateY(-12px) scale(0.588); animation-timing-function: cubic-bezier(0.3, 0, 0.15, 1); }
+    68% { transform: translateY(2px) scale(1.035); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    86% { transform: translateY(0) scale(0.992); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  @keyframes bpl-bumpi {
+    0% { transform: scale(1); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+    35% { transform: scale(1.035); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    70% { transform: scale(0.993); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes bpl-shin {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes bpl-beat {
+    0% { transform: scale(1); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+    6% { transform: scale(1.016); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    18%, 100% { transform: scale(1); }
+  }
+
+  @keyframes bpl-float {
+    0%, 10% { transform: translateY(0); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    55% { transform: translateY(-6px); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    100% { transform: translateY(0); }
+  }
+
+  @keyframes bpl-hl {
+    0%, 10% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    55% { transform: rotate(1.2deg); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    100% { transform: rotate(0deg); }
+  }
+
+  @keyframes bpl-hr {
+    0%, 10% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    55% { transform: rotate(-1.2deg); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    100% { transform: rotate(0deg); }
+  }
+
+  @keyframes bpl-shl {
+    0%, 10% { opacity: 1; transform: scale(1); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    55% { opacity: 0.6; transform: scale(1.035); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes bpl-halo {
+    0% { opacity: 0; transform: scale(1); }
+    1% { opacity: 0.3; transform: scale(1); animation-timing-function: cubic-bezier(0.15, 0.6, 0.3, 1); }
+    55%, 100% { opacity: 0; transform: scale(1.3); }
+  }
+
+  @keyframes bpl-sheen {
+    0%, 12% { transform: translateX(0); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    42%, 100% { transform: translateX(650px); }
+  }
+
+  @keyframes bpl-pulse {
+    50% { opacity: 0.55; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #preloader .preloader-svg .bpl-tilein,
+    #preloader .preloader-svg .bpl-bumpi,
+    #preloader .preloader-svg .bpl-beat,
+    #preloader .preloader-svg .bpl-bodyin,
+    #preloader .preloader-svg .bpl-bodyout,
+    #preloader .preloader-svg .bpl-door,
+    #preloader .preloader-svg .bpl-roofin,
+    #preloader .preloader-svg .bpl-land,
+    #preloader .preloader-svg .bpl-morph,
+    #preloader .preloader-svg .bpl-float,
+    #preloader .preloader-svg .bpl-hl,
+    #preloader .preloader-svg .bpl-hr,
+    #preloader .preloader-svg .bpl-shin,
+    #preloader .preloader-svg .bpl-shl,
+    #preloader .preloader-svg .bpl-halo,
+    #preloader .preloader-svg .bpl-sheen {
+      animation: none;
+    }
+    #preloader .preloader-svg .bpl-bodyout {
+      display: none;
+    }
+    #preloader .preloader-svg .bpl-pulse {
+      animation: bpl-pulse 1.6s ease-in-out infinite;
+    }
   }
 </style>
 
+<div id="preloader" class="preloader" aria-hidden="true">
+  <div class="preloader-stage">
+    <svg
+      class="preloader-svg"
+      width="140"
+      height="140"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="-60 -60 430 430"
+      role="img"
+      aria-label={isEn ? 'Loading Bina Project' : 'Memuat Bina Project'}
+    >
+      <defs>
+        <linearGradient id="bpl-g" gradientUnits="userSpaceOnUse" x1="175.5" y1="126.5" x2="281.5" y2="232.5">
+          <stop offset="0.000" stop-color="#a4a4a4"/>
+          <stop offset="0.071" stop-color="#b0b0b0"/>
+          <stop offset="0.143" stop-color="#bbbbbb"/>
+          <stop offset="0.214" stop-color="#c5c5c5"/>
+          <stop offset="0.286" stop-color="#cecece"/>
+          <stop offset="0.357" stop-color="#d6d6d6"/>
+          <stop offset="0.429" stop-color="#dddddd"/>
+          <stop offset="0.500" stop-color="#e3e3e3"/>
+          <stop offset="0.571" stop-color="#e8e8e8"/>
+          <stop offset="0.643" stop-color="#ededed"/>
+          <stop offset="0.714" stop-color="#f0f0f0"/>
+          <stop offset="0.786" stop-color="#f2f2f2"/>
+          <stop offset="0.857" stop-color="#f4f4f4"/>
+          <stop offset="0.929" stop-color="#f5f5f5"/>
+          <stop offset="1.000" stop-color="#f5f5f5"/>
+        </linearGradient>
+        <linearGradient id="bpl-sh" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#fff" stop-opacity=".4"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="bpl-soft" x="-20%" y="-30%" width="140%" height="160%">
+          <feGaussianBlur stdDeviation="8"/>
+        </filter>
+        <clipPath id="bpl-c">
+          <path d="M144.4 75.6A15 15 0 0 1 165.6 75.6L285.8 195.8A13 13 0 0 1 285.8 214.2L263.2 236.8A13 13 0 0 1 244.8 236.8L155 147L71.2 230.8A13 13 0 0 1 52.8 230.8L30.2 208.2A13 13 0 0 1 30.2 189.8Z"/>
+        </clipPath>
+        <clipPath id="bpl-tile">
+          <rect width="310" height="310" rx="62"/>
+        </clipPath>
+        <clipPath id="bpl-cl">
+          <path d="M-300 602L189.929 112.071A10 10 0 0 0 189.929 97.929L-100-192H-300Z"/>
+        </clipPath>
+      </defs>
+
+      <g class="bpl-pulse">
+        <g transform="translate(155 155)">
+          <g class="bpl-tilein">
+            <g class="bpl-halo">
+              <rect x="-155" y="-155" width="310" height="310" rx="62" fill="#14b6e8"/>
+            </g>
+            <g class="bpl-bumpi">
+              <g class="bpl-beat">
+                <g transform="translate(-155 -155)">
+                  <rect width="310" height="310" rx="62" fill="#14b6e8"/>
+                  <g clip-path="url(#bpl-tile)">
+                    <!-- Subtle roof contact shadow when locked -->
+                    <g class="bpl-shin">
+                      <g transform="translate(160 175)">
+                        <g class="bpl-shl">
+                          <g transform="translate(-160 -175)">
+                            <path transform="translate(0 12)" filter="url(#bpl-soft)" fill="#06587a" fill-opacity=".2" d="M144.4 75.6A15 15 0 0 1 165.6 75.6L285.8 195.8A13 13 0 0 1 285.8 214.2L263.2 236.8A13 13 0 0 1 244.8 236.8L155 147L71.2 230.8A13 13 0 0 1 52.8 230.8L30.2 208.2A13 13 0 0 1 30.2 189.8Z"/>
+                          </g>
+                        </g>
+                      </g>
+                    </g>
+
+                    <!-- House unit flexing smoothly on roof landing -->
+                    <g transform="translate(155 258)">
+                      <g class="bpl-land">
+                        <g transform="translate(-155 -258)">
+                          <!-- House body + door -->
+                          <g class="bpl-bodyout">
+                            <g class="bpl-bodyin">
+                              <path fill="#fff" d="M103 248V163.7L150.76 115.94Q155 111.7 159.24 115.94L207 163.7V248Q207 258 197 258H113Q103 258 103 248Z"/>
+                              <rect class="bpl-door" x="137" y="204" width="36" height="70" rx="18" fill="#14b6e8"/>
+                            </g>
+                          </g>
+
+                          <!-- Roof morphing into Bina Project roof mark -->
+                          <g class="bpl-roofin">
+                            <g transform="translate(155 62)">
+                              <g class="bpl-morph">
+                                <g transform="translate(-155 -62)">
+                                  <g class="bpl-float">
+                                    <g transform="translate(155 106)">
+                                      <g class="bpl-hr">
+                                        <g transform="translate(-155 -106)">
+                                          <path fill="#fff" d="M175.506 85.494L285.8 195.8A13 13 0 0 1 285.8 214.2L263.2 236.8A13 13 0 0 1 244.8 236.8L134.494 126.506A29 29 0 0 1 175.506 85.494Z"/>
+                                          <g clip-path="url(#bpl-c)">
+                                            <path fill="url(#bpl-g)" d="M155 147L186.8 115.2A13 13 0 0 1 205.2 115.2L305 215L264 256Z"/>
+                                          </g>
+                                        </g>
+                                      </g>
+                                    </g>
+                                    <g transform="translate(155 106)">
+                                      <g class="bpl-hl">
+                                        <g transform="translate(-155 -106)">
+                                          <g clip-path="url(#bpl-cl)">
+                                            <path fill="#fff" d="M144.4 75.6A15 15 0 0 1 165.6 75.6L285.8 195.8A13 13 0 0 1 285.8 214.2L263.2 236.8A13 13 0 0 1 244.8 236.8L155 147L71.2 230.8A13 13 0 0 1 52.8 230.8L30.2 208.2A13 13 0 0 1 30.2 189.8Z"/>
+                                          </g>
+                                        </g>
+                                      </g>
+                                    </g>
+                                  </g>
+                                </g>
+                              </g>
+                            </g>
+                          </g>
+                        </g>
+                      </g>
+                    </g>
+
+                    <!-- Sweep sheen highlight -->
+                    <g transform="rotate(30 155 155)">
+                      <rect class="bpl-sheen" x="-250" y="-220" width="90" height="750" fill="url(#bpl-sh)"/>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+</div>
+
 <script is:inline>
   (function () {
+    const STORAGE_KEY = 'bina_preloader_seen';
     const isBotOrLighthouse = /Lighthouse|Googlebot|HeadlessChrome|bot|crawl/i.test(navigator.userAgent);
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const preloader = document.getElementById('preloader');
 
+    if (!preloader) return;
+
+    if (isBotOrLighthouse || prefersReducedMotion) {
+      preloader.style.display = 'none';
+      return;
+    }
+
+    let hasSeenIntro = false;
+    try {
+      hasSeenIntro = sessionStorage.getItem(STORAGE_KEY) === '1';
+      if (!hasSeenIntro) {
+        sessionStorage.setItem(STORAGE_KEY, '1');
+      }
+    } catch (_) {
+      hasSeenIntro = false;
+    }
+
     function dismissPreloader() {
-      if (!preloader || preloader.style.display === 'none') return;
+      if (!preloader || preloader.style.display === 'none' || preloader.classList.contains('preloader-hidden')) return;
       preloader.style.pointerEvents = 'none';
       preloader.classList.add('preloader-hidden');
 
@@ -57,27 +380,60 @@
       function cleanup() {
         if (cleaned) return;
         cleaned = true;
-        if (preloader) preloader.style.display = 'none';
+        preloader.style.display = 'none';
       }
 
       preloader.addEventListener('transitionend', cleanup, { once: true });
-      setTimeout(cleanup, 260); // Safety fallback matching 0.25s CSS transition
+      setTimeout(cleanup, 380);
     }
 
-    // Bypass completely for Lighthouse, Googlebot, or reduced-motion
-    if (isBotOrLighthouse || prefersReducedMotion) {
-      if (preloader) preloader.style.display = 'none';
+    // Subsequent in-session loads dismiss quickly so navigation feels instant
+    if (hasSeenIntro) {
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        dismissPreloader();
+      } else {
+        document.addEventListener('DOMContentLoaded', dismissPreloader, { once: true });
+        window.addEventListener('load', dismissPreloader, { once: true });
+      }
+      setTimeout(dismissPreloader, 180);
       return;
     }
 
-    // Dismiss immediately once DOM is interactive without artificial sleep
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-      dismissPreloader();
-    } else {
-      document.addEventListener('DOMContentLoaded', dismissPreloader, { once: true });
-      window.addEventListener('load', dismissPreloader, { once: true });
+    // First session visit: hold long enough for the ~1.9s house-to-logo intro to land smoothly
+    let introDone = false;
+    let pageReady = document.readyState === 'complete' || document.readyState === 'interactive';
+
+    function maybeDismiss() {
+      if (introDone && pageReady) {
+        dismissPreloader();
+      }
     }
-    // Hard fallback cap at 180ms max
-    setTimeout(dismissPreloader, 180);
+
+    if (!pageReady) {
+      document.addEventListener(
+        'DOMContentLoaded',
+        function () {
+          pageReady = true;
+          maybeDismiss();
+        },
+        { once: true }
+      );
+      window.addEventListener(
+        'load',
+        function () {
+          pageReady = true;
+          maybeDismiss();
+        },
+        { once: true }
+      );
+    }
+
+    setTimeout(function () {
+      introDone = true;
+      maybeDismiss();
+    }, 2400);
+
+    // Hard failsafe cap so slow third-party resources never trap first visit
+    setTimeout(dismissPreloader, 3400);
   })();
 </script>

@@ -1,14 +1,17 @@
 ---
 /**
  * @file TeamSection.astro
- * @description Redesigned team showcase without skill checklists, featuring
- * modern architectural floating cards, role badges, elegant typography,
- * centered 5-member layout, and a high-converting consultation banner.
+ * @description Interactive hanging ID badge wall showcasing Bina Project specialists.
+ * Supports cursor brush physics, pull-down spring drag, 3D card flip, keyboard
+ * navigation, and bilingual (ID/EN) content while preserving Bina Navy identity.
  */
 import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
 import { TEAM_MEMBERS } from '@data/team';
 import SectionHeader from '@components/SectionHeader.astro';
-import { getLangFromUrl, useTranslations } from '@i18n/utils';
+import { siteConfig } from '@config/site';
+import { createWhatsAppUrl } from '@utils/whatsapp';
+import { getLangFromUrl, getLocalizedPath, useTranslations } from '@i18n/utils';
 
 import gesangImg from '@assets/images/team/Gesang Sudrajad, S.ST., M.M.webp';
 import marhaendraImg from '@assets/images/team/Ir. Marhaendra Muslim Bachtiyar, S.T.webp';
@@ -23,261 +26,1389 @@ const teamPhotos: Record<string, ImageMetadata> = {
 };
 
 const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
 const t = useTranslations(currentLang);
+const contactHref = getLocalizedPath('/contact', currentLang);
+const siteUrl = Astro.site ? Astro.site.href.replace(/\/$/, '') : siteConfig.siteUrl.replace(/\/$/, '');
+
+// GEO: Connected Person JSON-LD for verified leadership & certified engineering specialists
+const teamPersonSchema = {
+  '@context': 'https://schema.org',
+  '@graph': TEAM_MEMBERS.map((member) => ({
+    '@type': 'Person',
+    '@id': `${siteUrl}/about/#person-${member.id}`,
+    name: member.name,
+    jobTitle: isEn ? member.jobTitleEn : member.jobTitle,
+    description: isEn ? member.summaryEn : member.summary,
+    worksFor: { '@id': `${siteUrl}/#organization` },
+    knowsAbout: isEn ? [...member.expertiseEn] : [...member.expertise],
+    ...(member.id === 'marhaendra-muslim'
+      ? {
+          hasCredential: {
+            '@type': 'EducationalOccupationalCredential',
+            credentialCategory: isEn
+              ? 'Certified Professional Civil Engineer (Ir.)'
+              : 'Sertifikasi Profesi Insinyur Teknik Sipil',
+          },
+        }
+      : {}),
+  })),
+};
 ---
 
-<section class="team-section space" id="our-team">
+<script is:inline type="application/ld+json" set:html={JSON.stringify(teamPersonSchema)} />
 
-  <div class="container team-container">
-    <!-- Section Header -->
+<section
+  class="team-wall-section space"
+  id="our-team"
+  data-hint-default={t('team.hintDefault')}
+  data-hint-hover={t('team.hintHover')}
+  data-hint-flipped={t('team.hintFlipped')}
+>
+  <div class="team-wall-backdrop" aria-hidden="true"></div>
+
+  <div class="container team-wall-container">
     <SectionHeader
       badge={t('team.badge')}
-      badgeIcon="solar:users-group-rounded-bold"
       title={t('team.title')}
       titleAccent={t('team.titleAccent')}
       description={t('team.desc')}
       align="center"
+      variant="dark"
+      class="team-wall-header"
     />
 
-    <!-- Team Cards (Centered Balanced Layout, Borderless) -->
-    <div class="team-cards-wrap">
-      {TEAM_MEMBERS.map((member) => (
-        <article class="team-card">
-          <!-- Avatar Frame (Seamless, Zero Border/Ring, Natural Uncropped 5:6 Aspect Ratio) -->
-          <div class="team-avatar-frame">
-            {teamPhotos[member.id] ? (
-              <Image
-                src={teamPhotos[member.id]}
-                alt={`${member.name} - ${member.jobTitle} Bina Project`}
-                loading="lazy"
-                decoding="async"
-                width={250}
-                height={300}
-                class="team-avatar-img"
-              />
-            ) : (
-              <img
-                src={member.image}
-                alt={`${member.name} - ${member.jobTitle} Bina Project`}
-                loading="lazy"
-                decoding="async"
-                width={135}
-                height={162}
-                class="team-avatar-img"
-              />
-            )}
-          </div>
+    <!-- Hanging ID Badge Wall -->
+    <div class="team-rail-wrapper">
+      <div class="team-rail-track" id="teamRailTrack" role="region" aria-label={t('team.badge')}>
+        {TEAM_MEMBERS.map((member, index) => {
+          const roleText = isEn ? member.jobTitleEn : member.jobTitle;
+          const summaryText = isEn ? member.summaryEn : member.summary;
+          const highlights = isEn ? member.expertiseEn : member.expertise.slice(0, 3);
+          const waMessage = isEn ? member.whatsappPromptEn : member.whatsappPromptId;
+          const waHref = createWhatsAppUrl({
+            customMessage: waMessage,
+            whatsappNumber: siteConfig.contact.whatsappNumber,
+          });
+          const badgeCode = `BP-0${index + 1}`;
+          const backId = `team-badge-back-${member.id}`;
+          const frontAriaLabel = isEn
+            ? `${member.name}, ${roleText}. Press Enter or click to flip badge.`
+            : `${member.name}, ${roleText}. Tekan Enter atau klik untuk membalik kartu.`;
 
-          <!-- Card Content -->
-          <div class="team-card-body">
-            <h3 class="team-name">{member.name}</h3>
-            <p class="team-job-title">{member.jobTitle}</p>
-            <p class="team-bio">{member.description}</p>
-          </div>
-        </article>
-      ))}
+          return (
+            <div
+              class="team-badge-slot"
+              data-badge-slot
+              data-member-name={member.name}
+              data-member-role={roleText}
+              data-default-tilt={member.defaultTilt}
+              data-index={index}
+              style={`--lanyard-color: ${member.lanyardColor}; --lanyard-highlight: ${member.lanyardHighlight}; --default-tilt: ${member.defaultTilt}deg;`}
+            >
+              <!-- Steel rail segment seamlessly connects across slots -->
+              <div class="team-rail-segment" aria-hidden="true"></div>
+
+              <!-- Hanging lanyard & badge pivot -->
+              <div class="team-badge-hanger" data-badge-hanger>
+                <div class="team-lanyard" aria-hidden="true">
+                  <span class="team-lanyard-collar"></span>
+                  <span class="team-lanyard-strap" data-lanyard-strap></span>
+                  <span class="team-lanyard-clip"></span>
+                </div>
+
+                <div class="team-badge-pivot" data-badge-pivot>
+                  <div class="team-badge-3d" data-badge-card>
+                    <!-- FRONT FACE -->
+                    <div class="team-badge-face team-badge-face--front" data-face="front">
+                      <button
+                        type="button"
+                        class="team-badge-front-btn"
+                        data-flip-trigger
+                        aria-expanded="false"
+                        aria-controls={backId}
+                        aria-label={frontAriaLabel}
+                      >
+                        <span class="team-slot-punch" aria-hidden="true"></span>
+
+                        <div class="team-badge-meta-top" aria-hidden="true">
+                          <span class="team-badge-code">{badgeCode}</span>
+                          <span class="team-badge-mark">BP</span>
+                        </div>
+
+                        <div class="team-photo-stage">
+                          {teamPhotos[member.id] ? (
+                            <Image
+                              src={teamPhotos[member.id]}
+                              alt={`${member.name} - ${roleText} Bina Project`}
+                              loading="eager"
+                              decoding="async"
+                              draggable="false"
+                              width={250}
+                              height={300}
+                              class="team-badge-photo"
+                            />
+                          ) : (
+                            <img
+                              src={member.image}
+                              alt={`${member.name} - ${roleText} Bina Project`}
+                              loading="eager"
+                              decoding="async"
+                              draggable="false"
+                              width={250}
+                              height={300}
+                              class="team-badge-photo"
+                            />
+                          )}
+                        </div>
+
+                        <div class="team-front-identity">
+                          <h3 class="team-badge-name">{member.name}</h3>
+                          <p class="team-badge-role">{roleText}</p>
+                        </div>
+
+                        <div class="team-badge-footer" aria-hidden="true">
+                          <span>BINA PROJECT</span>
+                          <span class="team-footer-sep">&middot;</span>
+                          <span>{member.division}</span>
+                        </div>
+                      </button>
+                    </div>
+
+                    <!-- BACK FACE -->
+                    <div
+                      class="team-badge-face team-badge-face--back"
+                      id={backId}
+                      data-face="back"
+                      aria-hidden="true"
+                    >
+                      <span class="team-slot-punch" aria-hidden="true"></span>
+
+                      <div class="team-back-header">
+                        <div class="team-back-title-group">
+                          <p class="team-back-name">{member.name}</p>
+                          <p class="team-back-role">{roleText}</p>
+                        </div>
+                        <button
+                          type="button"
+                          class="team-back-close"
+                          data-flip-close
+                          tabindex="-1"
+                          aria-label={`${t('team.flipBackLabel')}: ${member.name}`}
+                        >
+                          <Icon name="solar:restart-linear" width="16" height="16" aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <p class="team-back-summary">{summaryText}</p>
+
+                      <div class="team-back-expertise">
+                        <span class="team-expertise-heading">{t('team.expertiseLabel')}</span>
+                        <ul class="team-expertise-list">
+                          {highlights.map((skill) => (
+                            <li class="team-expertise-item">
+                              <span class="team-expertise-marker" aria-hidden="true"></span>
+                              <span>{skill}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div class="team-back-actions">
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="team-back-wa-cta"
+                          data-back-link
+                          tabindex="-1"
+                        >
+                          <Icon name="simple-icons:whatsapp" width="16" height="16" aria-hidden="true" />
+                          <span>{t('team.cardCta')}</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <!-- Mobile Swipe Controls (< 768px) -->
+      <div class="team-mobile-controls">
+        <button
+          type="button"
+          class="team-mobile-nav-btn"
+          id="teamMobilePrev"
+          aria-label={t('team.prevCard')}
+        >
+          <Icon name="solar:arrow-left-linear" width="18" height="18" aria-hidden="true" />
+        </button>
+        <div class="team-mobile-dots" id="teamMobileDots" aria-hidden="true">
+          {TEAM_MEMBERS.map((_, idx) => (
+            <span class:list={['team-mobile-dot', { 'is-active': idx === 0 }]} data-dot-index={idx}></span>
+          ))}
+        </div>
+        <button
+          type="button"
+          class="team-mobile-nav-btn"
+          id="teamMobileNext"
+          aria-label={t('team.nextCard')}
+        >
+          <Icon name="solar:arrow-right-linear" width="18" height="18" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Status Bar & Primary Consultation CTA -->
+    <div class="team-wall-bottom">
+      <div class="team-wall-status" aria-live="polite">
+        <p class="team-status-member" id="teamWallMemberLine" hidden></p>
+        <p class="team-status-hint" id="teamWallHintLine">{t('team.hintDefault')}</p>
+      </div>
+
+      <a href={contactHref} class="team-wall-cta">
+        <span>{t('team.ctaButton')}</span>
+        <span class="team-wall-cta-badge" aria-hidden="true">
+          <Icon name="solar:arrow-right-up-linear" width="18" height="18" />
+        </span>
+      </a>
     </div>
   </div>
 </section>
 
 <style>
-  /* ==============================================================================
-     TEAM SECTION - REDESIGNED (BORDERLESS & BALANCED 4-CARD GRID)
-     ============================================================================== */
-  .team-section {
+  /* ==========================================================================
+     TEAM SECTION — INTERACTIVE HANGING ID BADGE WALL (BINA NOCTURNAL NAVY)
+     ========================================================================== */
+  .team-wall-section {
+    --tw-bg: #0a1320;
+    --tw-surface: #132136;
+    --tw-surface-back: #0f1c2e;
+    --tw-ice: #84acdf;
+    --tw-navy: #22416d;
+    --tw-text: #ffffff;
+    --tw-text-soft: #cbd5e1;
+    --tw-text-muted: #94a3b8;
+    --tw-rail-height: 11px;
+    --tw-rail-top: 14px;
     position: relative;
-    background: #FFFFFF;
-    overflow: hidden;
-    color: var(--bina-slate-900, #17202A);
+    background: linear-gradient(180deg, #08111e 0%, var(--tw-bg) 28%, #0d192b 100%);
+    color: var(--tw-text-soft);
+    overflow-x: clip;
+    isolation: isolate;
     font-family: var(--font-body, 'Archivo', sans-serif);
   }
 
-  .team-container {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 24px;
+  .team-wall-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      radial-gradient(ellipse 68% 48% at 50% 42%, rgba(132, 172, 223, 0.12) 0%, rgba(34, 65, 109, 0.08) 48%, transparent 76%),
+      linear-gradient(to right, rgba(132, 172, 223, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(132, 172, 223, 0.04) 1px, transparent 1px);
+    background-size: 100% 100%, 64px 64px, 64px 64px;
+    background-position: center, center, center;
+  }
+
+  .team-wall-container {
     position: relative;
     z-index: 1;
   }
 
-
-  /* ----------------------------------------------------------------------------
-     1. Team Cards Layout (Balanced 4-Card Grid)
-     ---------------------------------------------------------------------------- */
-  .team-cards-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 24px;
-    margin-bottom: 0;
+  /* Match SectionHeader dark styling with Bina Ice Blue accent */
+  :global(.team-wall-header) {
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem) !important;
   }
 
-  /* ----------------------------------------------------------------------------
-     2. Individual Team Card (Seamless Floating Design, No Borders)
-     ---------------------------------------------------------------------------- */
-  .team-card {
-    background: var(--bina-slate-50, #F8FAFC);
-    border-radius: 20px;
-    border: 1px solid var(--bina-slate-200, #E2E8F0);
-    box-shadow: 0 4px 24px rgba(34, 65, 109, 0.04);
-    overflow: visible;
+  :global(.team-wall-header .section-header__title) {
+    color: #ffffff !important;
+  }
+
+  :global(.team-wall-header .section-header__title-accent) {
+    color: #84acdf !important;
+    background: none !important;
+    -webkit-background-clip: unset !important;
+    -webkit-text-fill-color: #84acdf !important;
+  }
+
+  :global(.team-wall-header .section-header__desc) {
+    color: #cbd5e1 !important;
+    max-width: 62ch;
+  }
+
+  /* --------------------------------------------------------------------------
+     1. METALLIC RAIL & RESPONSIVE TRACK
+     -------------------------------------------------------------------------- */
+  .team-rail-wrapper {
+    position: relative;
+  }
+
+  .team-rail-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: clamp(14px, 1.8vw, 24px);
+    row-gap: 36px;
+    align-items: stretch;
+  }
+
+  .team-badge-slot {
+    --sway-deg: var(--default-tilt, 0deg);
+    --pull-y: 0px;
+    --hover-lift: 0px;
+    --lanyard-scale: 1;
+    position: relative;
+    padding-top: calc(var(--tw-rail-top) + 6px);
     display: flex;
     flex-direction: column;
-    flex: 0 1 calc(25% - 18px);
-    min-width: 270px;
-    max-width: 315px;
-    padding-top: 32px;
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, background-color 0.3s ease;
-  }
-  .team-card:hover {
-    transform: translateY(-5px);
-    background: #FFFFFF;
-    border-color: var(--bina-navy, #22416D);
-    box-shadow: 0 12px 36px rgba(34, 65, 109, 0.1);
+    align-items: center;
   }
 
-  /* Avatar Frame (Seamless, Zero Border/Ring, Natural 5:6 Aspect Ratio) */
-  .team-avatar-frame {
-    width: 135px;
-    height: 162px;
-    margin: 0 auto 16px !important;
-    background: transparent !important;
-    padding: 0 !important;
-    border: none !important;
-    box-shadow: none !important;
+  /* Continuous brushed-steel rail segment per slot */
+  .team-rail-segment {
+    position: absolute;
+    top: var(--tw-rail-top);
+    left: -13px;
+    right: -13px;
+    height: var(--tw-rail-height);
+    border-radius: 0;
+    background: linear-gradient(
+      180deg,
+      #f1f5f9 0%,
+      #cbd5e1 28%,
+      #64748b 62%,
+      #94a3b8 85%,
+      #334155 100%
+    );
+    box-shadow:
+      0 6px 14px rgba(4, 10, 20, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .team-badge-slot:first-child .team-rail-segment {
+    left: -10px;
+    border-top-left-radius: 999px;
+    border-bottom-left-radius: 999px;
+  }
+
+  .team-badge-slot:last-child .team-rail-segment {
+    right: -10px;
+    border-top-right-radius: 999px;
+    border-bottom-right-radius: 999px;
+  }
+
+  /* --------------------------------------------------------------------------
+     2. LANYARD STRAP, CLIPS & SPRING PIVOT
+     -------------------------------------------------------------------------- */
+  .team-badge-hanger {
     position: relative;
-    z-index: 2;
-    overflow: visible !important;
-    transition: transform 0.3s ease;
-  }
-  .team-card:hover .team-avatar-frame {
-    transform: translateY(-3px) scale(1.03);
-  }
-  .team-avatar-img {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: contain !important;
-    display: block !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1 1 auto;
   }
 
-  /* Content Area */
-  .team-card-body {
-    padding: 0 22px 24px;
+  .team-lanyard {
+    position: relative;
+    width: 34px;
+    height: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .team-lanyard-collar {
+    position: relative;
+    top: -11px;
+    width: 36px;
+    height: 18px;
+    border-radius: 6px;
+    background: linear-gradient(
+      90deg,
+      var(--lanyard-color) 0%,
+      var(--lanyard-highlight) 50%,
+      var(--lanyard-color) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 4px 10px rgba(4, 10, 20, 0.5);
+    flex-shrink: 0;
+  }
+
+  .team-lanyard-strap {
+    margin-top: -12px;
+    width: 28px;
+    height: 50px;
+    transform-origin: top center;
+    transform: scaleY(var(--lanyard-scale, 1));
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.08) 0px,
+        rgba(255, 255, 255, 0.08) 2px,
+        transparent 2px,
+        transparent 5px
+      ),
+      linear-gradient(
+        90deg,
+        var(--lanyard-color) 0%,
+        var(--lanyard-highlight) 48%,
+        var(--lanyard-color) 100%
+      );
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    border-right: 1px solid rgba(0, 0, 0, 0.28);
+    box-shadow: 0 6px 14px rgba(4, 10, 20, 0.4);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .team-lanyard-clip {
+    position: relative;
+    margin-top: -3px;
+    width: 20px;
+    height: 15px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 55%, #475569 100%);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 3px 8px rgba(4, 10, 20, 0.55);
+    transform: translate3d(0, calc(var(--pull-y) + var(--hover-lift)), 0);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .team-badge-pivot {
+    width: 100%;
+    max-width: 292px;
+    flex: 1 1 auto;
+    margin-top: -8px;
+    position: relative;
+    z-index: 3;
+    perspective: 1200px;
+    transform-origin: 50% 6px;
+    transform: translate3d(0, calc(var(--pull-y) + var(--hover-lift)), 0) rotate(var(--sway-deg));
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .team-badge-slot.is-dragging .team-badge-pivot,
+  .team-badge-slot.is-dragging .team-lanyard-strap,
+  .team-badge-slot.is-dragging .team-lanyard-clip {
+    transition: none;
+  }
+
+  .team-badge-slot.is-flipped .team-badge-pivot {
+    --sway-deg: 0deg;
+    --hover-lift: -4px;
+    z-index: 8;
+  }
+
+  /* --------------------------------------------------------------------------
+     3. 3D FLIPPABLE BADGE CARD (FRONT & BACK)
+     -------------------------------------------------------------------------- */
+  .team-badge-3d {
+    position: relative;
+    width: 100%;
+    min-height: 448px;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .team-badge-slot.is-flipped .team-badge-3d {
+    transform: rotateY(180deg);
+  }
+
+  .team-badge-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+  }
+
+  /* Card Front */
+  .team-badge-face--front {
+    background: linear-gradient(180deg, #172740 0%, var(--tw-surface) 58%, #0f1b2e 100%);
+    border: 1px solid rgba(132, 172, 223, 0.28);
+    box-shadow:
+      0 20px 38px -12px rgba(4, 10, 20, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .team-badge-slot:hover .team-badge-face--front,
+  .team-badge-slot:focus-within .team-badge-face--front {
+    border-color: rgba(132, 172, 223, 0.56);
+    box-shadow:
+      0 26px 46px -12px rgba(4, 10, 20, 0.85),
+      0 0 0 1px rgba(132, 172, 223, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .team-badge-front-btn {
+    width: 100%;
+    height: 100%;
+    padding: 18px 18px 14px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .team-badge-front-btn:focus-visible {
+    outline: 2px solid var(--tw-ice);
+    outline-offset: -3px;
+    border-radius: 15px;
+  }
+
+  .team-badge-front-btn:active {
+    transform: none !important;
+  }
+
+  .team-slot-punch {
+    display: block;
+    width: 34px;
+    height: 7px;
+    border-radius: 999px;
+    background-color: #08101c;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.7);
+    margin: 0 auto 10px;
+    flex-shrink: 0;
+  }
+
+  .team-badge-meta-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--tw-text-muted);
+    margin-bottom: 10px;
+  }
+
+  .team-badge-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(132, 172, 223, 0.14);
+    color: var(--tw-ice);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  .team-photo-stage {
+    width: 100%;
+    max-width: 196px;
+    aspect-ratio: 5 / 5.4;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 56%, rgba(132, 172, 223, 0.14) 0%, #0d192b 76%);
+    border: 1px solid rgba(132, 172, 223, 0.16);
+    padding: 8px 8px 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+
+  .team-badge-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  .team-front-identity {
+    width: 100%;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+
+  .team-badge-name {
+    margin: 0;
+    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-size: 0.975rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #ffffff;
+    text-wrap: balance;
+  }
+
+  .team-badge-role {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--tw-ice);
+  }
+
+  .team-badge-footer {
+    width: 100%;
+    padding-top: 10px;
+    border-top: 1px solid rgba(132, 172, 223, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tw-text-muted);
+  }
+
+  .team-footer-sep {
+    color: var(--tw-ice);
+  }
+
+  /* Card Back */
+  .team-badge-face--back {
+    transform: rotateY(180deg);
+    pointer-events: none;
+    background: linear-gradient(180deg, #132238 0%, var(--tw-surface-back) 100%);
+    border: 1px solid rgba(132, 172, 223, 0.48);
+    box-shadow:
+      0 24px 44px -12px rgba(4, 10, 20, 0.86),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    padding: 16px 18px 14px;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .team-badge-slot.is-flipped .team-badge-face--front {
+    pointer-events: none;
+  }
+
+  .team-badge-slot.is-flipped .team-badge-face--back {
+    pointer-events: auto;
+  }
+
+  .team-back-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(132, 172, 223, 0.16);
+    margin-bottom: 10px;
+  }
+
+  .team-back-title-group {
+    min-width: 0;
+  }
+
+  .team-back-name {
+    margin: 0 0 2px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #ffffff;
+  }
+
+  .team-back-role {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--tw-ice);
+  }
+
+  .team-back-close {
+    width: 44px;
+    height: 44px;
+    margin: -8px -8px 0 0;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, 0.36);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .team-back-close:hover {
+    background: rgba(132, 172, 223, 0.18);
+    border-color: var(--tw-ice);
+    color: #ffffff;
+  }
+
+  .team-back-close:focus-visible {
+    outline: 2px solid var(--tw-ice);
+    outline-offset: 2px;
+  }
+
+  .team-back-summary {
+    margin: 0 0 10px;
+    font-size: 0.8125rem;
+    line-height: 1.46;
+    color: var(--tw-text-soft);
+  }
+
+  .team-back-expertise {
+    margin-bottom: 10px;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .team-expertise-heading {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--tw-ice);
+  }
+
+  .team-expertise-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .team-expertise-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.75rem;
+    line-height: 1.38;
+    color: #e2e8f0;
+  }
+
+  .team-expertise-marker {
+    width: 6px;
+    height: 6px;
+    margin-top: 5px;
+    border-radius: 2px;
+    background-color: var(--tw-ice);
+    flex-shrink: 0;
+  }
+
+  .team-back-actions {
+    margin-top: auto;
+    padding-top: 6px;
+  }
+
+  .team-back-wa-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: #0d192b;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .team-back-wa-cta:hover {
+    background-color: #e2e8f0;
+    color: #0d192b;
+    transform: translateY(-1px);
+  }
+
+  .team-back-wa-cta:focus-visible {
+    outline: 2px solid var(--tw-ice);
+    outline-offset: 3px;
+  }
+
+  /* --------------------------------------------------------------------------
+     4. MOBILE SWIPE CONTROLS & BOTTOM STATUS + CTA
+     -------------------------------------------------------------------------- */
+  .team-mobile-controls {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .team-mobile-nav-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: var(--tw-surface);
+    border: 1px solid rgba(148, 163, 184, 0.48);
+    color: #e2e8f0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .team-mobile-nav-btn:hover {
+    background-color: var(--tw-navy);
+    border-color: var(--tw-ice);
+    color: #ffffff;
+  }
+
+  .team-mobile-nav-btn:focus-visible {
+    outline: 2px solid var(--tw-ice);
+    outline-offset: 3px;
+  }
+
+  .team-mobile-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .team-mobile-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: rgba(148, 163, 184, 0.38);
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  .team-mobile-dot.is-active {
+    width: 22px;
+    background-color: var(--tw-ice);
+  }
+
+  .team-wall-bottom {
+    margin-top: clamp(2rem, 4vw, 2.75rem);
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    flex: 1;
+    gap: 1.25rem;
   }
 
-  /* Role Tag */
-  .team-role-pill {
-    display: inline-block;
-    padding: 3px 12px;
-    background: rgba(34, 65, 109, 0.08);
-    border-radius: 9999px;
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--bina-navy, #22416D);
-    margin-bottom: 10px;
-  }
-
-  .team-name {
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: var(--bina-slate-900, #17202A);
-    margin: 0 0 6px;
-    line-height: 1.35;
-    font-family: var(--font-display, 'Archivo', sans-serif);
-  }
-  .team-job-title {
-    font-size: 0.78rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--bina-navy, #22416D);
-    margin: 0 0 16px;
-  }
-  .team-bio {
-    font-size: 13px;
-    line-height: 1.65;
-    color: var(--bina-slate-600, #475569);
-    margin: 0 0 12px;
-    flex: 1;
-    text-align: left;
-  }
-
-  /* Card Footer Contact Link */
-  .team-card-footer {
-    width: 100%;
-    padding-top: 14px;
-    border-top: 1px solid var(--bina-slate-100, #F1F5F9);
+  .team-wall-status {
+    min-height: 44px;
     display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
+    gap: 4px;
   }
-  .team-consult-link {
+
+  .team-status-member {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.35;
+  }
+
+  .team-status-hint {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--tw-text-muted);
+    line-height: 1.5;
+  }
+
+  .team-wall-cta {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 12.5px;
+    gap: 0.85rem;
+    min-height: 52px;
+    padding: 0.4rem 0.45rem 0.4rem 1.5rem;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #0d192b;
+    font-size: 0.9rem;
     font-weight: 700;
-    color: var(--bina-navy, #22416D);
+    letter-spacing: 0.02em;
     text-decoration: none;
-    padding: 8px 18px;
-    border-radius: 9999px;
-    background: rgba(34, 65, 109, 0.05);
-    transition: all 0.25s ease;
-  }
-  .team-consult-link:hover {
-    background: var(--bina-navy, #22416D);
-    color: #FFFFFF;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(34, 65, 109, 0.2);
-  }
-  .team-wa-icon {
-    color: #25D366;
-    transition: color 0.2s;
-  }
-  .team-consult-link:hover .team-wa-icon {
-    color: #FFFFFF;
-  }
-  .team-arrow-icon {
-    transition: transform 0.2s ease;
-  }
-  .team-consult-link:hover .team-arrow-icon {
-    transform: translateX(3px);
+    box-shadow: 0 12px 28px rgba(4, 10, 20, 0.35);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.25s ease;
   }
 
-  /* ----------------------------------------------------------------------------
-     3. Responsive Breakpoints
-     ---------------------------------------------------------------------------- */
+  .team-wall-cta:hover {
+    transform: translateY(-2px);
+    background-color: #f8fafc;
+    color: #0d192b;
+    box-shadow: 0 16px 36px rgba(132, 172, 223, 0.24);
+  }
+
+  .team-wall-cta:focus-visible {
+    outline: 2px solid var(--tw-ice);
+    outline-offset: 4px;
+  }
+
+  .team-wall-cta-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #0d192b;
+    color: #ffffff;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+  }
+
+  .team-wall-cta:hover .team-wall-cta-badge {
+    transform: translateX(2px);
+    background-color: #22416d;
+  }
+
+  /* --------------------------------------------------------------------------
+     5. RESPONSIVE BREAKPOINTS (1200px+ 4-col, 768-1199px 2x2, <768px Swipe Rail)
+     -------------------------------------------------------------------------- */
   @media (max-width: 1199px) {
-    .team-cards-wrap {
-      gap: 20px;
+    .team-rail-track {
+      grid-template-columns: repeat(2, minmax(280px, 315px));
+      justify-content: center;
+      column-gap: 28px;
+      row-gap: 36px;
     }
-    .team-card {
-      flex: 0 1 calc(50% - 15px);
-      max-width: 380px;
+
+    .team-badge-pivot {
+      max-width: 308px;
+    }
+
+    .team-badge-3d {
+      min-height: 446px;
+    }
+
+    .team-rail-segment {
+      left: -15px;
+      right: -15px;
+      border-radius: 0;
+    }
+
+    .team-badge-slot:nth-child(odd) .team-rail-segment {
+      left: -12px;
+      border-top-left-radius: 999px;
+      border-bottom-left-radius: 999px;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .team-badge-slot:nth-child(even) .team-rail-segment {
+      right: -12px;
+      border-top-right-radius: 999px;
+      border-bottom-right-radius: 999px;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
     }
   }
 
-  @media (max-width: 640px) {
-    .team-card {
-      flex: 0 1 100%;
-      min-width: 0;
+  @media (max-width: 767px) {
+    .team-rail-track {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 24px;
+      padding: 0 24px 14px;
+      margin: 0 -12px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .team-rail-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .team-badge-slot {
+      flex: 0 0 min(296px, 82vw);
+      scroll-snap-align: center;
+    }
+
+    .team-badge-slot:nth-child(n) .team-rail-segment {
+      left: -9px;
+      right: -9px;
+      border-radius: 0;
+    }
+
+    .team-badge-slot:first-child .team-rail-segment {
+      left: -8px;
+      border-top-left-radius: 999px;
+      border-bottom-left-radius: 999px;
+    }
+
+    .team-badge-slot:last-child .team-rail-segment {
+      right: -8px;
+      border-top-right-radius: 999px;
+      border-bottom-right-radius: 999px;
+    }
+
+    .team-badge-pivot {
       max-width: 100%;
     }
-    .team-card-body {
-      padding: 0 18px 20px;
+
+    .team-badge-3d {
+      min-height: 444px;
     }
-    .team-bio {
-      font-size: 13px;
+
+    .team-mobile-controls {
+      display: flex;
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     6. ACCESSIBILITY: REDUCED MOTION
+     -------------------------------------------------------------------------- */
+  @media (prefers-reduced-motion: reduce) {
+    .team-badge-pivot,
+    .team-lanyard-strap,
+    .team-lanyard-clip,
+    .team-badge-3d,
+    .team-wall-cta,
+    .team-wall-cta-badge,
+    .team-back-wa-cta {
+      transition: none !important;
+    }
+
+    .team-badge-slot {
+      --sway-deg: 0deg !important;
+      --pull-y: 0px !important;
+      --hover-lift: 0px !important;
+      --lanyard-scale: 1 !important;
     }
   }
 </style>
+
+<script>
+  function initTeamBadgeWall() {
+    const section = document.getElementById('our-team') as HTMLElement | null;
+    if (!section || section.dataset.teamWallInitialized === 'true') return;
+    section.dataset.teamWallInitialized = 'true';
+
+    const hintDefault = section.dataset.hintDefault || '';
+    const hintHover = section.dataset.hintHover || '';
+    const hintFlipped = section.dataset.hintFlipped || '';
+
+    const memberLine = document.getElementById('teamWallMemberLine');
+    const hintLine = document.getElementById('teamWallHintLine');
+    const track = document.getElementById('teamRailTrack');
+    const prevBtn = document.getElementById('teamMobilePrev');
+    const nextBtn = document.getElementById('teamMobileNext');
+    const dots = Array.from(document.querySelectorAll<HTMLElement>('#teamMobileDots .team-mobile-dot'));
+    const slots = Array.from(section.querySelectorAll<HTMLElement>('[data-badge-slot]'));
+
+    if (!slots.length) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let activeFlippedSlot: HTMLElement | null = null;
+    let hoveredSlot: HTMLElement | null = null;
+
+    const updateStatusBar = () => {
+      const target = activeFlippedSlot || hoveredSlot;
+      if (memberLine && hintLine) {
+        if (target) {
+          const name = target.dataset.memberName || '';
+          const role = target.dataset.memberRole || '';
+          memberLine.textContent = `${name} · ${role}`;
+          memberLine.hidden = false;
+          hintLine.textContent = activeFlippedSlot === target ? hintFlipped : hintHover;
+        } else {
+          memberLine.textContent = '';
+          memberLine.hidden = true;
+          hintLine.textContent = hintDefault;
+        }
+      }
+    };
+
+    const setCardTabbables = (slot: HTMLElement, isFlipped: boolean) => {
+      const frontBtn = slot.querySelector<HTMLButtonElement>('[data-flip-trigger]');
+      const backFace = slot.querySelector<HTMLElement>('[data-face="back"]');
+      const backControls = slot.querySelectorAll<HTMLElement>('[data-flip-close], [data-back-link]');
+
+      if (frontBtn) {
+        frontBtn.setAttribute('aria-expanded', isFlipped ? 'true' : 'false');
+        frontBtn.tabIndex = isFlipped ? -1 : 0;
+      }
+      if (backFace) {
+        backFace.setAttribute('aria-hidden', isFlipped ? 'false' : 'true');
+      }
+      backControls.forEach((ctrl) => {
+        ctrl.tabIndex = isFlipped ? 0 : -1;
+      });
+    };
+
+    const resetPhysics = (slot: HTMLElement) => {
+      const defaultTilt = slot.dataset.defaultTilt || '0';
+      slot.style.setProperty('--sway-deg', `${defaultTilt}deg`);
+      slot.style.setProperty('--pull-y', '0px');
+      slot.style.setProperty('--hover-lift', '0px');
+      slot.style.setProperty('--lanyard-scale', '1');
+    };
+
+    const flipSlot = (slot: HTMLElement | null, restoreFocus = false) => {
+      if (activeFlippedSlot && activeFlippedSlot !== slot) {
+        const prevSlot = activeFlippedSlot;
+        prevSlot.classList.remove('is-flipped');
+        setCardTabbables(prevSlot, false);
+        resetPhysics(prevSlot);
+      }
+
+      if (!slot || activeFlippedSlot === slot) {
+        if (activeFlippedSlot) {
+          const closingSlot = activeFlippedSlot;
+          closingSlot.classList.remove('is-flipped');
+          setCardTabbables(closingSlot, false);
+          resetPhysics(closingSlot);
+          activeFlippedSlot = null;
+          if (restoreFocus) {
+            closingSlot.querySelector<HTMLButtonElement>('[data-flip-trigger]')?.focus();
+          }
+        }
+        updateStatusBar();
+        return;
+      }
+
+      activeFlippedSlot = slot;
+      slot.classList.add('is-flipped');
+      setCardTabbables(slot, true);
+      updateStatusBar();
+
+      if (track && window.innerWidth < 768) {
+        const targetLeft = slot.offsetLeft - (track.clientWidth - slot.offsetWidth) / 2;
+        track.scrollTo({ left: Math.max(0, targetLeft), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+      }
+
+      if (restoreFocus) {
+        window.setTimeout(() => {
+          slot.querySelector<HTMLButtonElement>('[data-flip-close]')?.focus();
+        }, 120);
+      }
+    };
+
+    slots.forEach((slot) => {
+      const defaultTilt = parseFloat(slot.dataset.defaultTilt || '0');
+      const frontBtn = slot.querySelector<HTMLButtonElement>('[data-flip-trigger]');
+      const closeBtn = slot.querySelector<HTMLButtonElement>('[data-flip-close]');
+      const backFace = slot.querySelector<HTMLElement>('[data-face="back"]');
+
+      let isPointerDown = false;
+      let startX = 0;
+      let startY = 0;
+      let maxDragDistance = 0;
+      let suppressNextClick = false;
+
+      // Hover brush physics on fine pointers
+      slot.addEventListener('pointermove', (event: PointerEvent) => {
+        if (event.pointerType === 'touch' || reducedMotion.matches) return;
+        if (isPointerDown) return;
+
+        hoveredSlot = slot;
+        updateStatusBar();
+
+        if (slot.classList.contains('is-flipped')) return;
+        const rect = slot.getBoundingClientRect();
+        const normalizedX = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+        const swayDeg = (defaultTilt - normalizedX * 5.2).toFixed(2);
+        slot.style.setProperty('--sway-deg', `${swayDeg}deg`);
+        slot.style.setProperty('--hover-lift', '5px');
+        slot.style.setProperty('--lanyard-scale', '1.08');
+      });
+
+      slot.addEventListener('pointerleave', () => {
+        if (hoveredSlot === slot) {
+          hoveredSlot = null;
+          updateStatusBar();
+        }
+        if (!isPointerDown && !slot.classList.contains('is-flipped')) {
+          resetPhysics(slot);
+        }
+      });
+
+      // Pull-down spring drag for mouse/pen (leaves touch horizontal swipe unobstructed)
+      const onWindowPointerMove = (event: PointerEvent) => {
+        if (!isPointerDown) return;
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+        maxDragDistance = Math.max(maxDragDistance, Math.hypot(dx, dy));
+
+        if (!slot.classList.contains('is-flipped')) {
+          const pullPx = Math.max(0, Math.min(34, dy * 0.55));
+          const tiltOffset = Math.max(-8, Math.min(8, dx * 0.08));
+          const scale = (1 + pullPx / 54).toFixed(3);
+          slot.style.setProperty('--pull-y', `${pullPx.toFixed(1)}px`);
+          slot.style.setProperty('--sway-deg', `${(defaultTilt + tiltOffset).toFixed(2)}deg`);
+          slot.style.setProperty('--lanyard-scale', scale);
+        }
+      };
+
+      const releasePull = () => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        slot.classList.remove('is-dragging');
+        window.removeEventListener('pointermove', onWindowPointerMove);
+        window.removeEventListener('pointerup', releasePull);
+        window.removeEventListener('pointercancel', releasePull);
+
+        if (maxDragDistance > 8) {
+          suppressNextClick = true;
+          window.setTimeout(() => {
+            suppressNextClick = false;
+          }, 80);
+        }
+        if (!slot.classList.contains('is-flipped')) {
+          resetPhysics(slot);
+        }
+      };
+
+      slot.addEventListener('pointerdown', (event: PointerEvent) => {
+        if (event.pointerType === 'touch' || event.button !== 0 || reducedMotion.matches) return;
+        const targetEl = event.target as HTMLElement | null;
+        if (targetEl?.closest('a[data-back-link], button[data-flip-close]')) return;
+
+        isPointerDown = true;
+        startX = event.clientX;
+        startY = event.clientY;
+        maxDragDistance = 0;
+        slot.classList.add('is-dragging');
+        window.addEventListener('pointermove', onWindowPointerMove);
+        window.addEventListener('pointerup', releasePull);
+        window.addEventListener('pointercancel', releasePull);
+      });
+
+      frontBtn?.addEventListener('focus', () => {
+        hoveredSlot = slot;
+        updateStatusBar();
+      });
+
+      frontBtn?.addEventListener('blur', () => {
+        if (hoveredSlot === slot) {
+          hoveredSlot = null;
+          updateStatusBar();
+        }
+      });
+
+      frontBtn?.addEventListener('click', (event: MouseEvent) => {
+        if (suppressNextClick) {
+          event.preventDefault();
+          return;
+        }
+        const viaKeyboard = event.detail === 0;
+        flipSlot(slot, viaKeyboard);
+      });
+
+      closeBtn?.addEventListener('click', (event: MouseEvent) => {
+        event.stopPropagation();
+        const viaKeyboard = event.detail === 0;
+        flipSlot(null, viaKeyboard);
+      });
+
+      backFace?.addEventListener('click', (event: MouseEvent) => {
+        if (suppressNextClick) return;
+        const targetEl = event.target as HTMLElement | null;
+        if (targetEl?.closest('a[data-back-link], button[data-flip-close]')) return;
+        flipSlot(null, false);
+      });
+    });
+
+    // Escape closes active flipped card
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && activeFlippedSlot) {
+        flipSlot(null, true);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+
+    // Mobile horizontal rail sync & prev/next controls
+    if (track) {
+      let currentMobileIndex = 0;
+
+      const getClosestIndex = () => {
+        const trackCenter = track.scrollLeft + track.clientWidth / 2;
+        let closestIndex = 0;
+        let minDistance = Number.POSITIVE_INFINITY;
+
+        slots.forEach((slot, index) => {
+          const slotCenter = slot.offsetLeft + slot.offsetWidth / 2;
+          const distance = Math.abs(slotCenter - trackCenter);
+          if (distance < minDistance) {
+            minDistance = distance;
+            closestIndex = index;
+          }
+        });
+        return closestIndex;
+      };
+
+      const updateMobileDots = () => {
+        if (window.innerWidth >= 768) return;
+        currentMobileIndex = getClosestIndex();
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('is-active', idx === currentMobileIndex);
+        });
+      };
+
+      let scrollTimer = 0;
+      track.addEventListener(
+        'scroll',
+        () => {
+          if (scrollTimer) window.cancelAnimationFrame(scrollTimer);
+          scrollTimer = window.requestAnimationFrame(updateMobileDots);
+        },
+        { passive: true }
+      );
+
+      const scrollByCard = (direction: -1 | 1) => {
+        const targetIdx = Math.max(0, Math.min(slots.length - 1, getClosestIndex() + direction));
+        const targetSlot = slots[targetIdx];
+        if (!targetSlot) return;
+        const targetLeft = targetSlot.offsetLeft - (track.clientWidth - targetSlot.offsetWidth) / 2;
+        track.scrollTo({
+          left: Math.max(0, targetLeft),
+          behavior: reducedMotion.matches ? 'auto' : 'smooth',
+        });
+      };
+
+      prevBtn?.addEventListener('click', () => scrollByCard(-1));
+      nextBtn?.addEventListener('click', () => scrollByCard(1));
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTeamBadgeWall);
+  } else {
+    initTeamBadgeWall();
+  }
+  document.addEventListener('astro:page-load', initTeamBadgeWall);
+</script>

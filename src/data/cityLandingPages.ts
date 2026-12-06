@@ -152,7 +152,7 @@ export const CITY_LANDING_PAGES: CityLandingData[] = [
       lat: -7.2575,
       lng: 112.7521,
     },
-    sampleProjectSlugs: ['rosana', 'rosana-collection', 'villa', 'cafe-batu'],
+    sampleProjectSlugs: ['renovasi-rumah-bpk-mrd-di-surabaya', 'interior-kitchen-set-bpk-irf-di-surabaya', 'interior-rumah-bpk-hnn-di-sidoarjo'],
     whatsappMessage:
       'Halo Bina Project, saya ingin konsultasi jasa konstruksi bangun / renovasi rumah di wilayah Surabaya...',
   },
@@ -254,7 +254,7 @@ export const CITY_LANDING_PAGES: CityLandingData[] = [
       lat: -7.4478,
       lng: 112.7183,
     },
-    sampleProjectSlugs: ['rosana', 'kitchen-set', 'villa', 'sdi-nur-multazam'],
+    sampleProjectSlugs: ['interior-rumah-bpk-hnn-di-sidoarjo', 'renovasi-rumah-bpk-mrd-di-surabaya', 'interior-kitchen-set-bpk-irf-di-surabaya'],
     whatsappMessage:
       'Halo Bina Project, saya ingin konsultasi bangun / renovasi rumah di area Sidoarjo...',
   },
@@ -347,7 +347,7 @@ export const CITY_LANDING_PAGES: CityLandingData[] = [
       lat: -7.1566,
       lng: 112.6555,
     },
-    sampleProjectSlugs: ['rosana', 'villa', 'kitchen-set', 'cafe-batu'],
+    sampleProjectSlugs: ['renovasi-rumah-bpk-mrd-di-surabaya', 'pembangunan-gedung-sekolah-tahap-1-di-pasuruan', 'interior-rumah-bpk-hnn-di-sidoarjo'],
     whatsappMessage:
       'Halo Bina Project, saya ingin konsultasi pembangunan rumah / ruko di kawasan Gresik...',
   },
@@ -439,7 +439,7 @@ export const CITY_LANDING_PAGES: CityLandingData[] = [
       lat: -7.6534,
       lng: 112.6955,
     },
-    sampleProjectSlugs: ['rosana', 'rosana-collection', 'kitchen-set', 'villa'],
+    sampleProjectSlugs: ['pembangunan-gedung-sekolah-tahap-1-di-pasuruan', 'renovasi-aula-kantor-bea-cukai-di-pasuruan', 'interior-boutique-store-di-pasuruan', 'maintenance-rumah-villa-di-pandaan'],
     whatsappMessage:
       'Halo Bina Project, saya ingin konsultasi bangun rumah / villa di kawasan Pasuruan / Pandaan...',
   },
@@ -529,7 +529,7 @@ export const CITY_LANDING_PAGES: CityLandingData[] = [
       lat: -7.8712,
       lng: 112.5271,
     },
-    sampleProjectSlugs: ['villa', 'cafe-batu', 'rosana', 'kitchen-set'],
+    sampleProjectSlugs: ['renovasi-rumah-tinggal-bpk-an-di-batu', 'maintenance-rumah-villa-di-pandaan', 'renovasi-kantor-software-house-di-malang'],
     whatsappMessage:
       'Halo Bina Project, saya ingin konsultasi pembangunan villa / rumah di Kota Batu...',
   },
@@ -629,7 +629,7 @@ export const CITY_LANDING_PAGES: CityLandingData[] = [
       lat: -7.9498,
       lng: 112.6088,
     },
-    sampleProjectSlugs: ['sdi-nur-multazam', 'kitchen-set-dr-irfan', 'villa', 'cafe-batu'],
+    sampleProjectSlugs: ['renovasi-kantor-software-house-di-malang', 'interior-nurse-station-rumah-sakit-di-malang', 'interior-kitchen-set-ibu-fn', 'kitchen-set-pak-mario'],
     whatsappMessage:
       'Halo Bina Project, saya ingin konsultasi bangun / renovasi rumah di wilayah Malang...',
   },
@@ -720,7 +720,7 @@ export const CITY_LANDING_PAGES: CityLandingData[] = [
       lat: -7.8166,
       lng: 112.0119,
     },
-    sampleProjectSlugs: ['rosana', 'villa', 'kitchen-set', 'sdi-nur-multazam'],
+    sampleProjectSlugs: ['pembangunan-gedung-sekolah-tahap-1-di-pasuruan', 'renovasi-rumah-bpk-mrd-di-surabaya', 'renovasi-rumah-tinggal-bpk-an-di-batu'],
     whatsappMessage:
       'Halo Bina Project, saya ingin konsultasi bangun / renovasi rumah di area Kediri...',
   },
@@ -812,7 +812,7 @@ export const CITY_LANDING_PAGES: CityLandingData[] = [
       lat: -7.4726,
       lng: 112.4385,
     },
-    sampleProjectSlugs: ['villa', 'rosana', 'cafe-batu', 'kitchen-set'],
+    sampleProjectSlugs: ['maintenance-rumah-villa-di-pandaan', 'renovasi-rumah-tinggal-bpk-an-di-batu', 'interior-backdrop-tv-bpk-mro-di-pandaan'],
     whatsappMessage:
       'Halo Bina Project, saya ingin konsultasi bangun / renovasi rumah di area Mojokerto...',
   },

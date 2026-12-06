@@ -29,7 +29,9 @@ const fetchpriority = priority || loading === 'eager' ? 'high' : 'auto';
 
 // Ensure valid image source with defensive fallback
 const coverUrl = getMediaUrl(article.cover_image) || '/assets/img/blog/blog_1_1.jpg';
-const articleUrl = currentLang === 'en' ? `/en/blog/${article.slug}` : `/blog/${article.slug}`;
+const articleUrl = currentLang === 'en' ? `/en/blog/${article.slug}/` : `/blog/${article.slug}/`;
+const displayTitle = currentLang === 'en' && article.title_en?.trim() ? article.title_en.trim() : article.title;
+const displayExcerpt = currentLang === 'en' && article.excerpt_en?.trim() ? article.excerpt_en.trim() : article.excerpt;
 const categoryLabel = article.category ? getCategoryLabel(article.category, currentLang) : '';
 
 // Helper for parseable ISO datetime for <time> tag (SEO & Screen Readers)
@@ -46,7 +48,7 @@ const isoDate = parseIsoDate(article.publish_date);
 
 <div class={`${colClass} blog-col-wrapper`}>
   <article class="blog-grid" aria-labelledby={`blog-title-${article.slug}`}>
-    <div class="blog-img skeleton-shimmer">
+    <div class="blog-img">
       <a href={articleUrl} tabindex="-1" aria-hidden="true" class="blog-img-link">
         <Image
           src={coverUrl}
@@ -75,11 +77,11 @@ const isoDate = parseIsoDate(article.publish_date);
         </span>
       </div>
       <h3 class="blog-title box-title" id={`blog-title-${article.slug}`}>
-        <a href={articleUrl}>{article.title}</a>
+        <a href={articleUrl}>{displayTitle}</a>
       </h3>
-      <p class="blog-text">{article.excerpt}</p>
+      <p class="blog-text">{displayExcerpt}</p>
       <div class="blog-action">
-        <a href={articleUrl} class="th-btn btn-sm" aria-label={currentLang === 'en' ? `Read article ${article.title}` : `Baca selengkapnya artikel ${article.title}`}>
+        <a href={articleUrl} class="th-btn btn-sm" aria-label={currentLang === 'en' ? `Read article ${displayTitle}` : `Baca selengkapnya artikel ${displayTitle}`}>
           {currentLang === 'en' ? 'READ ARTICLE' : 'BACA SELENGKAPNYA'} <Icon name="solar:arrow-right-linear" width="16" height="16" class="ms-2" aria-hidden="true" />
         </a>
       </div>

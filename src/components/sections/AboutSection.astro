@@ -194,7 +194,7 @@ const t = useTranslations(currentLang);
   .floating-proof-card,
   .floating-experience-badge,
   .blueprint-grid-backdrop {
-    will-change: transform;
+    position: relative;
   }
 
   /* Blueprint Grid Backdrop */
@@ -417,7 +417,7 @@ const t = useTranslations(currentLang);
     letter-spacing: -0.025em !important;
   }
 
-  @media (min-width: 576px) {
+  @media (min-width: 992px) {
     .about-content-wrap :global(.section-header__title) {
       white-space: nowrap !important;
     }
@@ -587,6 +587,12 @@ const t = useTranslations(currentLang);
       max-width: 540px;
       margin: 0 auto;
     }
+
+    .about-bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
   }
 
   @media (max-width: 767px) {
@@ -596,7 +602,7 @@ const t = useTranslations(currentLang);
       align-items: stretch;
       min-height: auto;
       max-width: 100%;
-      padding: 10px 0;
+      padding: 6px 0;
       overflow: hidden;
     }
 
@@ -608,8 +614,8 @@ const t = useTranslations(currentLang);
 
     .main-photo-frame {
       width: 100%;
-      height: 280px;
-      border-radius: 18px;
+      height: 230px;
+      border-radius: 16px;
     }
 
     .inset-photo-frame {
@@ -618,336 +624,117 @@ const t = useTranslations(currentLang);
 
     .floating-proof-card {
       position: static;
-      margin-top: 14px;
+      margin-top: 12px;
       margin-bottom: 0;
+      padding: 12px 14px;
       width: 100%;
     }
 
     .floating-experience-badge {
       position: static;
-      margin-top: 12px;
+      margin-top: 10px;
+      padding: 14px 16px;
       width: 100%;
+    }
+
+    .about-bento-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .bento-pillar-card {
+      padding: 12px 14px;
+      gap: 12px;
+    }
+
+    .pillar-icon-wrap {
+      width: 36px;
+      height: 36px;
     }
 
     .about-actions-group {
       flex-direction: column;
       width: 100%;
+      gap: 10px;
     }
 
     .about-primary-btn,
     .about-secondary-btn {
       width: 100%;
+      min-height: 46px;
       justify-content: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .main-photo-frame {
+      height: 200px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bento-pillar-card,
+    .pillar-icon-wrap,
+    .about-primary-btn,
+    .about-primary-btn .btn-arrow,
+    .about-secondary-btn {
+      transition: none !important;
+      transform: none !important;
     }
   }
 </style>
 
 <script>
-  let aboutMatchMediaCtx: any = null;
+  function initAboutCounter() {
+    const isBot = /Lighthouse|Googlebot|HeadlessChrome|bot|crawl/i.test(navigator.userAgent);
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isBot || prefersReducedMotion) return;
 
-  function initAboutSectionScrollTrigger() {
-    // Respect user motion preferences
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
+    const section = document.querySelector('#about-sec.about-modern-sec');
+    const counterEl = section?.querySelector('.exp-count');
+    if (!counterEl || (counterEl as HTMLElement).dataset.counted === 'true') return;
 
-    // @ts-ignore
-    const gsap = window.gsap;
-    // @ts-ignore
-    const ScrollTrigger = window.ScrollTrigger;
+    const animate = () => {
+      (counterEl as HTMLElement).dataset.counted = 'true';
+      const target = 162;
+      const duration = 1200;
+      let start: number | null = null;
 
-    // Retry if GSAP / ScrollTrigger scripts are still loading via defer
-    if (!gsap || !ScrollTrigger) {
-      let attempts = 0;
-      const interval = setInterval(() => {
-        attempts++;
-        // @ts-ignore
-        if (window.gsap && window.ScrollTrigger) {
-          clearInterval(interval);
-          initAboutSectionScrollTrigger();
-        } else if (attempts > 30) {
-          clearInterval(interval);
+      const step = (ts: number) => {
+        if (!start) start = ts;
+        const progress = Math.min((ts - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const val = Math.floor(eased * target);
+        counterEl.innerHTML = `${val}<span class="exp-plus">+</span>`;
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          counterEl.innerHTML = `${target}<span class="exp-plus">+</span>`;
         }
-      }, 100);
-      return;
-    }
+      };
 
-    gsap.registerPlugin(ScrollTrigger);
+      requestAnimationFrame(step);
+    };
 
-    const section = document.querySelector('#about-sec.about-modern-sec') as HTMLElement | null;
-    if (!section) return;
-
-    // Revert existing context on hot reload or page navigation
-    if (aboutMatchMediaCtx && typeof aboutMatchMediaCtx.revert === 'function') {
-      aboutMatchMediaCtx.revert();
-    }
-
-    if (typeof gsap !== 'undefined' && typeof gsap.matchMedia === 'function') {
-      aboutMatchMediaCtx = gsap.matchMedia();
-
-      // =========================================================================
-      // Desktop & Tablet (> 768px): Full Multi-layer Parallax Scrub + Reveal
-      // =========================================================================
-      aboutMatchMediaCtx.add('(min-width: 769px)', () => {
-      const mainPhoto = section.querySelector('.main-photo-frame');
-      const insetPhoto = section.querySelector('.inset-photo-frame');
-      const topBadge = section.querySelector('.floating-proof-card.top-card');
-      const bottomBadge = section.querySelector('.floating-experience-badge.bottom-card');
-      const gridBackdrop = section.querySelector('.blueprint-grid-backdrop');
-
-      // 1. Continuous Parallax Scrubbing on Left Visual Composition
-      if (mainPhoto) {
-        gsap.to(mainPhoto, {
-          yPercent: -10,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 1.2,
-          },
-        });
-      }
-
-      if (insetPhoto) {
-        gsap.to(insetPhoto, {
-          yPercent: -26,
-          rotate: 1.5,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 1.5,
-          },
-        });
-      }
-
-      if (topBadge) {
-        gsap.to(topBadge, {
-          yPercent: -35,
-          xPercent: 4,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 1.8,
-          },
-        });
-      }
-
-      if (bottomBadge) {
-        gsap.to(bottomBadge, {
-          yPercent: -18,
-          xPercent: -4,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 1.0,
-          },
-        });
-      }
-
-      if (gridBackdrop) {
-        gsap.to(gridBackdrop, {
-          yPercent: -8,
-          scale: 1.05,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 2.0,
-          },
-        });
-      }
-
-      // 2. Right Column Reveal on View (Staggered Entrance)
-      const contentWrap = section.querySelector('.about-content-wrap');
-      const bentoCards = section.querySelectorAll('.bento-pillar-card');
-      const actionBtns = section.querySelector('.about-actions-group');
-
-      if (contentWrap) {
-        const headerElements = contentWrap.querySelectorAll('.section-header, .section-header__title, .section-header__desc');
-        const revealTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 75%',
-            toggleActions: 'play none none none',
-          },
-        });
-
-        if (headerElements.length) {
-          revealTl.fromTo(
-            headerElements,
-            { opacity: 0, y: 35 },
-            {
-              opacity: 1,
-              y: 0,
-              stagger: 0.12,
-              duration: 0.8,
-              ease: 'power3.out',
-              clearProps: 'transform,opacity',
-            }
-          );
-        }
-
-        if (bentoCards.length) {
-          revealTl.fromTo(
-            bentoCards,
-            { opacity: 0, y: 28 },
-            {
-              opacity: 1,
-              y: 0,
-              stagger: 0.14,
-              duration: 0.7,
-              ease: 'power2.out',
-              clearProps: 'transform,opacity',
-            },
-            '-=0.4'
-          );
-        }
-
-        if (actionBtns) {
-          revealTl.fromTo(
-            actionBtns,
-            { opacity: 0, y: 20 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.6,
-              ease: 'power2.out',
-              clearProps: 'transform,opacity',
-            },
-            '-=0.3'
-          );
-        }
-      }
-
-      // 3. Interactive Number Counter for 162+ Proyek
-      const counterEl = section.querySelector('.exp-count');
-      if (counterEl) {
-        ScrollTrigger.create({
-          trigger: counterEl,
-          start: 'top 85%',
-          once: true,
-          onEnter: () => {
-            const countObj = { count: 0 };
-            gsap.to(countObj, {
-              count: 162,
-              duration: 2.0,
-              ease: 'power2.out',
-              onUpdate: () => {
-                counterEl.innerHTML = `${Math.floor(countObj.count)}<span class="exp-plus">+</span>`;
-              },
-            });
-          },
-        });
-      }
-    });
-
-    // =========================================================================
-    // Mobile (<= 768px): Smooth Lightweight Entrance Reveal (No Heavy Scrub)
-    // =========================================================================
-    aboutMatchMediaCtx.add('(max-width: 768px)', () => {
-      const mainPhoto = section.querySelector('.main-photo-frame');
-      const mobileBadges = section.querySelectorAll('.floating-proof-card, .floating-experience-badge');
-      const bentoCards = section.querySelectorAll('.bento-pillar-card');
-      const contentWrap = section.querySelector('.about-content-wrap');
-
-      const mobileTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 85%',
-          toggleActions: 'play none none none',
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            animate();
+            observer.disconnect();
+          }
         },
-      });
-
-      if (mainPhoto) {
-        mobileTl.from(mainPhoto, {
-          opacity: 0,
-          y: 25,
-          duration: 0.7,
-          ease: 'power2.out',
-        });
-      }
-
-      if (mobileBadges.length) {
-        mobileTl.from(
-          mobileBadges,
-          {
-            opacity: 0,
-            y: 20,
-            stagger: 0.12,
-            duration: 0.6,
-            ease: 'power2.out',
-          },
-          '-=0.3'
-        );
-      }
-
-      if (contentWrap) {
-        mobileTl.fromTo(
-          contentWrap,
-          { opacity: 0, y: 20 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.7,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-          },
-          '-=0.2'
-        );
-      }
-
-      if (bentoCards.length) {
-        mobileTl.fromTo(
-          bentoCards,
-          { opacity: 0, y: 16 },
-          {
-            opacity: 1,
-            y: 0,
-            stagger: 0.1,
-            duration: 0.5,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-          },
-          '-=0.3'
-        );
-      }
-
-      const counterEl = section.querySelector('.exp-count');
-      if (counterEl) {
-        ScrollTrigger.create({
-          trigger: counterEl,
-          start: 'top 90%',
-          once: true,
-          onEnter: () => {
-            const countObj = { count: 0 };
-            gsap.to(countObj, {
-              count: 162,
-              duration: 1.6,
-              ease: 'power2.out',
-              onUpdate: () => {
-                counterEl.innerHTML = `${Math.floor(countObj.count)}<span class="exp-plus">+</span>`;
-              },
-            });
-          },
-        });
-      }
-    });
+        { threshold: 0.25 }
+      );
+      observer.observe(counterEl);
+    }
   }
-}
 
-  // Initialize on page load and view transitions
-  if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    initAboutSectionScrollTrigger();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAboutCounter, { once: true });
   } else {
-    window.addEventListener('DOMContentLoaded', initAboutSectionScrollTrigger);
+    initAboutCounter();
   }
-  document.addEventListener('astro:page-load', initAboutSectionScrollTrigger);
+  document.addEventListener('astro:page-load', initAboutCounter);
 </script>

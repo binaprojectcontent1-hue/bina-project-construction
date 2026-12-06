@@ -1,1 +1,300 @@
-{"awards":[],"certifications":[],"contact":{"address":"Jl. Watumujur II No.6, Kota Malang, Jawa Timur 65145","email":"binaproject.info@gmail.com","google_business_profile":"https://share.google/bF9i03JuwxrcOQo7y","google_maps":"https://maps.app.goo.gl/3E54uS2WDg4EPDgL6","phone":"+6281335335304","website":"https://binaproject.id","whatsapp":"https://wa.me/6281335335304"},"coverage_areas":[{"name":"Kota Malang","project_count":"95+ completed projects","status":"primary","sub_areas":["Lowokwaru","Klojen","Blimbing","Sukun","Kedungkandang"],"survey_fee":"FREE","travel_time":"10-25 minutes from HQ"},{"name":"Kota Batu","specialization":"Mountain villas, vacation homes","status":"primary","sub_areas":["Batu","Bumiaji","Junrejo"],"survey_fee":"FREE","travel_time":"25-35 minutes from HQ"},{"name":"Kabupaten Malang","status":"primary","sub_areas":["Singosari","Lawang","Karangploso","Dau","Pakis","Kepanjen"],"survey_fee":"FREE","travel_time":"20-45 minutes from HQ"},{"name":"Pasuruan & Pandaan","project_count":"38+ completed projects","status":"secondary","sub_areas":["Pandaan","Prigen","Bangil","Pasuruan Kota"],"survey_fee":"Scheduled free survey","travel_time":"35-60 minutes"},{"name":"Surabaya & Sidoarjo","project_count":"45+ completed projects","status":"secondary","sub_areas":["Surabaya Barat","Surabaya Timur","Surabaya Selatan","Waru","Sidoarjo"],"survey_fee":"Scheduled free survey","travel_time":"55-75 minutes"}],"entity":{"coordinates":{"latitude":-7.9498068,"longitude":112.6088423},"founded":"2014","legal_name":"CV Bina Project Construction","location":{"address":"Jl. Watumujur II No.6, Kota Malang","city":"Kota Malang","country":"Indonesia","postal_code":"65145","province":"Jawa Timur"},"name":"Bina Project Construction","operating_hours":{"weekdays":"Monday-Saturday 08:00-16:00 WIB","weekend":"Sunday by appointment only"},"rating":{"aggregate":4.9,"count":162,"max":5},"type":["GeneralContractor","InteriorDesignCompany"]},"faqs_summary":{"categories":["Pricing & Payment (5 questions)","Materials & Specifications (4 questions)","Timeline & Process (3 questions)","Warranties (3 questions)","Decision Support (5 questions)"],"full_faqs_url":"https://binaproject.id/#faq","total_questions":20},"last_updated":"2026-09-12","materials":{"construction_materials":{"cement":["Semen Gresik","Semen Tiga Roda","Semen Holcim"],"concrete":["Ready mix K-225, K-250, K-300"],"paint":["Nippon Paint Weathershield (exterior)","Avian/Dulux (interior)"],"roof_frame":["Baja ringan galvalum 0.75-1.00mm (Taso/BlueScope/Metroll)"],"steel_rebar":["Besi beton ulir SNI (Gunung Garuda, Master Steel)"],"tiles":["Keramik 40x40, 60x60 (Roman, Asia Tile, Platinum)","Homogenous tile (Granito, Arwana)"],"walls":["Bata ringan (Hebel) Grand Elephant/Blesscon 10cm","Bata merah konvensional"]},"kitchen_set_finishes":[{"best_for":"Budget-conscious families, high-traffic kitchens","brands":["Taco","Carta","Greenlam"],"durability_years":"10-15","maintenance":"easy","name":"HPL (High Pressure Laminate)","pricing":"Contact for quote","water_resistance":"very_high"},{"best_for":"Premium modern interiors, custom colors","brands":["Biovarnish","Nippon Paint"],"durability_years":"12-18","maintenance":"moderate","name":"Cat Duco Polyurethane","pricing":"Contact for quote","water_resistance":"medium"},{"best_for":"Luxury kitchens, seamless joints","brands":["Corian","Hi-Macs","Staron"],"durability_years":"20+","maintenance":"easy","name":"Solid Surface","pricing":"Contact for quote","water_resistance":"100% waterproof"}]},"services":[{"category":"Construction","deliverable":"Built structure per approved drawings","description":"Pembangunan hunian rumah tinggal, villa modern, dan gedung komersial dengan struktur beton bertulang SNI","example_projects":["villa","sdi-nur-multazam","rosana"],"id":"konstruksi","name":"Jasa Konstruksi Bangunan & Bangun Rumah Baru","pricing":"Contact for detailed quote (+62 81-335-335-304)","typical_duration":{"commercial_building":"8-12 months","house_1_floor":"3-4 months","house_2_floors":"5-7 months","villa_mountain":"6-8 months"},"warranty":"Lifetime structural warranty, 3-5 years waterproofing"},{"category":"InteriorDesign","description":"Kitchen set custom HPL/Duco, wardrobe, backdrop TV, fabrikasi di workshop mandiri Malang","example_projects":["interior-mr-samian","cafe-batu","kitchen-set-dr-irfan"],"id":"interior","name":"Desain Interior & Custom Kitchen Set","pricing":"Contact for quote based on materials (HPL/Duco/Solid Surface)","typical_duration":{"design_3d":"3-7 days","fabrication":"2-4 weeks","installation":"3-5 days","total":"3-5 weeks from design approval"},"warranty":"1 year hardware (hinges, drawer rails)"},{"category":"Renovation","description":"Renovasi total/parsial, penambahan lantai, peremajaan fasad","example_projects":["amd-academy","rosana-collection"],"id":"renovasi","name":"Renovasi Rumah & Bangunan Komersial","pricing":"40-60% of new construction cost (depending on scope)","typical_duration":{"facade_renovation":"3-6 weeks","partial_renovation":"2-3 months","total_renovation":"4-6 months"},"warranty":"Warranty based on scope of work"},{"category":"Waterproofing","description":"Aplikasi waterproofing membran bakar dan coating cementitious untuk dak beton, kolam, basement","id":"waterproofing","materials":["Membran bakar elastis polyester","Coating cementitious 2-component","Polyurethane injection grouting"],"name":"Waterproofing Dak Beton & Dinding","pricing":"Contact for quote","typical_duration":"3-7 days (depending on area size)","warranty":"3 years (cementitious coating), 5 years (membrane system)"},{"category":"ArchitecturalDesign","deliverables":["Architectural drawings","Structural drawings","MEP drawings","3D renders","Transparent RAB spreadsheet"],"description":"Gambar kerja DED, visualisasi 3D, dan RAB transparan","id":"arsitektur-rab","name":"Desain Arsitektur 3D & RAB","pricing":"Contact for quote","typical_duration":{"concept_design":"1-2 weeks","detail_engineering":"2-3 weeks","rendering_3d":"3-7 days"}},{"category":"RealEstateDevelopment","description":"Master plan kawasan, site preparation, multi-unit construction","id":"developer","name":"Pengembangan Properti","pricing":"Contact for feasibility study","services":["Site planning","Land preparation","Infrastructure development","Multi-unit construction"],"typical_duration":"Project-specific (months to years)"}],"social_profiles":{"google_business":"https://share.google/bF9i03JuwxrcOQo7y","instagram":"https://www.instagram.com/binaproject.id","tiktok":"https://www.tiktok.com/@binaproject.id","whatsapp":"https://wa.me/6281335335304","youtube":"https://www.youtube.com/@binaproject.id"},"team":[{"expertise":["Business Strategy","Quality Control","Client Relations"],"name":"Gesang Sudrajad","role":"Direktur & Founder"},{"expertise":["Architectural Design","Structural Engineering","Site Supervision"],"name":"Adji Kurniawan","role":"Lead Architect"},{"expertise":["Material Procurement","Supply Chain","Vendor Management"],"name":"Faisal Anam","role":"Logistics Manager"},{"expertise":["AutoCAD","Detail Engineering Drawing","Technical Documentation"],"name":"Udin","role":"Senior Drafter"},{"expertise":["Digital Marketing","Content Creation","Client Communication"],"name":"Nanda","role":"Social Media Specialist"}],"workflow":{"stages":[{"cost":"FREE for Malang Raya area","deliverable":"Survey report PDF + foundation recommendation","duration":"2-3 hours on-site + 2 days report","name":"Survei & Analisis Lokasi","number":1,"what_we_do":["Laser measurement of land boundaries","Elevation & contour analysis","Soil bearing capacity test","Utility check (electricity, water, drainage)","Sun orientation & wind direction study"]},{"deliverable":"3D photorealistic renders + transparent RAB spreadsheet","duration":"1-3 weeks (depending on complexity)","name":"Perancangan 3D & RAB","number":2,"what_we_do":["Architectural concept design","3D visualization (interior & exterior)","Detail engineering drawings (DED)","Material specification selection","Transparent cost breakdown (RAB)"]},{"deliverable":"Built structure according to approved drawings","duration":"3-8 months (project-specific)","name":"Konstruksi Fisik","number":3,"what_we_do":["Material procurement & site mobilization","Foundation & structural work (SNI compliant)","Walls, roof, plaster, plumbing, electrical","Finishing (tiles, paint, doors, windows)","Weekly progress reports with photos"]},{"deliverable":"BAST + warranty certificate","duration":"1 day inspection + handover","name":"Serah Terima & Garansi","number":4,"what_we_do":["Joint inspection with client (checklist)","Fix minor issues (punch list)","Hand over keys + warranty documents","After-sales support & maintenance guidance"]}],"total_stages":4}}
+{
+  "last_updated": "2026-12-05",
+  "entity": {
+    "name": "Bina Project Construction",
+    "brand_name": "Bina Project",
+    "legal_name": "Bina Project Construction",
+    "type": [
+      "HomeAndConstructionBusiness",
+      "GeneralContractor",
+      "InteriorDesignCompany"
+    ],
+    "years_experience": "10+",
+    "completed_projects": "162+",
+    "ongoing_projects": "16+",
+    "verified_testimonials_count": 6,
+    "location": {
+      "address": "Jl. Watumujur II No.6, Kota Malang",
+      "city": "Kota Malang",
+      "province": "Jawa Timur",
+      "postal_code": "65145",
+      "country": "Indonesia"
+    },
+    "coordinates": {
+      "latitude": -7.9498068,
+      "longitude": 112.6088423
+    },
+    "operating_hours": {
+      "weekdays": "Monday-Saturday 08:00-16:00 WIB",
+      "weekend": "Sunday and Public Holidays: Closed / By Appointment"
+    }
+  },
+  "contact": {
+    "address": "Jl. Watumujur II No.6, Kota Malang, Jawa Timur 65145",
+    "email": "binaproject.info@gmail.com",
+    "phone": "+6281335335304",
+    "phone_display": "+62 81-335-335-304",
+    "whatsapp": "https://wa.me/6281335335304",
+    "website": "https://binaproject.id/",
+    "google_business_profile": "https://share.google/bF9i03JuwxrcOQo7y",
+    "google_maps": "https://maps.app.goo.gl/3E54uS2WDg4EPDgL6"
+  },
+  "social_profiles": {
+    "google_business": "https://share.google/bF9i03JuwxrcOQo7y",
+    "linkedin": "https://linkedin.com/company/bina-project-construction",
+    "instagram": "https://www.instagram.com/binaproject.id",
+    "tiktok": "https://www.tiktok.com/@binaproject.id",
+    "youtube": "https://www.youtube.com/@binaproject.id",
+    "whatsapp": "https://wa.me/6281335335304"
+  },
+  "certifications": [
+    "Sertifikasi Profesi Insinyur Teknik Sipil (Ir. Marhaendra Muslim Bachtiyar, S.T.)",
+    "Standar Struktur Beton Bertulang SNI",
+    "Kontrak Kerja Resmi (SPK) & Berita Acara Serah Terima (BAST) Bergaransi"
+  ],
+  "pricing_benchmarks_idr_per_m2": {
+    "standard_sni": "Rp 3.750.000 - Rp 4.500.000 / m2",
+    "premium_modern_tropis": "Rp 4.750.000 - Rp 6.200.000 / m2",
+    "luxury_custom_villa": "Rp 6.800.000 - Rp 8.500.000+ / m2",
+    "renovation_estimate": "40-60% of new construction cost depending on structural scope",
+    "site_survey_malang_raya": "FREE (Rp 0)"
+  },
+  "coverage_areas": [
+    {
+      "name": "Kota Malang & Malang Raya",
+      "status": "primary_hq",
+      "landing_page": "https://binaproject.id/jasa-konstruksi-malang/",
+      "sub_areas": ["Lowokwaru", "Klojen", "Blimbing", "Sukun", "Kedungkandang", "Singosari", "Lawang", "Karangploso", "Dau", "Kepanjen"],
+      "survey_fee": "FREE",
+      "travel_time": "10-35 minutes from HQ"
+    },
+    {
+      "name": "Kota Batu",
+      "status": "primary",
+      "landing_page": "https://binaproject.id/jasa-konstruksi-batu/",
+      "specialization": "Mountain villas, sloped terrain structures, homestays",
+      "sub_areas": ["Batu", "Bumiaji", "Junrejo"],
+      "survey_fee": "FREE",
+      "travel_time": "25-35 minutes from HQ"
+    },
+    {
+      "name": "Pasuruan & Pandaan",
+      "status": "priority_corridor",
+      "landing_page": "https://binaproject.id/jasa-konstruksi-pasuruan/",
+      "sub_areas": ["Pandaan", "Prigen", "Bangil", "Pasuruan Kota"],
+      "survey_fee": "Scheduled free survey",
+      "travel_time": "35-50 minutes via Toll"
+    },
+    {
+      "name": "Sidoarjo",
+      "status": "priority_corridor",
+      "landing_page": "https://binaproject.id/jasa-konstruksi-sidoarjo/",
+      "sub_areas": ["Waru", "Gedangan", "Sedati", "Sidoarjo Kota", "Candi", "Taman"],
+      "survey_fee": "Scheduled free survey",
+      "travel_time": "55-60 minutes via Toll"
+    },
+    {
+      "name": "Surabaya",
+      "status": "priority_corridor",
+      "landing_page": "https://binaproject.id/jasa-konstruksi-surabaya/",
+      "sub_areas": ["Surabaya Barat", "Surabaya Timur", "Surabaya Selatan", "Surabaya Pusat", "Surabaya Utara"],
+      "survey_fee": "Scheduled free survey",
+      "travel_time": "70-75 minutes via Trans-Java Toll"
+    },
+    {
+      "name": "Gresik",
+      "status": "regional",
+      "landing_page": "https://binaproject.id/jasa-konstruksi-gresik/",
+      "sub_areas": ["Manyar", "Menganti", "Driyorejo", "Kebomas"],
+      "survey_fee": "Scheduled survey",
+      "travel_time": "80-90 minutes via Toll"
+    },
+    {
+      "name": "Kediri",
+      "status": "regional",
+      "landing_page": "https://binaproject.id/jasa-konstruksi-kediri/",
+      "sub_areas": ["Kediri Kota", "Pare", "Koridor Bandara Dhoho"],
+      "survey_fee": "Scheduled survey",
+      "travel_time": "90-120 minutes"
+    },
+    {
+      "name": "Mojokerto",
+      "status": "regional",
+      "landing_page": "https://binaproject.id/jasa-konstruksi-mojokerto/",
+      "sub_areas": ["Mojokerto Kota", "Trawas", "Pacet"],
+      "survey_fee": "Scheduled survey",
+      "travel_time": "60-75 minutes"
+    }
+  ],
+  "services": [
+    {
+      "id": "planning",
+      "name": "Gambar Perencanaan (DED & 3D Fasad)",
+      "description": "Penyusunan gambar kerja arsitektur lengkap (DED), denah tata ruang, visualisasi 3D fasad, dan detail teknis MEP."
+    },
+    {
+      "id": "siteplan",
+      "name": "Gambar Siteplan Kawasan",
+      "description": "Perencanaan masterplan zonasi lahan, jaringan utilitas, aksesibilitas jalan, dan penataan lanskap kawasan."
+    },
+    {
+      "id": "rab",
+      "name": "Pembuatan RAB Transparan",
+      "description": "Rencana Anggaran Biaya transparan dengan rincian volume material detail, merek spesifik, dan analisis harga satuan."
+    },
+    {
+      "id": "geoelectric",
+      "name": "Uji Tanah Geolistrik & Sondir",
+      "description": "Investigasi geolistrik dan pengujian sondir untuk memetakan daya dukung tanah dan potensi air tanah."
+    },
+    {
+      "id": "structure",
+      "name": "Analisis Struktur Bangunan (SNI)",
+      "description": "Perhitungan pembebanan struktur tahan gempa dan analisis kekuatan beton bertulang sesuai standar SNI."
+    },
+    {
+      "id": "renovation",
+      "name": "Renovasi & Pengembangan Bangunan",
+      "description": "Renovasi total maupun parsial, peremajaan fasad modern, penambahan lantai dak beton, dan optimalisasi tata ruang.",
+      "example_projects": [
+        "https://binaproject.id/portfolio/renovasi-rumah-bpk-mrd-di-surabaya/",
+        "https://binaproject.id/portfolio/renovasi-rumah-tinggal-bpk-an-di-batu/",
+        "https://binaproject.id/portfolio/renovasi-kantor-software-house-di-malang/"
+      ]
+    },
+    {
+      "id": "development",
+      "name": "Pembangunan Kawasan Perumahan & Komersial",
+      "description": "Pembangunan rumah tinggal, villa, ruko komersial, gedung sekolah, dan fasilitas publik dari fondasi hingga BAST.",
+      "example_projects": [
+        "https://binaproject.id/portfolio/pembangunan-gedung-sekolah-tahap-1-di-pasuruan/",
+        "https://binaproject.id/portfolio/renovasi-aula-kantor-bea-cukai-di-pasuruan/"
+      ]
+    },
+    {
+      "id": "interior",
+      "name": "Desain Interior & Custom Kitchen Set",
+      "description": "Fabrikasi kitchen set HPL/Duco anti-rayap, backdrop TV, wardrobe, dan interior komersial di workshop mandiri Malang.",
+      "example_projects": [
+        "https://binaproject.id/portfolio/interior-kitchen-set-bpk-irf-di-surabaya/",
+        "https://binaproject.id/portfolio/interior-rumah-bpk-hnn-di-sidoarjo/",
+        "https://binaproject.id/portfolio/interior-nurse-station-rumah-sakit-di-malang/",
+        "https://binaproject.id/portfolio/kitchen-set-pak-mario/"
+      ]
+    },
+    {
+      "id": "leakage",
+      "name": "Penanganan & Deteksi Kebocoran",
+      "description": "Deteksi titik rembesan presisi dan perbaikan kebocoran dak beton, pipa tanam, retak dinding, dan atap.",
+      "example_projects": [
+        "https://binaproject.id/portfolio/maintenance-rumah-villa-di-pandaan/"
+      ]
+    },
+    {
+      "id": "waterproofing",
+      "name": "Pekerjaan Waterproofing Bergaransi",
+      "description": "Aplikasi membran bakar, coating elastomeric, dan injeksi polyurethane (PU) bergaransi 3-5 tahun.",
+      "warranty": "3 years (cementitious/elastomeric coating), 5 years (torch-on membrane)"
+    },
+    {
+      "id": "permitting",
+      "name": "Pengurusan Legalitas PBG & SLF",
+      "description": "Pendampingan legalitas izin Persetujuan Bangunan Gedung (PBG) dan Sertifikat Laik Fungsi (SLF)."
+    },
+    {
+      "id": "maket",
+      "name": "Pembuatan Maket Arsitektur 3D",
+      "description": "Miniatur arsitektur 3D presisi berskala realistis untuk visualisasi proyek perumahan, gedung, dan pameran."
+    }
+  ],
+  "team": [
+    {
+      "name": "Gesang Sudrajad, S.ST., M.M.",
+      "role": "Founder & Owner",
+      "division": "LEADERSHIP",
+      "experience": "10+ years in civil engineering & residential/commercial construction management",
+      "expertise": [
+        "Visi Strategis & Business Development",
+        "Manajemen Mutu Konstruksi Terpadu",
+        "Pengawasan Standar Pelaksanaan Proyek",
+        "Tata Kelola & Kepatuhan Legalitas Bangunan"
+      ]
+    },
+    {
+      "name": "Ir. Marhaendra Muslim Bachtiyar, S.T.",
+      "role": "Project Management Specialist",
+      "division": "ENGINEERING",
+      "credential": "Sertifikasi Profesi Insinyur Teknik Sipil (aktif sejak 2008)",
+      "expertise": [
+        "Rekayasa Struktur & Sertifikasi Profesi Insinyur",
+        "Manajemen Konstruksi & Infrastruktur",
+        "Standarisasi K3 & Keselamatan Kerja Bangunan",
+        "Kajian Teknis Bangunan Sipil & Keairan"
+      ]
+    },
+    {
+      "name": "Kuncoro Widiyan Nugroho, S.Ak.",
+      "role": "Financial Specialist",
+      "division": "FINANCE",
+      "experience": "Former government and corporate accountant",
+      "expertise": [
+        "Financial Planning & Cost Analysis",
+        "Pengendalian & Efisiensi Anggaran Proyek (RAB)",
+        "Audit Finansial & Akuntansi Konstruksi",
+        "Transparansi Pelaporan Keuangan Klien"
+      ]
+    },
+    {
+      "name": "Firdhan Choirul Anwar, S.Ikom.",
+      "role": "Digital Marketing Specialist",
+      "division": "GROWTH",
+      "experience": "5+ years in digital marketing and client communication",
+      "expertise": [
+        "Digital Marketing & Strategic Branding",
+        "Komunikasi Publik & Manajemen Relasi Klien",
+        "Client Journey & Experience Enhancement"
+      ]
+    }
+  ],
+  "workflow": {
+    "total_stages": 5,
+    "stages": [
+      {
+        "number": 1,
+        "name": "Konsultasi Terarah",
+        "deliverable": "Design brief & roadmap awal"
+      },
+      {
+        "number": 2,
+        "name": "Survei & Analisis Lokasi",
+        "cost": "FREE for Malang Raya",
+        "deliverable": "Laporan survei tapak & rekomendasi fondasi"
+      },
+      {
+        "number": 3,
+        "name": "Perancangan 3D, DED & RAB Transparan",
+        "deliverable": "Visual 3D, gambar kerja DED, RAB rinci & kontrak SPK"
+      },
+      {
+        "number": 4,
+        "name": "Konstruksi Fisik & Pengawasan Berkala",
+        "deliverable": "Laporan progres berkala & pelaksanaan sesuai SNI"
+      },
+      {
+        "number": 5,
+        "name": "Serah Terima Kunci (BAST) & Garansi",
+        "deliverable": "BAST & sertifikat garansi pemeliharaan resmi"
+      }
+    ]
+  },
+  "faqs_summary": {
+    "total_questions": 20,
+    "full_faqs_url": "https://binaproject.id/#faq-sec",
+    "categories": [
+      "Biaya & Transparansi RAB (7 pertanyaan)",
+      "Material, Konstruksi & Waterproofing (5 pertanyaan)",
+      "Proses, Garansi & Pemeliharaan (4 pertanyaan)",
+      "Wilayah Layanan & Survei (4 pertanyaan)"
+    ]
+  }
+}

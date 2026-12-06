@@ -37,14 +37,17 @@ export const GoogleSerpPreview: React.FC<GoogleSerpPreviewProps> = ({
 }) => {
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
 
-  // Compute active values with fallback
-  const displayTitle = (metaTitle || title || 'Judul Halaman Belum Diisi').trim();
+  // Compute active values matching actual public page <title> suffix fallback
+  const titleSuffix = type === 'blog' ? ' - Blog Bina Project' : ' - Portofolio Bina Project';
+  const displayTitle = (
+    metaTitle?.trim() || (title?.trim() ? `${title.trim()}${titleSuffix}` : 'Judul Halaman Belum Diisi')
+  ).trim();
   const displayDesc = (
     metaDescription ||
     description ||
     'Deskripsi ringkas halaman belum diisi. Google akan menampilkan ringkasan ini di bawah judul halaman pada hasil pencarian.'
   ).trim();
-  const displayUrl = `https://binaproject.id › ${type} › ${slug || 'nama-halaman'}`;
+  const displayUrl = `https://binaproject.id › ${type} › ${slug || 'nama-halaman'}/`;
 
   const titleLength = displayTitle.length;
   const descLength = displayDesc.length;

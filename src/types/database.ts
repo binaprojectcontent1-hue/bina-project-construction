@@ -29,16 +29,34 @@ export interface Project {
   updated_at?: string;
 }
 
+export interface ArticleFaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface Article {
   id?: string;
   slug: string;
   title: string;
   author: string;
+  author_role?: string | null;
   publish_date: string;
   category: string;
   excerpt: string;
   content: string;
   cover_image: string;
+  cover_caption?: string | null;
+  // GEO & E-E-A-T Structured Fields
+  key_takeaways?: string | null;
+  key_takeaways_en?: string | null;
+  faqs?: ArticleFaqItem[] | null;
+  faqs_en?: ArticleFaqItem[] | null;
+  // Optional English Translation Fields
+  title_en?: string | null;
+  excerpt_en?: string | null;
+  content_en?: string | null;
+  meta_title_en?: string | null;
+  meta_description_en?: string | null;
   // Google SEO Fields & Publishing Status
   meta_title?: string;
   meta_description?: string;

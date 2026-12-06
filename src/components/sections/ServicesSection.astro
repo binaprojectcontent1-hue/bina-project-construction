@@ -1,83 +1,154 @@
 ---
-// Services Section with Swiper Carousel
+// Services Section: Bina Project 3D Architectural Coverflow
 import SectionHeader from '@components/SectionHeader.astro';
+import ServiceBlueprintIcon, { type ServiceBlueprintKey } from '@components/ServiceBlueprintIcon.astro';
 import { Icon } from 'astro-icon/components';
 import { getLangFromUrl, useTranslations } from '@i18n/utils';
+import '@styles/services-coverflow.css';
 
 const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
 const t = useTranslations(currentLang);
 
-const services = [
+type ToneKey = 'navy' | 'steel' | 'midnight' | 'prussian' | 'slate';
+
+interface ServiceCardItem {
+  num: string;
+  title: string;
+  desc: string;
+  phase: string;
+  code: string;
+  tone: ToneKey;
+  blueprint: ServiceBlueprintKey;
+}
+
+const services: ServiceCardItem[] = [
   {
     num: '01',
-    icon: 'solar:ruler-cross-pen-bold',
     title: t('servicesSection.s1Title'),
     desc: t('servicesSection.s1Desc'),
+    phase: isEn ? 'Planning' : 'Perencanaan',
+    code: 'DED',
+    tone: 'navy',
+    blueprint: 'planning',
   },
   {
     num: '02',
-    icon: 'solar:map-point-wave-bold',
     title: t('servicesSection.s2Title'),
     desc: t('servicesSection.s2Desc'),
+    phase: 'Masterplan',
+    code: 'SITE',
+    tone: 'steel',
+    blueprint: 'siteplan',
   },
   {
     num: '03',
-    icon: 'solar:calculator-bold',
     title: t('servicesSection.s3Title'),
     desc: t('servicesSection.s3Desc'),
+    phase: isEn ? 'Budgeting' : 'Estimasi',
+    code: isEn ? 'BOQ' : 'RAB',
+    tone: 'midnight',
+    blueprint: 'rab',
   },
   {
     num: '04',
-    icon: 'solar:layers-minimalistic-bold',
     title: t('servicesSection.s4Title'),
     desc: t('servicesSection.s4Desc'),
+    phase: isEn ? 'Survey' : 'Investigasi',
+    code: 'GEO',
+    tone: 'prussian',
+    blueprint: 'geoelectric',
   },
   {
     num: '05',
-    icon: 'solar:structure-bold',
     title: t('servicesSection.s5Title'),
     desc: t('servicesSection.s5Desc'),
+    phase: isEn ? 'Engineering' : 'Rekayasa',
+    code: 'SNI',
+    tone: 'slate',
+    blueprint: 'structure',
   },
   {
     num: '06',
-    icon: 'solar:home-add-bold',
     title: t('servicesSection.s6Title'),
     desc: t('servicesSection.s6Desc'),
+    phase: isEn ? 'Renovation' : 'Renovasi',
+    code: 'RENO',
+    tone: 'steel',
+    blueprint: 'renovation',
   },
   {
     num: '07',
-    icon: 'solar:city-bold',
     title: t('servicesSection.s7Title'),
     desc: t('servicesSection.s7Desc'),
+    phase: isEn ? 'Construction' : 'Konstruksi',
+    code: 'DEV',
+    tone: 'midnight',
+    blueprint: 'development',
   },
   {
     num: '08',
-    icon: 'solar:waterdrop-bold',
     title: t('servicesSection.s8Title'),
     desc: t('servicesSection.s8Desc'),
+    phase: isEn ? 'Restoration' : 'Restorasi',
+    code: 'FIX',
+    tone: 'navy',
+    blueprint: 'leakage',
   },
   {
     num: '09',
-    icon: 'solar:shield-check-bold',
     title: t('servicesSection.s9Title'),
     desc: t('servicesSection.s9Desc'),
+    phase: isEn ? 'Protection' : 'Proteksi',
+    code: 'WP',
+    tone: 'steel',
+    blueprint: 'waterproofing',
   },
   {
     num: '10',
-    icon: 'solar:diploma-verified-bold',
     title: t('servicesSection.s10Title'),
     desc: t('servicesSection.s10Desc'),
+    phase: isEn ? 'Permitting' : 'Legalitas',
+    code: 'PBG',
+    tone: 'slate',
+    blueprint: 'permitting',
   },
   {
     num: '11',
-    icon: 'solar:box-minimalistic-bold',
     title: t('servicesSection.s11Title'),
     desc: t('servicesSection.s11Desc'),
+    phase: isEn ? 'Modeling' : 'Visualisasi',
+    code: '3D',
+    tone: 'prussian',
+    blueprint: 'maket',
   },
 ];
+
+const totalServices = services.length;
+
+function getSignedOffset(index: number, active: number, total: number): number {
+  let diff = index - active;
+  const half = Math.floor(total / 2);
+  if (diff > half) diff -= total;
+  if (diff < -half) diff += total;
+  return diff;
+}
+
+function getSlotName(signedOffset: number): string {
+  if (signedOffset <= -3) return 'hidden-left';
+  if (signedOffset >= 3) return 'hidden-right';
+  return String(signedOffset);
+}
+
+const initialProgressScale = (1 / totalServices).toFixed(4);
 ---
 
-<section class="service-area overflow-hidden space" id="service-sec">
+<section
+  class="service-area space"
+  id="service-sec"
+  aria-roledescription="carousel"
+  aria-label={t('servicesSection.title')}
+>
   <div class="container">
     <div class="row">
       <div class="col-lg-8 offset-lg-2">
@@ -91,255 +162,511 @@ const services = [
       </div>
     </div>
 
-    <div class="slider-area position-relative">
-      <div class="swiper th-slider has-shadow" id="serviceSlider1" data-slider-options='{"breakpoints":{"0":{"slidesPerView":1.18,"spaceBetween":16},"576":{"slidesPerView":1.3,"spaceBetween":20},"768":{"slidesPerView":2,"spaceBetween":24},"992":{"slidesPerView":2,"spaceBetween":24},"1200":{"slidesPerView":3,"spaceBetween":24}}}'>
-        <div class="swiper-wrapper">
-          {services.map((item) => (
-            <div class="swiper-slide">
-              <div class="service-box">
-                <div class="service-content">
-                  <div class="service-box_icon">
-                    <Icon name={item.icon} width="32" height="32" />
-                  </div>
-                  <div class="service-box_number">{item.num}</div>
+    <div class="svc-coverflow" data-svc-coverflow>
+      <div
+        class="svc-stage"
+        data-svc-stage
+        aria-label={isEn ? 'Interactive 3D architectural services showcase' : 'Etalase 3D layanan konstruksi dan arsitektur'}
+      >
+        <div class="svc-stage-floor" aria-hidden="true"></div>
+
+        {services.map((item, idx) => {
+          const signed = getSignedOffset(idx, 0, totalServices);
+          const slot = getSlotName(signed);
+          const isVisibleNeighbor = slot === '-1' || slot === '1' || slot === '-2' || slot === '2';
+          const isHiddenRear = slot === 'hidden-left' || slot === 'hidden-right';
+
+          return (
+            <article
+              class={`svc-card svc-tone-${item.tone}`}
+              data-index={idx}
+              data-offset={slot}
+              data-signed={signed}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${item.num} / ${totalServices}: ${item.title}`}
+              aria-hidden={isHiddenRear ? 'true' : undefined}
+            >
+              <div class="svc-card__inner">
+                <header class="svc-card__top">
+                  <span class="svc-card__phase">{item.phase}</span>
+                  <span class="svc-card__badge" aria-hidden="true">
+                    <span class="svc-card__badge-num">{item.num}</span>
+                    <span class="svc-card__badge-code">{item.code}</span>
+                  </span>
+                </header>
+
+                <div class="svc-card__center">
+                  <ServiceBlueprintIcon name={item.blueprint} />
                 </div>
-                <h3 class="box-title">{item.title}</h3>
-                <p class="service-box_text">
-                  {item.desc}
-                </p>
+
+                <footer class="svc-card__footer">
+                  <h3 class="svc-card__title">{item.title}</h3>
+                  <p class="svc-card__desc">{item.desc}</p>
+                </footer>
               </div>
-            </div>
-          ))}
-        </div>
+
+              <button
+                type="button"
+                class="svc-card__select"
+                data-select-index={idx}
+                aria-label={isEn ? `Select service ${item.num}: ${item.title}` : `Pilih layanan ${item.num}: ${item.title}`}
+                hidden={!isVisibleNeighbor}
+                tabindex={isVisibleNeighbor ? 0 : -1}
+              ></button>
+            </article>
+          );
+        })}
       </div>
 
-      <!-- Navigation Arrows for Slider -->
-      <div class="service-slider-nav d-flex justify-content-center align-items-center gap-3">
+      <div class="svc-controls">
         <button
           type="button"
-          data-slider-prev="#serviceSlider1"
-          class="service-nav-btn prev-btn"
-          aria-label={currentLang === 'en' ? 'Previous Service' : 'Layanan Sebelumnya'}
+          class="svc-nav-btn"
+          data-svc-prev
+          aria-label={isEn ? 'Previous Service' : 'Layanan Sebelumnya'}
         >
-          <Icon name="solar:alt-arrow-left-linear" width="18" height="18" />
+          <Icon name="solar:alt-arrow-left-linear" width="20" height="20" aria-hidden="true" />
         </button>
+
+        <div class="svc-progress">
+          <span class="svc-counter" aria-live="polite">
+            <strong data-svc-current>01</strong> / {totalServices}
+          </span>
+          <div class="svc-track" aria-hidden="true">
+            <div
+              class="svc-track__fill"
+              data-svc-fill
+              style={`transform: scaleX(${initialProgressScale});`}
+            ></div>
+          </div>
+        </div>
+
         <button
           type="button"
-          data-slider-next="#serviceSlider1"
-          class="service-nav-btn next-btn"
-          aria-label={currentLang === 'en' ? 'Next Service' : 'Layanan Berikutnya'}
+          class="svc-nav-btn"
+          data-svc-next
+          aria-label={isEn ? 'Next Service' : 'Layanan Berikutnya'}
         >
-          <Icon name="solar:alt-arrow-right-linear" width="18" height="18" />
+          <Icon name="solar:alt-arrow-right-linear" width="20" height="20" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          class="svc-nav-btn svc-motion-btn"
+          data-svc-motion-toggle
+          aria-pressed="false"
+          aria-label={isEn ? 'Pause icon animations' : 'Jeda animasi ikon'}
+          data-label-pause={isEn ? 'Pause icon animations' : 'Jeda animasi ikon'}
+          data-label-play={isEn ? 'Play icon animations' : 'Putar animasi ikon'}
+        >
+          <span class="svc-motion-icon svc-motion-icon--pause" aria-hidden="true">
+            <Icon name="solar:pause-linear" width="18" height="18" />
+          </span>
+          <span class="svc-motion-icon svc-motion-icon--play" aria-hidden="true">
+            <Icon name="solar:play-linear" width="18" height="18" />
+          </span>
         </button>
       </div>
     </div>
   </div>
 </section>
 
-<style is:global>
-  /* ========================================================
-     Services Section - Equal Heights & Zero Layout Shift Fix
-     ======================================================== */
-  #service-sec {
-    background-color: var(--bina-slate-50, #F8FAFC) !important;
-    background-image: none !important;
+<script>
+  function initServicesCoverflow() {
+    const sections = document.querySelectorAll<HTMLElement>('#service-sec');
+    sections.forEach((section) => {
+      if (section.dataset.coverflowInit === '1') return;
+      section.dataset.coverflowInit = '1';
+
+      const coverflow = section.querySelector<HTMLElement>('[data-svc-coverflow]');
+      const stage = section.querySelector<HTMLElement>('[data-svc-stage]');
+      const cards = Array.from(section.querySelectorAll<HTMLElement>('.svc-card'));
+      const prevBtn = section.querySelector<HTMLButtonElement>('[data-svc-prev]');
+      const nextBtn = section.querySelector<HTMLButtonElement>('[data-svc-next]');
+      const motionBtn = section.querySelector<HTMLButtonElement>('[data-svc-motion-toggle]');
+      const currentEl = section.querySelector<HTMLElement>('[data-svc-current]');
+      const fillEl = section.querySelector<HTMLElement>('[data-svc-fill]');
+
+      if (!coverflow || !stage || cards.length === 0) return;
+
+      let tiltRafId = 0;
+      const cancelTiltFrame = () => {
+        if (tiltRafId) {
+          window.cancelAnimationFrame(tiltRafId);
+          tiltRafId = 0;
+        }
+      };
+
+      const resetCardTilt = (card: HTMLElement) => {
+        card.classList.remove('is-tilting');
+        card.style.removeProperty('--card-rx');
+        card.style.removeProperty('--card-ry');
+        card.style.removeProperty('--card-tilt-x');
+        card.style.removeProperty('--card-tilt-y');
+        card.style.removeProperty('--sheen-x');
+        card.style.removeProperty('--sheen-y');
+      };
+
+      const resetAllTilts = () => {
+        cancelTiltFrame();
+        cards.forEach(resetCardTilt);
+      };
+
+      const setMotionPaused = (paused: boolean) => {
+        section.classList.toggle('is-motion-paused', paused);
+        if (motionBtn) {
+          motionBtn.setAttribute('aria-pressed', String(paused));
+          const label = paused
+            ? motionBtn.getAttribute('data-label-play') || 'Play icon animations'
+            : motionBtn.getAttribute('data-label-pause') || 'Pause icon animations';
+          motionBtn.setAttribute('aria-label', label);
+        }
+        if (paused) {
+          resetAllTilts();
+        }
+      };
+
+      const prefersReducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+      setMotionPaused(prefersReducedQuery.matches);
+
+      motionBtn?.addEventListener('click', () => {
+        setMotionPaused(!section.classList.contains('is-motion-paused'));
+      });
+
+      let hasFannedOut = false;
+      const syncInitialViewport = () => {
+        const rect = section.getBoundingClientRect();
+        const visible = rect.bottom > 0 && rect.top < window.innerHeight;
+        section.classList.toggle('is-in-viewport', visible);
+        if (!visible && rect.top >= window.innerHeight && !prefersReducedQuery.matches && !hasFannedOut) {
+          section.classList.add('is-pre-enter');
+        } else {
+          hasFannedOut = true;
+        }
+      };
+
+      if ('IntersectionObserver' in window) {
+        syncInitialViewport();
+        const vpObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              section.classList.toggle('is-in-viewport', entry.isIntersecting);
+              if (entry.isIntersecting && section.classList.contains('is-pre-enter')) {
+                hasFannedOut = true;
+                section.classList.add('is-fanning');
+                section.classList.remove('is-pre-enter');
+                window.setTimeout(() => {
+                  section.classList.remove('is-fanning');
+                }, 760);
+              }
+            });
+          },
+          { threshold: 0.08 }
+        );
+        vpObserver.observe(section);
+      } else {
+        section.classList.add('is-in-viewport');
+      }
+
+      const total = cards.length;
+      const half = Math.floor(total / 2);
+      let activeIndex = 0;
+
+      const getSigned = (idx: number, active: number) => {
+        let diff = idx - active;
+        if (diff > half) diff -= total;
+        if (diff < -half) diff += total;
+        return diff;
+      };
+
+      const getSlot = (signed: number) => {
+        if (signed <= -3) return 'hidden-left';
+        if (signed >= 3) return 'hidden-right';
+        return String(signed);
+      };
+
+      const render = (animateTeleport: boolean) => {
+        const isMobileViewport = window.innerWidth < 768;
+        const teleportQueue: HTMLElement[] = [];
+
+        cards.forEach((card, idx) => {
+          const prevSigned = Number(card.getAttribute('data-signed') || '0');
+          const nextSigned = getSigned(idx, activeIndex);
+          const nextSlot = getSlot(nextSigned);
+          const wrappedAround = animateTeleport && Math.abs(nextSigned - prevSigned) > 4;
+
+          if (wrappedAround) {
+            card.classList.add('is-teleport');
+            teleportQueue.push(card);
+          }
+
+          if (nextSlot !== '0') {
+            resetCardTilt(card);
+          }
+
+          card.setAttribute('data-signed', String(nextSigned));
+          card.setAttribute('data-offset', nextSlot);
+
+          const isCenter = nextSlot === '0';
+          const isRearHidden =
+            nextSlot === 'hidden-left' ||
+            nextSlot === 'hidden-right' ||
+            (isMobileViewport && (nextSlot === '-2' || nextSlot === '2'));
+
+          if (isRearHidden) {
+            card.setAttribute('aria-hidden', 'true');
+          } else {
+            card.removeAttribute('aria-hidden');
+          }
+
+          const selectBtn = card.querySelector<HTMLButtonElement>('.svc-card__select');
+          if (selectBtn) {
+            const interactive = !isCenter && !isRearHidden;
+            selectBtn.hidden = !interactive;
+            selectBtn.tabIndex = interactive ? 0 : -1;
+          }
+        });
+
+        if (teleportQueue.length > 0) {
+          teleportQueue.forEach((el) => void el.offsetWidth);
+          requestAnimationFrame(() => {
+            teleportQueue.forEach((el) => el.classList.remove('is-teleport'));
+          });
+        }
+
+        if (currentEl) {
+          currentEl.textContent = String(activeIndex + 1).padStart(2, '0');
+          if (animateTeleport && !prefersReducedQuery.matches) {
+            currentEl.classList.add('is-ticking');
+            window.setTimeout(() => currentEl.classList.remove('is-ticking'), 180);
+          }
+        }
+        if (fillEl) {
+          const ratio = (activeIndex + 1) / total;
+          fillEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        }
+      };
+
+      const goTo = (targetIndex: number) => {
+        const normalized = ((targetIndex % total) + total) % total;
+        if (normalized === activeIndex) return;
+        activeIndex = normalized;
+        render(true);
+      };
+
+      const step = (delta: number) => {
+        goTo(activeIndex + delta);
+      };
+
+      let suppressSelectClick = false;
+      cards.forEach((card) => {
+        const selectBtn = card.querySelector<HTMLButtonElement>('.svc-card__select');
+        if (selectBtn) {
+          selectBtn.addEventListener('click', (e) => {
+            if (suppressSelectClick) {
+              e.preventDefault();
+              return;
+            }
+            const idx = Number(selectBtn.getAttribute('data-select-index') || '0');
+            goTo(idx);
+          });
+        }
+      });
+
+      prevBtn?.addEventListener('click', () => step(-1));
+      nextBtn?.addEventListener('click', () => step(1));
+
+      section.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          step(-1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          step(1);
+        }
+      });
+
+      // Live continuous drag scrubbing + flick detection without blocking vertical scroll
+      let startX = 0;
+      let startY = 0;
+      let startTime = 0;
+      let lastDx = 0;
+      let pointerActive = false;
+      let horizontalDrag = false;
+      let dragRafId = 0;
+
+      const setDragProgress = (progress: number) => {
+        const clamped = Math.max(-0.85, Math.min(0.85, progress));
+        coverflow.style.setProperty('--svc-drag-p', clamped.toFixed(4));
+        coverflow.style.setProperty('--svc-drag-abs', Math.abs(clamped).toFixed(4));
+      };
+
+      const getStepDistance = () => {
+        const raw = getComputedStyle(coverflow).getPropertyValue('--svc-step-1').trim();
+        const parsed = parseFloat(raw);
+        return Number.isFinite(parsed) && parsed > 80 ? parsed : 280;
+      };
+
+      const onWindowMove = (e: PointerEvent) => {
+        if (!pointerActive) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        lastDx = dx;
+
+        if (!horizontalDrag) {
+          if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+            horizontalDrag = true;
+            stage.classList.add('is-dragging');
+            resetAllTilts();
+          } else if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) {
+            pointerActive = false;
+            window.removeEventListener('pointermove', onWindowMove);
+            window.removeEventListener('pointerup', onWindowEnd);
+            window.removeEventListener('pointercancel', onWindowEnd);
+            return;
+          }
+        }
+
+        if (horizontalDrag && !prefersReducedQuery.matches) {
+          const stepDist = getStepDistance();
+          if (dragRafId) window.cancelAnimationFrame(dragRafId);
+          dragRafId = window.requestAnimationFrame(() => {
+            setDragProgress(dx / stepDist);
+          });
+        }
+      };
+
+      const onWindowEnd = () => {
+        if (!pointerActive) return;
+        pointerActive = false;
+        window.removeEventListener('pointermove', onWindowMove);
+        window.removeEventListener('pointerup', onWindowEnd);
+        window.removeEventListener('pointercancel', onWindowEnd);
+
+        if (dragRafId) {
+          window.cancelAnimationFrame(dragRafId);
+          dragRafId = 0;
+        }
+
+        if (horizontalDrag) {
+          horizontalDrag = false;
+          stage.classList.remove('is-dragging');
+          setDragProgress(0);
+
+          suppressSelectClick = true;
+          window.setTimeout(() => {
+            suppressSelectClick = false;
+          }, 80);
+
+          const elapsed = Math.max(16, performance.now() - startTime);
+          const velocity = Math.abs(lastDx) / elapsed;
+          if (Math.abs(lastDx) > 48 || (velocity > 0.36 && Math.abs(lastDx) > 18)) {
+            step(lastDx < 0 ? 1 : -1);
+          }
+        }
+      };
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        startTime = performance.now();
+        lastDx = 0;
+        pointerActive = true;
+        horizontalDrag = false;
+        window.addEventListener('pointermove', onWindowMove, { passive: true });
+        window.addEventListener('pointerup', onWindowEnd, { passive: true });
+        window.addEventListener('pointercancel', onWindowEnd, { passive: true });
+      });
+
+      // Cursor-tracking 3D micro-tilt & specular sheen on the active center card
+      stage.addEventListener(
+        'pointermove',
+        (e) => {
+          if (
+            e.pointerType !== 'mouse' ||
+            pointerActive ||
+            !finePointerQuery.matches ||
+            prefersReducedQuery.matches ||
+            section.classList.contains('is-motion-paused')
+          ) {
+            return;
+          }
+
+          const activeCard = cards[activeIndex];
+          if (!activeCard) return;
+
+          const rect = activeCard.getBoundingClientRect();
+          const inside =
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right &&
+            e.clientY >= rect.top &&
+            e.clientY <= rect.bottom;
+
+          if (!inside) {
+            cancelTiltFrame();
+            if (activeCard.classList.contains('is-tilting')) {
+              resetCardTilt(activeCard);
+            }
+            return;
+          }
+
+          const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+          const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+
+          if (tiltRafId) window.cancelAnimationFrame(tiltRafId);
+          tiltRafId = window.requestAnimationFrame(() => {
+            activeCard.classList.add('is-tilting');
+            activeCard.style.setProperty('--card-rx', `${(-ny * 4.2).toFixed(2)}deg`);
+            activeCard.style.setProperty('--card-ry', `${(nx * 5.2).toFixed(2)}deg`);
+            activeCard.style.setProperty('--card-tilt-x', nx.toFixed(3));
+            activeCard.style.setProperty('--card-tilt-y', ny.toFixed(3));
+            activeCard.style.setProperty('--sheen-x', `${(50 + nx * 32).toFixed(1)}%`);
+            activeCard.style.setProperty('--sheen-y', `${(34 + ny * 26).toFixed(1)}%`);
+          });
+        },
+        { passive: true }
+      );
+
+      stage.addEventListener('pointerleave', () => {
+        resetAllTilts();
+      });
+
+      // Horizontal trackpad / wheel navigation with cooldown
+      let wheelCooldownUntil = 0;
+      stage.addEventListener(
+        'wheel',
+        (e) => {
+          if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 22) return;
+          e.preventDefault();
+          const now = performance.now();
+          if (now < wheelCooldownUntil) return;
+          wheelCooldownUntil = now + 420;
+          step(e.deltaX > 0 ? 1 : -1);
+        },
+        { passive: false }
+      );
+
+      let resizeTimer: number | undefined;
+      window.addEventListener(
+        'resize',
+        () => {
+          window.clearTimeout(resizeTimer);
+          resizeTimer = window.setTimeout(() => render(false), 120);
+        },
+        { passive: true }
+      );
+
+      render(false);
+    });
   }
 
-  /* 1. Ensure Swiper tracks stretch slides to uniform height */
-  #serviceSlider1 .swiper-wrapper {
-    display: flex !important;
-    align-items: stretch !important;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initServicesCoverflow);
+  } else {
+    initServicesCoverflow();
   }
-
-  #serviceSlider1 .swiper-slide {
-    height: auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-  }
-
-  /* 2. Service Box Base - Scoped to #serviceSlider1, uniform dimensions, hardware acceleration */
-  #serviceSlider1 .service-box {
-    width: 100% !important;
-    height: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    flex: 1 1 auto !important;
-    background-color: #22416D !important;
-    background-image: none !important;
-    border-radius: 16px !important;
-    border: 1px solid var(--bina-slate-200, #E2E8F0) !important;
-    overflow: hidden !important;
-    position: relative !important;
-    z-index: 1 !important;
-    padding: 32px 28px !important;
-    transform: translateY(0) translateZ(0);
-    will-change: transform, box-shadow;
-    transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s cubic-bezier(0.25, 1, 0.5, 1) !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
-  }
-
-  /* 3. Smooth background fade - eliminates abrupt horizontal wipe */
-  #serviceSlider1 .service-box:before {
-    content: '' !important;
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    background-color: #FFFFFF !important;
-    border-radius: 16px !important;
-    z-index: 1 !important;
-    opacity: 1 !important;
-    transition: opacity 0.35s ease !important;
-    pointer-events: none !important;
-  }
-
-  /* 4. Ensure all inner content sits above background layers */
-  #serviceSlider1 .service-box .service-content,
-  #serviceSlider1 .service-box .box-title,
-  #serviceSlider1 .service-box .service-box_text {
-    position: relative !important;
-    z-index: 2 !important;
-  }
-
-  /* 5. Top Header with Icon & Number */
-  #serviceSlider1 .service-box .service-content {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    border-bottom: 2px solid var(--bina-slate-200, #E2E8F0) !important;
-    margin-bottom: 24px !important;
-    padding-bottom: 24px !important;
-    transition: border-color 0.35s ease !important;
-  }
-
-  #serviceSlider1 .service-box .service-box_icon {
-    width: 58px !important;
-    height: 58px !important;
-    border-radius: 12px !important;
-    background: #EFF6FF !important;
-    color: #22416D !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-shrink: 0 !important;
-    transition: all 0.35s ease !important;
-  }
-
-  #serviceSlider1 .service-box:hover .service-box_icon {
-    background: rgba(255, 255, 255, 0.18) !important;
-    color: #FFFFFF !important;
-    transform: scale(1.06);
-  }
-
-  #serviceSlider1 .service-box .box-title {
-    margin-bottom: 10px !important;
-    font-size: 19px !important;
-    font-weight: 700 !important;
-    color: var(--bina-slate-900, #17202A) !important;
-    transition: color 0.35s ease !important;
-    line-height: 1.3 !important;
-  }
-
-  #serviceSlider1 .service-box .service-box_number {
-    font-size: 18px !important;
-    font-weight: 700 !important;
-    line-height: 28px !important;
-    color: #475569 !important;
-    transition: color 0.35s ease !important;
-  }
-
-  /* 6. Service Description - Strictly preserved line-height and metrics */
-  #serviceSlider1 .service-box .service-box_text {
-    font-size: 14px !important;
-    line-height: 1.7 !important;
-    color: #475569 !important;
-    margin-bottom: 0 !important;
-    flex-grow: 1 !important;
-    transition: color 0.35s ease !important;
-  }
-
-  /* ========================================================
-     HOVER STATES - Purely Visual (Zero Layout Shifts)
-     ======================================================== */
-  #serviceSlider1 .service-box:hover {
-    transform: translateY(-6px) translateZ(0) !important;
-    background-image: none !important;
-    box-shadow: 0 16px 36px rgba(34, 65, 109, 0.28) !important;
-  }
-
-  #serviceSlider1 .service-box:hover:before {
-    opacity: 0 !important;
-    width: 100% !important;
-  }
-
-  #serviceSlider1 .service-box:hover .box-title {
-    color: #FFFFFF !important;
-  }
-
-  #serviceSlider1 .service-box:hover .service-box_text {
-    color: #E2E8F0 !important;
-    line-height: 1.7 !important;
-  }
-
-  #serviceSlider1 .service-box:hover .service-box_number {
-    color: #84ACDF !important; /* Soft ice blue accent */
-    font-weight: 700 !important; /* Strictly matching default state */
-  }
-
-  #serviceSlider1 .service-box:hover .service-content {
-    border-bottom-color: rgba(255, 255, 255, 0.18) !important;
-  }
-
-  /* Slider Navigation Buttons */
-  .service-slider-nav {
-    margin-top: 36px;
-  }
-
-  .service-nav-btn {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    background: #FFFFFF;
-    border: 1.5px solid #E2E8F0;
-    color: #22416D;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(34, 65, 109, 0.08);
-    transition: all 0.25s ease;
-  }
-
-  .service-nav-btn:hover {
-    background: #22416D;
-    color: #FFFFFF;
-    border-color: #22416D;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(34, 65, 109, 0.25);
-  }
-
-  @media (max-width: 575px) {
-    #serviceSlider1 .service-box {
-      padding: 24px 20px !important;
-      border-radius: 14px !important;
-    }
-    #serviceSlider1 .service-box .service-box_icon {
-      width: 48px !important;
-      height: 48px !important;
-      border-radius: 10px !important;
-    }
-    #serviceSlider1 .service-box .box-title {
-      font-size: 18px !important;
-      margin-bottom: 10px !important;
-    }
-    #serviceSlider1 .service-box .service-box_text {
-      font-size: 13.5px !important;
-      line-height: 1.6 !important;
-    }
-    #serviceSlider1 .service-content {
-      padding-bottom: 16px !important;
-      margin-bottom: 16px !important;
-    }
-  }
-</style>
-
+  document.addEventListener('astro:page-load', initServicesCoverflow);
+</script>

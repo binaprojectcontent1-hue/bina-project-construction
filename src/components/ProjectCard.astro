@@ -49,8 +49,8 @@ const categoryLabel = project.category ? getCategoryLabel(project.category, curr
 
 <div class={`${colClass} ${catClass}`}>
   <article class="editorial-card">
-    <!-- Image Media Container (100% Clear & Unshaded with Shimmer Skeleton) -->
-    <div class="card-media skeleton-shimmer">
+    <!-- Image Media Container -->
+    <div class="card-media">
       <Image
         src={coverUrl}
         alt={`Portofolio ${project.title} - ${categoryLabel || project.category} Bina Project`}
@@ -174,25 +174,21 @@ const categoryLabel = project.category ? getCategoryLabel(project.category, curr
     height: 100%;
     object-fit: cover;
     display: block;
-    filter: brightness(1) saturate(1);
     transform: scale(1);
-    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .editorial-card:hover .card-media :global(img) {
     transform: scale(1.07);
-    filter: brightness(1.02) saturate(1.04);
   }
 
-  /* Floating Category Badge (Frosted Glass Navy Pill) */
+  /* Floating Category Badge (Navy Pill without expensive backdrop-filter) */
   .media-badge-pill {
     position: absolute;
     top: 14px;
     left: 14px;
     z-index: 3;
-    background: rgba(13, 25, 43, 0.72);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(13, 25, 43, 0.88);
     color: #FFFFFF;
     font-size: 10.5px;
     font-weight: 700;
@@ -216,18 +212,18 @@ const categoryLabel = project.category ? getCategoryLabel(project.category, curr
     top: 14px;
     right: 14px;
     z-index: 3;
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(255, 255, 255, 0.94);
     color: #22416D;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease, color 0.25s ease, box-shadow 0.35s ease, opacity 0.25s ease;
-    opacity: 0.85;
+    opacity: 0.9;
     text-decoration: none;
     border: none;
     outline: none;
@@ -397,6 +393,17 @@ const categoryLabel = project.category ? getCategoryLabel(project.category, curr
     transform: translateX(2px);
   }
 
+  @media (max-width: 991px), (pointer: coarse) {
+    .media-zoom-btn {
+      top: 10px;
+      right: 10px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
   /* Responsive Design for Mobile & Tablets */
   @media (max-width: 767px) {
     .editorial-card {
@@ -422,13 +429,13 @@ const categoryLabel = project.category ? getCategoryLabel(project.category, curr
     .media-zoom-btn {
       top: 10px;
       right: 10px;
-      width: 30px;
-      height: 30px;
+      width: 44px;
+      height: 44px;
     }
 
     .view-detail-btn {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
     }
   }
 

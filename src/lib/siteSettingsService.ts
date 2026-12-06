@@ -52,7 +52,7 @@ export async function getSiteSettings(): Promise<SiteConfig> {
     const mergedSocials: SocialLink[] = [
       {
         platform: 'Google Business',
-        url: data.google_business_url || 'https://share.google/p7BrsXstvH3tQTVP8',
+        url: data.google_business_url || 'https://share.google/bF9i03JuwxrcOQo7y',
         icon: 'simple-icons:google',
         label: 'Google Business Profile Resmi Bina Project',
       },

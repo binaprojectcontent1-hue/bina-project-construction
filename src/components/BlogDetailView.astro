@@ -1,0 +1,1783 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { Icon } from 'astro-icon/components';
+import { getMediaUrl } from '@lib/cdn';
+import { siteConfig } from '@config/site';
+import { createWhatsAppUrl } from '@utils/whatsapp';
+import { getCategoryLabel } from '@i18n/utils';
+import {
+  prepareEditorialArticleHtml,
+  calculateReadingTimeMinutes,
+  hasEnglishTranslation,
+  stripHtmlToPlainText,
+} from '@lib/formatContent';
+import { TEAM_MEMBERS } from '@data/team';
+import type { Article, ArticleFaqItem, Project } from '@types';
+
+interface Props {
+  article: Article;
+  allArticles: Article[];
+  allProjects: Project[];
+  lang?: 'id' | 'en';
+}
+
+const { article, allArticles, allProjects, lang = 'id' } = Astro.props;
+const isEn = lang === 'en';
+
+const homePath = isEn ? '/en/' : '/';
+const blogIndexPath = isEn ? '/en/blog/' : '/blog/';
+const blogBasePath = isEn ? '/en/blog' : '/blog';
+const portfolioBasePath = isEn ? '/en/portfolio' : '/portfolio';
+const portfolioIndexPath = isEn ? '/en/portfolio/' : '/portfolio/';
+
+const hasEnContent = hasEnglishTranslation(article);
+
+const activeTitle = isEn && article.title_en?.trim() ? article.title_en.trim() : article.title;
+const activeExcerpt = isEn && article.excerpt_en?.trim() ? article.excerpt_en.trim() : article.excerpt;
+const activeContent = isEn && article.content_en?.trim() ? article.content_en : article.content;
+const activeMetaTitle = isEn ? article.meta_title_en?.trim() : article.meta_title?.trim();
+const activeMetaDesc = isEn ? article.meta_description_en?.trim() : article.meta_description?.trim();
+const activeTakeaways = (isEn ? article.key_takeaways_en : article.key_takeaways)?.trim() || '';
+const rawFaqs = isEn ? article.faqs_en : article.faqs;
+const activeFaqs: ArticleFaqItem[] = Array.isArray(rawFaqs)
+  ? rawFaqs.filter(
+      (item): item is ArticleFaqItem =>
+        Boolean(item && typeof item.question === 'string' && item.question.trim() && typeof item.answer === 'string' && item.answer.trim())
+    )
+  : [];
+
+const categoryLabel = isEn
+  ? getCategoryLabel(article.category, 'en') || article.category
+  : article.category;
+
+const coverUrl = getMediaUrl(article.cover_image);
+
+const isJunkAlt = (val?: string | null): boolean =>
+  !val || /tanpa judul|piksel|^\s*foto\s+\d+|whatsapp|img_|dsc_|screenshot/i.test(val);
+
+const coverAlt = isJunkAlt(article.alt_cover_image)
+  ? isEn
+    ? `Cover image for ${activeTitle} by Bina Project`
+    : `Ilustrasi utama artikel ${activeTitle} oleh Bina Project`
+  : article.alt_cover_image!.trim();
+
+const pageTitle = activeMetaTitle
+  ? activeMetaTitle
+  : isEn
+    ? `${activeTitle} - Bina Project Blog`
+    : `${activeTitle} - Blog Bina Project`;
+
+const truncateAtWord = (text: string, maxLen = 158): string => {
+  const clean = stripHtmlToPlainText(text);
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  return `${(lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced).replace(/[.,;:!?-]+$/, '')}...`;
+};
+
+const pageDescription = activeMetaDesc || truncateAtWord(activeExcerpt || activeContent, 158);
+const canonicalSlugUrl = `${siteConfig.siteUrl}${isEn ? '/en' : ''}/blog/${article.slug}/`;
+const publishedIso = article.published_at || article.publish_date;
+const modifiedIso = article.updated_at || article.published_at || article.publish_date;
+const isOrgAuthor = !article.author || /^bina\s*project/i.test(article.author.trim());
+
+const matchedTeamMember = !isOrgAuthor
+  ? TEAM_MEMBERS.find(
+      (m) =>
+        m.name.toLowerCase() === article.author.trim().toLowerCase() ||
+        m.name.toLowerCase().includes(article.author.trim().toLowerCase()) ||
+        article.author.trim().toLowerCase().includes(m.name.split(',')[0].toLowerCase())
+    )
+  : undefined;
+
+const authorRoleLabel =
+  article.author_role?.trim() ||
+  (matchedTeamMember ? (isEn ? matchedTeamMember.jobTitleEn : matchedTeamMember.jobTitle) : '');
+
+const { html: preparedHtml, headings, wordCount, h2Count } = prepareEditorialArticleHtml(activeContent, lang);
+const readingMinutes = calculateReadingTimeMinutes(activeContent);
+const hasToc = h2Count >= 2;
+
+// Avoid echoing the excerpt above the body if the body already begins with the exact same text.
+const normalizeCompare = (val?: string | null): string =>
+  (val || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+const normalizedExcerpt = normalizeCompare(activeExcerpt);
+const normalizedBody = normalizeCompare(preparedHtml);
+const showExcerptDeck =
+  Boolean(normalizedExcerpt) &&
+  normalizedExcerpt.length > 24 &&
+  !normalizedBody.startsWith(normalizedExcerpt.slice(0, Math.min(80, normalizedExcerpt.length)));
+
+const recentArticles = allArticles
+  .filter((a) => a.slug !== article.slug && (!isEn || hasEnglishTranslation(a)))
+  .slice(0, 3);
+
+// Rank real portfolio projects by specific title/keyword relevance first, then category match.
+const stopWords = new Set([
+  'untuk', 'yang', 'dengan', 'dalam', 'dari', 'kunci', 'trik', 'cara', 'tips',
+  'desain', 'modern', 'nyaman', 'bina', 'project', 'rumah', 'interior', 'eksterior', 'konstruksi',
+  'malang', 'surabaya', 'sidoarjo', 'pasuruan', 'batu', 'jawa', 'timur', 'indonesia',
+]);
+const titleTokens = Array.from(
+  new Set(
+    `${article.title} ${activeTitle} ${article.focus_keyword || ''}`
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((tok) => tok.length >= 4 && !stopWords.has(tok))
+  )
+);
+
+const relatedProjects = [...allProjects]
+  .map((proj) => {
+    const titleAndCat = `${proj.title} ${proj.category}`.toLowerCase();
+    let score = 0;
+    if ((proj.category || '').toLowerCase() === (article.category || '').toLowerCase()) score += 2;
+    for (const tok of titleTokens) {
+      if (titleAndCat.includes(tok)) score += 6;
+    }
+    return { proj, score };
+  })
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3)
+  .map((entry) => entry.proj);
+
+const waMessage = isEn
+  ? `Hello Bina Project Team, I just read your article "${activeTitle}" on your website and would like to consult regarding my project plans. Thank you.`
+  : `Halo Tim Bina Project, saya baru membaca artikel "${activeTitle}" di website dan ingin berkonsultasi mengenai rencana desain atau konstruksi properti saya. Terima kasih.`;
+const waUrl = createWhatsAppUrl({ customMessage: waMessage });
+
+const shareWhatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${activeTitle} - ${canonicalSlugUrl}`)}`;
+const shareLinkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(canonicalSlugUrl)}`;
+const shareXUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(canonicalSlugUrl)}&text=${encodeURIComponent(activeTitle)}`;
+
+// Structured data: BlogPosting/Article, BreadcrumbList, and optional FAQPage connected to Organization @id.
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': ['BlogPosting', 'Article'],
+  '@id': `${canonicalSlugUrl}#article`,
+  headline: pageTitle,
+  name: activeTitle,
+  description: pageDescription,
+  image: coverUrl,
+  url: canonicalSlugUrl,
+  mainEntityOfPage: { '@id': `${canonicalSlugUrl}#webpage` },
+  datePublished: publishedIso,
+  dateModified: modifiedIso,
+  wordCount: wordCount > 0 ? wordCount : undefined,
+  author: isOrgAuthor
+    ? { '@id': `${siteConfig.siteUrl}/#organization` }
+    : {
+        '@type': 'Person',
+        name: matchedTeamMember?.name || article.author,
+        ...(authorRoleLabel ? { jobTitle: authorRoleLabel } : {}),
+        url: `${siteConfig.siteUrl}${isEn ? '/en' : ''}/about/#our-team`,
+        worksFor: { '@id': `${siteConfig.siteUrl}/#organization` },
+      },
+  publisher: { '@id': `${siteConfig.siteUrl}/#organization` },
+  inLanguage: isEn ? 'en-US' : 'id-ID',
+  ...(article.focus_keyword ? { keywords: article.focus_keyword } : {}),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: isEn ? 'Home' : 'Beranda',
+      item: `${siteConfig.siteUrl}${homePath}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: isEn ? 'Articles' : 'Artikel',
+      item: `${siteConfig.siteUrl}${blogIndexPath}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: activeTitle,
+      item: canonicalSlugUrl,
+    },
+  ],
+};
+
+const faqSchema =
+  activeFaqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        '@id': `${canonicalSlugUrl}#faq`,
+        mainEntity: activeFaqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question.trim(),
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer.trim(),
+          },
+        })),
+      }
+    : null;
+
+const ogImageUrl =
+  article.og_image_type === 'raw_cover' && coverUrl
+    ? coverUrl
+    : `${siteConfig.siteUrl}/og/blog/${article.slug}.png`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={pageTitle}
+  description={pageDescription}
+  ogImage={ogImageUrl}
+  canonicalUrl={canonicalSlugUrl}
+  hasEnAlternate={hasEnContent}
+  type="article"
+  publishedTime={publishedIso}
+  modifiedTime={modifiedIso}
+  preloadImage={coverUrl}
+>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  {faqSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
+
+  <!-- Hairline reading progress bar at top edge of viewport -->
+  <div class="bd-progress-track" aria-hidden="true">
+    <div class="bd-progress-fill" data-bd-progress></div>
+  </div>
+
+  <article class="bd-journal" data-bd-root>
+    <!-- Band 1: Editorial Header & Framed Cover Plate -->
+    <header class="bd-hero-band">
+      <div class="bd-container">
+        <nav class="bd-breadcrumb" aria-label={isEn ? 'Breadcrumb navigation' : 'Navigasi breadcrumb'}>
+          <ol class="bd-breadcrumb-list">
+            <li><a href={homePath}>{isEn ? 'Home' : 'Beranda'}</a></li>
+            <li aria-hidden="true" class="bd-breadcrumb-sep">/</li>
+            <li><a href={blogIndexPath}>{isEn ? 'Articles' : 'Artikel'}</a></li>
+            <li aria-hidden="true" class="bd-breadcrumb-sep">/</li>
+            <li aria-current="page" class="bd-breadcrumb-current">{activeTitle}</li>
+          </ol>
+        </nav>
+
+        <div class="bd-header-block">
+          <div class="blog-meta bd-meta-row">
+            {categoryLabel && <span class="bd-meta-cat">{categoryLabel}</span>}
+            {categoryLabel && <span class="bd-meta-rule" aria-hidden="true"></span>}
+            <time datetime={publishedIso} class="bd-meta-item">{article.publish_date}</time>
+            <span class="bd-meta-rule" aria-hidden="true"></span>
+            <span class="bd-meta-item bd-tabular">
+              {isEn ? `${readingMinutes} min read` : `${readingMinutes} mnt baca`}
+            </span>
+            {article.author && (
+              <>
+                <span class="bd-meta-rule" aria-hidden="true"></span>
+                <span class="bd-meta-item">
+                  {isEn ? `By ${article.author}` : `Oleh ${article.author}`}
+                </span>
+              </>
+            )}
+          </div>
+
+          <h1 class="bd-title">{activeTitle}</h1>
+
+          {showExcerptDeck && (
+            <p class="bd-deck">{activeExcerpt}</p>
+          )}
+        </div>
+
+        <figure class="bd-cover-figure">
+          <div class="bd-cover-frame">
+            <img
+              src={coverUrl}
+              alt={coverAlt}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              width="1280"
+              height="720"
+              class="bd-cover-img"
+            />
+          </div>
+          {article.cover_caption?.trim() && (
+            <figcaption class="bd-cover-caption">{article.cover_caption.trim()}</figcaption>
+          )}
+        </figure>
+      </div>
+    </header>
+
+    <!-- Band 2: Reading Canvas with Optional Auto-TOC -->
+    <section class="bd-body-band" aria-label={isEn ? 'Article content' : 'Isi artikel'}>
+      <div class="bd-container">
+        <div class={`bd-reading-shell ${hasToc ? 'has-toc' : 'is-centered'}`}>
+          <div class="bd-prose-col">
+            {hasToc && (
+              <details class="bd-toc-mobile">
+                <summary class="bd-toc-summary">
+                  <span>{isEn ? 'On this page' : 'Daftar Isi Artikel'}</span>
+                  <Icon name="solar:alt-arrow-down-linear" width="16" height="16" class="bd-toc-chevron" aria-hidden="true" />
+                </summary>
+                <ol class="bd-toc-list">
+                  {headings.map((h) => (
+                    <li class={h.level === 3 ? 'is-sub' : undefined}>
+                      <a href={`#${h.id}`}>{h.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
+
+            {activeTakeaways && (
+              <aside class="bd-takeaways" aria-label={isEn ? 'Key takeaways' : 'Ringkasan cepat'}>
+                <span class="bd-takeaways-kicker">
+                  {isEn ? 'Key Takeaways' : 'Ringkasan Cepat'}
+                </span>
+                <p class="bd-takeaways-text">{activeTakeaways}</p>
+              </aside>
+            )}
+
+            {preparedHtml ? (
+              <div class="article-body bd-article-body" set:html={preparedHtml} />
+            ) : (
+              <p class="bd-empty-state">
+                {isEn
+                  ? 'Full article content is currently being prepared.'
+                  : 'Isi lengkap artikel ini sedang dalam tahap penyusunan.'}
+              </p>
+            )}
+
+            {activeFaqs.length > 0 && (
+              <section class="bd-faq-block" aria-labelledby="bd-faq-heading">
+                <span class="bd-faq-kicker">{isEn ? 'Frequently Asked Questions' : 'Pertanyaan Umum'}</span>
+                <h2 id="bd-faq-heading" class="bd-faq-heading">
+                  {isEn ? 'Common Questions About This Topic' : 'Pertanyaan yang Sering Diajukan'}
+                </h2>
+                <div class="bd-faq-list">
+                  {activeFaqs.map((faq) => (
+                    <details class="bd-faq-item">
+                      <summary class="bd-faq-q">
+                        <span>{faq.question}</span>
+                        <Icon name="solar:alt-arrow-down-linear" width="16" height="16" class="bd-faq-chevron" aria-hidden="true" />
+                      </summary>
+                      <div class="bd-faq-a">
+                        <p>{faq.answer}</p>
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <!-- Reader Action & Attribution Strip -->
+            <footer class="bd-article-footer">
+              <div class="bd-author-note">
+                <span class="bd-author-label">{isEn ? 'Published by' : 'Ditulis oleh'}</span>
+                <strong class="bd-author-name">{matchedTeamMember?.name || article.author || 'Bina Project Editorial'}</strong>
+                <span class="bd-author-sub">
+                  {authorRoleLabel
+                    ? `${authorRoleLabel} - Bina Project`
+                    : isEn
+                      ? 'Architecture, interior & construction studio in Malang and East Java.'
+                      : 'Tim arsitektur, interior, dan konstruksi Bina Project di Malang & Jawa Timur.'}
+                </span>
+              </div>
+
+              <div class="bd-share-bar">
+                <span class="bd-share-label">{isEn ? 'Share article' : 'Bagikan artikel'}</span>
+                <div class="bd-share-actions">
+                  <button
+                    type="button"
+                    class="bd-copy-btn"
+                    data-bd-copy
+                    data-url={canonicalSlugUrl}
+                    data-label-default={isEn ? 'Copy Link' : 'Salin Tautan'}
+                    data-label-copied={isEn ? 'Link Copied' : 'Tautan Tersalin'}
+                    data-label-failed={isEn ? 'Copy Manually' : 'Salin Manual'}
+                  >
+                    <Icon name="solar:link-minimalistic-2-linear" width="16" height="16" aria-hidden="true" />
+                    <span data-bd-copy-text>{isEn ? 'Copy Link' : 'Salin Tautan'}</span>
+                  </button>
+                  <a
+                    href={shareWhatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="bd-share-icon-btn"
+                    aria-label={isEn ? 'Share on WhatsApp' : 'Bagikan via WhatsApp'}
+                  >
+                    <Icon name="simple-icons:whatsapp" width="17" height="17" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={shareLinkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="bd-share-icon-btn"
+                    aria-label={isEn ? 'Share on LinkedIn' : 'Bagikan via LinkedIn'}
+                  >
+                    <Icon name="simple-icons:linkedin" width="16" height="16" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={shareXUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="bd-share-icon-btn"
+                    aria-label={isEn ? 'Share on X' : 'Bagikan via X'}
+                  >
+                    <Icon name="simple-icons:x" width="15" height="15" aria-hidden="true" />
+                  </a>
+                </div>
+                <span class="bd-sr-live" data-bd-copy-live aria-live="polite"></span>
+              </div>
+            </footer>
+
+            <div class="bd-back-row">
+              <a href={blogIndexPath} class="bd-back-link">
+                <Icon name="solar:arrow-left-linear" width="16" height="16" aria-hidden="true" />
+                <span>{isEn ? 'Back to All Articles' : 'Kembali ke Semua Artikel'}</span>
+              </a>
+            </div>
+          </div>
+
+          {hasToc && (
+            <aside class="bd-toc-rail" aria-label={isEn ? 'Table of contents' : 'Daftar isi'}>
+              <nav class="bd-toc-card">
+                <span class="bd-toc-title">{isEn ? 'Contents' : 'Daftar Isi'}</span>
+                <ol class="bd-toc-list" data-bd-toc>
+                  {headings.map((h) => (
+                    <li class={h.level === 3 ? 'is-sub' : undefined}>
+                      <a href={`#${h.id}`} data-toc-link={h.id}>{h.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </aside>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: Related Real Portfolio Projects, Dynamic More Articles, and Consultation Strip -->
+    <section class="bd-discovery-band" aria-label={isEn ? 'Related projects and consultation' : 'Proyek terkait dan konsultasi'}>
+      <div class="bd-container">
+        {relatedProjects.length > 0 && (
+          <div class="bd-block">
+            <div class="bd-block-head">
+              <div>
+                <span class="bd-kicker">{isEn ? 'Realized Work' : 'Bukti Karya Nyata'}</span>
+                <h2 class="bd-section-title">
+                  {isEn ? 'Related Portfolio Projects' : 'Proyek Terkait Topik Ini'}
+                </h2>
+              </div>
+              <a href={portfolioIndexPath} class="bd-text-link">
+                {isEn ? 'View all projects' : 'Lihat semua portofolio'}
+              </a>
+            </div>
+
+            <div class="bd-related-grid">
+              {relatedProjects.map((proj) => {
+                const projCat = isEn ? getCategoryLabel(proj.category, 'en') || proj.category : proj.category;
+                const projImg = getMediaUrl(proj.cover_image);
+                const projHref = `${portfolioBasePath}/${proj.slug}/`;
+                const projAlt = isJunkAlt(proj.alt_cover_image)
+                  ? isEn
+                    ? `${proj.title} (${projCat}) in ${proj.location}`
+                    : `${proj.title} (${proj.category}) di ${proj.location}`
+                  : proj.alt_cover_image!.trim();
+                return (
+                  <article class="bd-card">
+                    <a href={projHref} class="bd-card-link">
+                      <div class="bd-card-thumb">
+                        <img
+                          src={projImg}
+                          alt={projAlt}
+                          loading="lazy"
+                          decoding="async"
+                          width="640"
+                          height="420"
+                        />
+                      </div>
+                      <div class="bd-card-body">
+                        <div class="bd-card-meta">
+                          <span>{projCat}</span>
+                          <span aria-hidden="true">/</span>
+                          <span>{proj.location}</span>
+                        </div>
+                        <h3 class="bd-card-title">{proj.title}</h3>
+                      </div>
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {recentArticles.length > 0 && (
+          <div class="bd-block">
+            <div class="bd-block-head">
+              <div>
+                <span class="bd-kicker">{isEn ? 'Keep Reading' : 'Bacaan Lainnya'}</span>
+                <h2 class="bd-section-title">
+                  {isEn ? 'More Editorial Articles' : 'Artikel Terbaru Lainnya'}
+                </h2>
+              </div>
+              <a href={blogIndexPath} class="bd-text-link">
+                {isEn ? 'All articles' : 'Semua artikel'}
+              </a>
+            </div>
+
+            <div class="bd-related-grid">
+              {recentArticles.map((recent) => {
+                const recentTitle = isEn && recent.title_en?.trim() ? recent.title_en.trim() : recent.title;
+                const recentCat = isEn ? getCategoryLabel(recent.category, 'en') || recent.category : recent.category;
+                const recentHref = `${blogBasePath}/${recent.slug}/`;
+                const recentAlt = isJunkAlt(recent.alt_cover_image)
+                  ? isEn
+                    ? `Cover image for ${recentTitle} by Bina Project`
+                    : `Ilustrasi artikel ${recentTitle} oleh Bina Project`
+                  : recent.alt_cover_image!.trim();
+                return (
+                  <article class="bd-card">
+                    <a href={recentHref} class="bd-card-link">
+                      <div class="bd-card-thumb">
+                        <img
+                          src={getMediaUrl(recent.cover_image)}
+                          alt={recentAlt}
+                          loading="lazy"
+                          decoding="async"
+                          width="640"
+                          height="420"
+                        />
+                      </div>
+                      <div class="bd-card-body">
+                        <div class="bd-card-meta">
+                          <span>{recentCat}</span>
+                          <span aria-hidden="true">/</span>
+                          <time datetime={recent.published_at || recent.publish_date}>{recent.publish_date}</time>
+                        </div>
+                        <h3 class="bd-card-title">{recentTitle}</h3>
+                      </div>
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <div class="bd-closing-strip">
+          <div class="bd-closing-copy">
+            <span class="bd-closing-kicker">
+              {isEn ? 'Architecture & Interior Consultation' : 'Konsultasi Desain & Konstruksi'}
+            </span>
+            <h2 class="bd-closing-title">
+              {isEn
+                ? 'Want to apply these ideas to your own space?'
+                : 'Ingin menerapkan konsep ini di rumah atau bangunan Anda?'}
+            </h2>
+            <p class="bd-closing-desc">
+              {isEn
+                ? 'Discuss room dimensions, material specifications, and budget planning directly with the Bina Project architectural team.'
+                : 'Diskusikan ukuran ruang, pilihan material, dan rencana anggaran biaya (RAB) bersama tim arsitek Bina Project sebelum mulai pengerjaan.'}
+            </p>
+          </div>
+          <div class="bd-closing-actions">
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="bd-closing-btn"
+              onclick={`if(typeof window.trackLead==='function') window.trackLead('blog_closing_wa_cta', '${activeTitle.replace(/'/g, "\\'")}');`}
+            >
+              <Icon name="simple-icons:whatsapp" width="18" height="18" aria-hidden="true" />
+              <span>{isEn ? 'Consult via WhatsApp' : 'Konsultasi via WhatsApp'}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  function initBlogDetailView() {
+    const roots = document.querySelectorAll<HTMLElement>('[data-bd-root]');
+
+    roots.forEach((root) => {
+      if (root.dataset.bdInitialized === 'true') return;
+      root.dataset.bdInitialized = 'true';
+
+      // 1. Hairline reading progress indicator
+      const progressFill = document.querySelector<HTMLElement>('[data-bd-progress]');
+      const bodyBand = root.querySelector<HTMLElement>('.bd-body-band');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (progressFill && bodyBand && !prefersReducedMotion) {
+        let ticking = false;
+        const updateProgress = () => {
+          const rect = bodyBand.getBoundingClientRect();
+          const totalScrollable = Math.max(1, bodyBand.offsetHeight - window.innerHeight * 0.45);
+          const progressed = Math.min(1, Math.max(0, (window.innerHeight * 0.25 - rect.top) / totalScrollable));
+          progressFill.style.transform = `scaleX(${progressed.toFixed(4)})`;
+          ticking = false;
+        };
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              window.requestAnimationFrame(updateProgress);
+              ticking = true;
+            }
+          },
+          { passive: true }
+        );
+        window.requestAnimationFrame(updateProgress);
+      }
+
+      // 2. Copy article canonical link with instant live-region confirmation
+      const copyBtn = root.querySelector<HTMLButtonElement>('[data-bd-copy]');
+      const copyTextEl = copyBtn?.querySelector<HTMLElement>('[data-bd-copy-text]');
+      const liveEl = root.querySelector<HTMLElement>('[data-bd-copy-live]');
+
+      if (copyBtn && copyTextEl) {
+        let resetTimer: number | null = null;
+        copyBtn.addEventListener('click', async () => {
+          const targetUrl = copyBtn.dataset.url || window.location.href;
+          const copiedLabel = copyBtn.dataset.labelCopied || 'Tautan Tersalin';
+          const defaultLabel = copyBtn.dataset.labelDefault || 'Salin Tautan';
+          const failedLabel = copyBtn.dataset.labelFailed || 'Salin Manual';
+
+          let succeeded = false;
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(targetUrl);
+              succeeded = true;
+            }
+          } catch {
+            succeeded = false;
+          }
+
+          if (!succeeded) {
+            try {
+              const tempInput = document.createElement('input');
+              tempInput.value = targetUrl;
+              tempInput.setAttribute('readonly', '');
+              tempInput.style.position = 'fixed';
+              tempInput.style.opacity = '0';
+              document.body.appendChild(tempInput);
+              tempInput.select();
+              succeeded = document.execCommand('copy');
+              tempInput.remove();
+            } catch {
+              succeeded = false;
+            }
+          }
+
+          copyBtn.classList.toggle('is-copied', succeeded);
+          copyTextEl.textContent = succeeded ? copiedLabel : failedLabel;
+          if (liveEl) liveEl.textContent = succeeded ? copiedLabel : failedLabel;
+
+          if (resetTimer !== null) window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(() => {
+            copyBtn.classList.remove('is-copied');
+            copyTextEl.textContent = defaultLabel;
+            if (liveEl) liveEl.textContent = '';
+          }, 2400);
+        });
+      }
+
+      // 3. Scroll-spy highlight for sticky desktop TOC
+      const tocLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+      if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+        const targetHeadings = tocLinks
+          .map((link) => document.getElementById(link.dataset.tocLink || ''))
+          .filter((el): el is HTMLElement => Boolean(el));
+
+        const setActiveLink = (id: string) => {
+          tocLinks.forEach((link) => {
+            const isMatch = link.dataset.tocLink === id;
+            link.classList.toggle('is-active', isMatch);
+            if (isMatch) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+          });
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries.find((e) => e.isIntersecting);
+            if (visible?.target?.id) setActiveLink(visible.target.id);
+          },
+          { rootMargin: '-96px 0px -65% 0px', threshold: 0 }
+        );
+
+        targetHeadings.forEach((h) => observer.observe(h));
+        if (targetHeadings[0]?.id) setActiveLink(targetHeadings[0].id);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBlogDetailView);
+  } else {
+    initBlogDetailView();
+  }
+  document.addEventListener('astro:page-load', initBlogDetailView);
+</script>
+
+<style>
+  .bd-progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    z-index: 1010;
+    pointer-events: none;
+    background-color: transparent;
+  }
+
+  .bd-progress-fill {
+    width: 100%;
+    height: 100%;
+    background-color: #22416D;
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
+  }
+
+  .bd-journal {
+    background-color: #FFFFFF;
+    color: #0F172A;
+  }
+
+  .bd-container {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Band 1: Header & Framed Cover */
+  .bd-hero-band {
+    padding: 28px 0 48px;
+    border-bottom: 1px solid #E2E8F0;
+    background-color: #FFFFFF;
+  }
+
+  .bd-breadcrumb {
+    margin-bottom: 24px;
+  }
+
+  .bd-breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-family: 'Archivo', sans-serif;
+    font-size: 13px;
+    color: #475569;
+  }
+
+  .bd-breadcrumb-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: #22416D;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .bd-breadcrumb-list a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .bd-breadcrumb-list a:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  .bd-breadcrumb-sep {
+    color: #94A3B8;
+  }
+
+  .bd-breadcrumb-current {
+    color: #475569;
+    font-weight: 500;
+  }
+
+  .bd-header-block {
+    max-width: 820px;
+    margin: 0 auto 32px;
+  }
+
+  .bd-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 16px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .bd-meta-cat {
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #22416D;
+  }
+
+  .bd-meta-rule {
+    width: 12px;
+    height: 1px;
+    background-color: #CBD5E1;
+  }
+
+  .bd-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bd-title {
+    font-family: 'Archivo', sans-serif;
+    font-size: clamp(1.8rem, 3.6vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: #0F172A;
+    margin: 0;
+  }
+
+  .bd-deck {
+    font-family: 'Titillium Web', sans-serif;
+    font-size: clamp(1.06rem, 1.5vw, 1.2rem);
+    line-height: 1.65;
+    color: #334155;
+    margin: 18px 0 0;
+    max-width: 66ch;
+  }
+
+  .bd-cover-frame {
+    margin: 0 auto;
+    max-width: 960px;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #E2E8F0;
+    border: 1px solid #E2E8F0;
+    aspect-ratio: 16 / 9;
+    max-height: 540px;
+  }
+
+  .bd-cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Band 2: Reading Canvas */
+  .bd-body-band {
+    padding: 56px 0 68px;
+    background-color: #FFFFFF;
+  }
+
+  .bd-reading-shell.is-centered {
+    max-width: 68ch;
+    margin: 0 auto;
+  }
+
+  .bd-reading-shell.has-toc {
+    display: grid;
+    grid-template-columns: minmax(0, 68ch) minmax(220px, 260px);
+    justify-content: center;
+    gap: 48px;
+    align-items: start;
+  }
+
+  .bd-prose-col {
+    min-width: 0;
+  }
+
+  .bd-toc-mobile {
+    display: none;
+    margin-bottom: 28px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background-color: #F8FAFC;
+    overflow: hidden;
+  }
+
+  .bd-toc-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    min-height: 48px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0F172A;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .bd-toc-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .bd-toc-summary:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: -2px;
+  }
+
+  .bd-toc-mobile[open] .bd-toc-chevron {
+    transform: rotate(180deg);
+  }
+
+  .bd-toc-rail {
+    position: sticky;
+    top: 96px;
+  }
+
+  .bd-toc-card {
+    border-left: 2px solid #E2E8F0;
+    padding-left: 16px;
+  }
+
+  .bd-toc-title {
+    display: block;
+    font-family: 'Archivo', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #475569;
+    margin-bottom: 12px;
+  }
+
+  .bd-toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bd-toc-mobile .bd-toc-list {
+    padding: 0 16px 14px;
+  }
+
+  .bd-toc-list li.is-sub {
+    padding-left: 14px;
+  }
+
+  .bd-toc-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #475569;
+    text-decoration: none;
+    transition: color 0.18s ease;
+  }
+
+  .bd-toc-list a:hover,
+  .bd-toc-list a.is-active {
+    color: #22416D;
+    font-weight: 700;
+  }
+
+  .bd-toc-list a:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  /* Editorial Article Prose Rules */
+  .bd-article-body {
+    font-family: 'Titillium Web', sans-serif;
+    font-size: 1.08rem;
+    line-height: 1.82;
+    color: #1E293B;
+    word-break: break-word;
+  }
+
+  .bd-article-body :global(p) {
+    margin: 0 0 1.45rem;
+    font-size: 1.08rem;
+    line-height: 1.82;
+    color: #1E293B;
+  }
+
+  .bd-article-body :global(h2) {
+    font-family: 'Archivo', sans-serif;
+    font-size: clamp(1.32rem, 2.2vw, 1.6rem);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    margin: 2.4rem 0 0.9rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid #E2E8F0;
+    scroll-margin-top: 96px;
+  }
+
+  .bd-article-body :global(h3) {
+    font-family: 'Archivo', sans-serif;
+    font-size: clamp(1.14rem, 1.8vw, 1.3rem);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.35;
+    margin: 1.9rem 0 0.7rem;
+    scroll-margin-top: 96px;
+  }
+
+  .bd-article-body :global(h4) {
+    font-family: 'Archivo', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  .bd-article-body :global(strong),
+  .bd-article-body :global(b) {
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .bd-article-body :global(ul),
+  .bd-article-body :global(ol) {
+    margin: 0.6rem 0 1.5rem;
+    padding-left: 1.5rem;
+  }
+
+  .bd-article-body :global(li) {
+    margin-bottom: 0.55rem;
+    line-height: 1.75;
+    color: #1E293B;
+  }
+
+  .bd-article-body :global(a) {
+    color: #22416D;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .bd-article-body :global(a:hover) {
+    color: #0F172A;
+  }
+
+  .bd-article-body :global(blockquote),
+  .bd-article-body :global(.article-reference),
+  .bd-article-body :global(.article-callout),
+  .bd-article-body :global(.callout-box) {
+    margin: 1.8rem 0;
+    padding: 1.15rem 1.4rem;
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 3px solid #22416D;
+    border-radius: 6px;
+    color: #1E293B;
+  }
+
+  .bd-article-body :global(blockquote p:last-child),
+  .bd-article-body :global(.article-reference p:last-child),
+  .bd-article-body :global(.article-callout p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .bd-article-body :global(.article-cta-box) {
+    margin: 2.2rem 0;
+    padding: 1.5rem 1.65rem;
+    background-color: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-top: 3px solid #22416D;
+    border-radius: 8px;
+  }
+
+  .bd-article-body :global(.article-cta-btn),
+  .bd-article-body :global(.article-cta-box a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    background-color: #22416D;
+    color: #FFFFFF !important;
+    text-decoration: none !important;
+    border-radius: 8px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .bd-cover-figure {
+    margin: 0;
+  }
+
+  .bd-cover-caption {
+    margin-top: 10px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #475569;
+  }
+
+  .bd-takeaways {
+    margin-bottom: 2rem;
+    padding: 1.25rem 1.45rem;
+    background-color: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-left: 3px solid #22416D;
+    border-radius: 8px;
+  }
+
+  .bd-takeaways-kicker {
+    display: block;
+    font-family: 'Archivo', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #22416D;
+    margin-bottom: 8px;
+  }
+
+  .bd-takeaways-text {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.72;
+    color: #0F172A;
+  }
+
+  .bd-faq-block {
+    margin-top: 2.75rem;
+    padding-top: 2rem;
+    border-top: 1px solid #E2E8F0;
+  }
+
+  .bd-faq-kicker {
+    display: block;
+    font-family: 'Archivo', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #22416D;
+    margin-bottom: 6px;
+  }
+
+  .bd-faq-heading {
+    font-family: 'Archivo', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #0F172A;
+    margin: 0 0 1rem;
+  }
+
+  .bd-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .bd-faq-item {
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background-color: #FFFFFF;
+  }
+
+  .bd-faq-q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 12px 16px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #0F172A;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .bd-faq-q::-webkit-details-marker {
+    display: none;
+  }
+
+  .bd-faq-q:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: -2px;
+    border-radius: 8px;
+  }
+
+  .bd-faq-item[open] .bd-faq-chevron {
+    transform: rotate(180deg);
+  }
+
+  .bd-faq-a {
+    padding: 0 16px 14px;
+    color: #334155;
+    font-size: 0.95rem;
+    line-height: 1.72;
+  }
+
+  .bd-faq-a p {
+    margin: 0;
+  }
+
+  .bd-article-body :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid #E2E8F0;
+    margin: 1.8rem auto;
+    display: block;
+  }
+
+  .bd-article-body :global(.bd-table-scroll) {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.8rem 0;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+  }
+
+  .bd-article-body :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    min-width: 480px;
+  }
+
+  .bd-article-body :global(th),
+  .bd-article-body :global(td) {
+    padding: 11px 14px;
+    border-bottom: 1px solid #E2E8F0;
+    text-align: left;
+  }
+
+  .bd-article-body :global(th) {
+    background-color: #F8FAFC;
+    font-family: 'Archivo', sans-serif;
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .bd-empty-state {
+    color: #475569;
+    margin: 0;
+  }
+
+  /* Article Attribution & Share Utility Footer */
+  .bd-article-footer {
+    margin-top: 44px;
+    padding: 24px 0;
+    border-top: 1px solid #CBD5E1;
+    border-bottom: 1px solid #CBD5E1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px 32px;
+    flex-wrap: wrap;
+  }
+
+  .bd-author-note {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-width: 38ch;
+  }
+
+  .bd-author-label,
+  .bd-share-label {
+    font-family: 'Archivo', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #475569;
+  }
+
+  .bd-author-name {
+    font-family: 'Archivo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .bd-author-sub {
+    font-size: 13.5px;
+    color: #475569;
+    line-height: 1.5;
+  }
+
+  .bd-share-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bd-share-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .bd-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background-color: #FFFFFF;
+    color: #0F172A;
+    font-family: 'Archivo', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .bd-copy-btn:hover {
+    border-color: #22416D;
+    background-color: #F8FAFC;
+  }
+
+  .bd-copy-btn.is-copied {
+    border-color: #00705B;
+    background-color: #00705B;
+    color: #FFFFFF;
+  }
+
+  .bd-copy-btn:focus-visible,
+  .bd-share-icon-btn:focus-visible {
+    outline: 3px solid #22416D;
+    outline-offset: 2px;
+  }
+
+  .bd-share-icon-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background-color: #FFFFFF;
+    color: #22416D;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .bd-share-icon-btn:hover {
+    border-color: #22416D;
+    background-color: #22416D;
+    color: #FFFFFF;
+  }
+
+  .bd-sr-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .bd-back-row {
+    margin-top: 22px;
+  }
+
+  .bd-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #22416D;
+    text-decoration: none;
+  }
+
+  .bd-back-link:hover {
+    color: #0F172A;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .bd-back-link:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  /* Band 3: Related Portfolio Projects, Dynamic Articles & Closing Strip */
+  .bd-discovery-band {
+    padding: 64px 0 80px;
+    background-color: #F8FAFC;
+    border-top: 1px solid #E2E8F0;
+  }
+
+  .bd-block {
+    margin-bottom: 48px;
+  }
+
+  .bd-block-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .bd-kicker {
+    display: block;
+    font-family: 'Archivo', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #22416D;
+    margin-bottom: 6px;
+  }
+
+  .bd-section-title {
+    font-family: 'Archivo', sans-serif;
+    font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #0F172A;
+    margin: 0;
+  }
+
+  .bd-text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #22416D;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .bd-text-link:hover {
+    color: #0F172A;
+  }
+
+  .bd-text-link:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  .bd-related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .bd-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s ease, transform 0.25s ease;
+  }
+
+  .bd-card:hover {
+    border-color: #22416D;
+    transform: translateY(-2px);
+  }
+
+  .bd-card-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .bd-card-link:focus-visible {
+    outline: 3px solid #22416D;
+    outline-offset: -3px;
+  }
+
+  .bd-card-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background-color: #E2E8F0;
+    overflow: hidden;
+  }
+
+  .bd-card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .bd-card:hover .bd-card-thumb img {
+    transform: scale(1.04);
+  }
+
+  .bd-card-body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bd-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+  }
+
+  .bd-card-title {
+    font-family: 'Archivo', sans-serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #0F172A;
+    margin: 0;
+  }
+
+  .bd-closing-strip {
+    background-color: #122138;
+    border-radius: 10px;
+    padding: clamp(26px, 4vw, 44px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 36px;
+    flex-wrap: wrap;
+  }
+
+  .bd-closing-copy {
+    max-width: 58ch;
+  }
+
+  .bd-closing-kicker {
+    display: block;
+    font-family: 'Archivo', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #93C5FD;
+    margin-bottom: 8px;
+  }
+
+  .bd-closing-title {
+    font-family: 'Archivo', sans-serif;
+    font-size: clamp(1.35rem, 2.3vw, 1.8rem);
+    font-weight: 700;
+    line-height: 1.25;
+    color: #FFFFFF;
+    margin: 0 0 10px;
+  }
+
+  .bd-closing-desc {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: #CBD5E1;
+    margin: 0;
+  }
+
+  .bd-closing-actions {
+    flex-shrink: 0;
+  }
+
+  .bd-closing-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    color: #0F172A !important;
+    font-family: 'Archivo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .bd-closing-btn:hover {
+    background-color: #E2E8F0;
+    transform: translateY(-1px);
+  }
+
+  .bd-closing-btn:focus-visible {
+    outline: 3px solid #93C5FD;
+    outline-offset: 3px;
+  }
+
+  /* Tablet Breakpoint (<= 1023px for TOC collapse, <= 991px for grid reflow) */
+  @media (max-width: 1023px) {
+    .bd-reading-shell.has-toc {
+      grid-template-columns: 1fr;
+      max-width: 68ch;
+      margin: 0 auto;
+    }
+
+    .bd-toc-rail {
+      display: none;
+    }
+
+    .bd-toc-mobile {
+      display: block;
+    }
+
+    .bd-toc-mobile .bd-toc-list a {
+      min-height: 44px;
+      min-width: 44px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .bd-breadcrumb-list a {
+      min-height: 44px;
+      min-width: 44px;
+      justify-content: flex-start;
+      padding-inline: 2px;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .bd-hero-band {
+      padding: 20px 0 36px;
+    }
+
+    .bd-body-band {
+      padding: 40px 0 48px;
+    }
+
+    .bd-discovery-band {
+      padding: 48px 0 56px;
+    }
+
+    .bd-related-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bd-card:nth-child(3) {
+      grid-column: span 2;
+    }
+  }
+
+  /* Phone Breakpoint (<= 767px) */
+  @media (max-width: 767px) {
+    .bd-container {
+      padding: 0 16px;
+    }
+
+    .bd-hero-band {
+      padding: 14px 0 28px;
+    }
+
+    .bd-breadcrumb {
+      margin-bottom: 14px;
+    }
+
+    .bd-header-block {
+      margin-bottom: 22px;
+    }
+
+    .bd-meta-row {
+      font-size: 12px;
+      gap: 6px 10px;
+    }
+
+    .bd-cover-frame {
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+    }
+
+    .bd-article-body,
+    .bd-article-body :global(p) {
+      font-size: 1rem;
+      line-height: 1.78;
+    }
+
+    .bd-article-footer {
+      flex-direction: column;
+    }
+
+    .bd-share-bar,
+    .bd-share-actions {
+      width: 100%;
+    }
+
+    .bd-related-grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .bd-card:nth-child(3) {
+      grid-column: auto;
+    }
+
+    .bd-closing-strip {
+      padding: 24px 20px;
+    }
+
+    .bd-closing-actions,
+    .bd-closing-btn {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bd-progress-track {
+      display: none;
+    }
+
+    .bd-card,
+    .bd-card-thumb img,
+    .bd-copy-btn,
+    .bd-share-icon-btn,
+    .bd-closing-btn,
+    .bd-toc-list a {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+</style>

@@ -1,0 +1,314 @@
+/* ==========================================================================
+   BINA PROJECT - UNIFIED DIAGONAL WIPE BUTTON HOVER SYSTEM
+   Consistent cross-site button interaction adapted for brand palette & WCAG AA
+   ========================================================================== */
+
+:is(
+  a,
+  button
+):is(
+  .th-btn,
+  .shadcn-cta-btn,
+  .about-primary-btn,
+  .about-secondary-btn,
+  .hero-pill-btn-primary,
+  .hero-pill-btn-secondary,
+  .view-all-portfolio-btn,
+  .ba-wa-cta-btn,
+  .faq-bento-btn,
+  .coverage-simple-wa-btn,
+  .popup-wa-cta,
+  .drawer-cta-btn,
+  .sidebar-cta-btn,
+  .ft-cta-pill
+) {
+  --btn-wipe-bg: linear-gradient(155deg, #0d192b 0%, #1b3b6b 100%);
+  --btn-hover-border: rgba(132, 172, 223, 0.58);
+  --btn-hover-shadow: 0 12px 28px -6px rgba(13, 25, 43, 0.34);
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    color 0.28s ease !important;
+}
+
+/* Remove legacy horizontal split wipe on .th-btn from template style.css */
+.th-btn::after {
+  content: none !important;
+  display: none !important;
+}
+
+:is(
+  a,
+  button
+):is(
+  .th-btn,
+  .shadcn-cta-btn,
+  .about-primary-btn,
+  .about-secondary-btn,
+  .hero-pill-btn-primary,
+  .hero-pill-btn-secondary,
+  .view-all-portfolio-btn,
+  .ba-wa-cta-btn,
+  .faq-bento-btn,
+  .coverage-simple-wa-btn,
+  .popup-wa-cta,
+  .drawer-cta-btn,
+  .sidebar-cta-btn,
+  .ft-cta-pill
+)::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: -2px !important;
+  width: auto !important;
+  height: auto !important;
+  left: -2px !important;
+  right: -2px !important;
+  top: -2px !important;
+  bottom: -2px !important;
+  border-radius: inherit !important;
+  background: var(--btn-wipe-bg) !important;
+  z-index: -1 !important;
+  pointer-events: none;
+  clip-path: polygon(0% -140%, 100% -90%, 100% -2%, 0% -52%);
+  transition: clip-path 0.44s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: clip-path;
+}
+
+:is(
+  a,
+  button
+):is(
+  .th-btn,
+  .shadcn-cta-btn,
+  .about-primary-btn,
+  .about-secondary-btn,
+  .hero-pill-btn-primary,
+  .hero-pill-btn-secondary,
+  .view-all-portfolio-btn,
+  .ba-wa-cta-btn,
+  .faq-bento-btn,
+  .coverage-simple-wa-btn,
+  .popup-wa-cta,
+  .drawer-cta-btn,
+  .sidebar-cta-btn,
+  .ft-cta-pill
+):hover::before,
+:is(
+  a,
+  button
+):is(
+  .th-btn,
+  .shadcn-cta-btn,
+  .about-primary-btn,
+  .about-secondary-btn,
+  .hero-pill-btn-primary,
+  .hero-pill-btn-secondary,
+  .view-all-portfolio-btn,
+  .ba-wa-cta-btn,
+  .faq-bento-btn,
+  .coverage-simple-wa-btn,
+  .popup-wa-cta,
+  .drawer-cta-btn,
+  .sidebar-cta-btn,
+  .ft-cta-pill
+):focus-visible::before {
+  clip-path: polygon(0% 0%, 100% 0%, 100% 175%, 0% 125%);
+}
+
+:is(
+  a,
+  button
+):is(
+  .th-btn,
+  .shadcn-cta-btn,
+  .about-primary-btn,
+  .about-secondary-btn,
+  .hero-pill-btn-primary,
+  .hero-pill-btn-secondary,
+  .view-all-portfolio-btn,
+  .ba-wa-cta-btn,
+  .faq-bento-btn,
+  .coverage-simple-wa-btn,
+  .popup-wa-cta,
+  .drawer-cta-btn,
+  .sidebar-cta-btn,
+  .ft-cta-pill
+):hover {
+  transform: translateY(-2px);
+  border-color: var(--btn-hover-border);
+  box-shadow:
+    0 0 0 1px rgba(132, 172, 223, 0.42),
+    var(--btn-hover-shadow);
+}
+
+:is(
+  a,
+  button
+):is(
+  .th-btn,
+  .shadcn-cta-btn,
+  .about-primary-btn,
+  .about-secondary-btn,
+  .hero-pill-btn-primary,
+  .hero-pill-btn-secondary,
+  .view-all-portfolio-btn,
+  .ba-wa-cta-btn,
+  .faq-bento-btn,
+  .coverage-simple-wa-btn,
+  .popup-wa-cta,
+  .drawer-cta-btn,
+  .sidebar-cta-btn,
+  .ft-cta-pill
+):active {
+  transform: scale(0.97) translateY(0) !important;
+  transition-duration: 0.12s !important;
+}
+
+/* Variant sweep surfaces & contrast-safe hover text */
+:is(a, button).hero-pill-btn-primary {
+  --btn-wipe-bg: linear-gradient(155deg, #0d192b 0%, #1d437a 100%);
+  --btn-hover-shadow: 0 14px 32px -6px rgba(0, 119, 238, 0.45);
+}
+
+html body :is(a, button).hero-pill-btn-primary:hover {
+  background: linear-gradient(135deg, #0099ff 0%, #0077ee 100%) !important;
+  color: #ffffff !important;
+}
+
+:is(a, button).hero-pill-btn-secondary {
+  --btn-wipe-bg: linear-gradient(155deg, #1b3457 0%, #2c558d 100%);
+  --btn-hover-border: #84acdf;
+}
+
+html body :is(a, button).hero-pill-btn-secondary:hover {
+  background: rgba(13, 25, 43, 0.72) !important;
+  border-color: #84acdf !important;
+  color: #ffffff !important;
+}
+
+:is(a, button).shadcn-cta-btn,
+:is(a, button).about-primary-btn,
+:is(a, button).ba-wa-cta-btn {
+  --btn-wipe-bg: linear-gradient(155deg, #0a1320 0%, #163159 100%);
+}
+
+html body :is(a, button).shadcn-cta-btn:hover,
+html body :is(a, button).about-primary-btn:hover {
+  background: #22416d !important;
+  border-color: #5b8bd0 !important;
+  color: #ffffff !important;
+}
+
+html body :is(a, button).ba-wa-cta-btn:hover {
+  background: linear-gradient(135deg, #22416d 0%, #152b4b 100%) !important;
+  border-color: #84acdf !important;
+  color: #ffffff !important;
+}
+
+/* WhatsApp emerald variants: crisp deep pine wipe with white AAA text */
+:is(a, button).btn-whatsapp-cta,
+:is(a, button).faq-bento-btn--wa {
+  --btn-wipe-bg: linear-gradient(155deg, #073b30 0%, #0d6853 100%);
+  --btn-hover-border: #34d399;
+  --btn-hover-shadow: 0 12px 28px -6px rgba(6, 95, 70, 0.42);
+}
+
+html body :is(a, button).faq-bento-btn--wa:hover {
+  background: #25d366 !important;
+  color: #ffffff !important;
+}
+
+html body :is(a, button).btn-whatsapp-cta:hover {
+  background-color: #008069 !important;
+  color: #ffffff !important;
+}
+
+/* Light-surface buttons: keep light base during diagonal dark navy wipe */
+:is(a, button).about-secondary-btn,
+:is(a, button).view-all-portfolio-btn,
+:is(a, button).faq-bento-btn--outline,
+:is(a, button).ft-cta-pill,
+:is(a, button).th-btn.style2 {
+  --btn-wipe-bg: linear-gradient(155deg, #0d192b 0%, #22416d 100%);
+  --btn-hover-border: #84acdf;
+}
+
+html body :is(a, button).about-secondary-btn:hover,
+html body #portfolio :is(a, button).view-all-portfolio-btn:hover {
+  background: #eff6ff !important;
+  color: #ffffff !important;
+}
+
+html body :is(a, button).faq-bento-btn--outline:hover,
+html body :is(a, button).ft-cta-pill:hover {
+  background-color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+html body :is(a, button).ft-cta-pill:hover .ft-cta-badge {
+  background-color: #ffffff !important;
+  color: #0d192b !important;
+  transform: translateX(3px);
+}
+
+html body :is(a, button).th-btn.style2:hover {
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html body :is(a, button).faq-bento-btn--phone {
+  --btn-wipe-bg: linear-gradient(155deg, #22416d 0%, #345f99 100%);
+}
+
+html body :is(a, button).faq-bento-btn--phone:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    a,
+    button
+  ):is(
+    .th-btn,
+    .shadcn-cta-btn,
+    .about-primary-btn,
+    .about-secondary-btn,
+    .hero-pill-btn-primary,
+    .hero-pill-btn-secondary,
+    .view-all-portfolio-btn,
+    .ba-wa-cta-btn,
+    .faq-bento-btn,
+    .coverage-simple-wa-btn,
+    .popup-wa-cta,
+    .drawer-cta-btn,
+    .sidebar-cta-btn,
+    .ft-cta-pill
+  ),
+  :is(
+    a,
+    button
+  ):is(
+    .th-btn,
+    .shadcn-cta-btn,
+    .about-primary-btn,
+    .about-secondary-btn,
+    .hero-pill-btn-primary,
+    .hero-pill-btn-secondary,
+    .view-all-portfolio-btn,
+    .ba-wa-cta-btn,
+    .faq-bento-btn,
+    .coverage-simple-wa-btn,
+    .popup-wa-cta,
+    .drawer-cta-btn,
+    .sidebar-cta-btn,
+    .ft-cta-pill
+  )::before {
+    transition: none !important;
+  }
+}

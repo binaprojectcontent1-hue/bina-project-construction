@@ -19,7 +19,7 @@ import FaqSection from '@components/sections/FaqSection.astro';
 import { getAllProjects } from '@lib/portfolioService';
 import heroImage1 from '@assets/images/hero/hero-image1.webp';
 
-const projects = await getAllProjects();
+const projects = (await getAllProjects()).slice(0, 8);
 ---
 
 <BaseLayout lang="en" preloadImage={heroImage1.src}>

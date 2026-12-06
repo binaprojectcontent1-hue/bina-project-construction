@@ -5,13 +5,14 @@ import BlogCard from '@components/BlogCard.astro';
 import SectionHeader from '@components/SectionHeader.astro';
 import EmptyState from '@components/EmptyState.astro';
 import { getAllArticles } from '@lib/blogService';
+import { hasEnglishTranslation } from '@lib/formatContent';
 import { getLangFromUrl, useTranslations } from '@i18n/utils';
 
 import { Icon } from 'astro-icon/components';
 
 const currentLang = getLangFromUrl(Astro.url);
 const t = useTranslations(currentLang);
-const articles = await getAllArticles();
+const articles = (await getAllArticles()).filter(hasEnglishTranslation);
 ---
 
 <BaseLayout
@@ -46,10 +47,10 @@ const articles = await getAllArticles();
       ) : (
         <EmptyState
           icon="solar:document-text-linear"
-          title="No Articles Published Yet"
-          description="Our editorial team is preparing educational articles and architectural design trends. Check back soon for new insights."
-          primaryActionText="Free Design Consultation"
-          primaryActionHref="/en/contact"
+          title="English Articles Coming Soon"
+          description="Our English architectural and construction guides are currently being translated. You can browse our Indonesian articles or consult directly with our team."
+          primaryActionText="Browse Indonesian Articles"
+          primaryActionHref="/blog/"
         />
       )}
     </div>
@@ -89,7 +90,7 @@ const articles = await getAllArticles();
     .blog-cta-card {
       background: linear-gradient(135deg, #183158 0%, #0D192B 100%);
       border-radius: 24px;
-      padding: clamp(36px, 5vw, 56px);
+      padding: clamp(24px, 5vw, 56px);
       box-shadow: 0 20px 40px -15px rgba(24, 49, 88, 0.22);
       border: 1px solid rgba(255, 255, 255, 0.1);
       position: relative;
@@ -123,8 +124,8 @@ const articles = await getAllArticles();
 
     /* Blog Fluid Container & Match Portfolio Grid Widths */
     .blog-fluid-container {
-      padding-left: clamp(24px, 6vw, 110px);
-      padding-right: clamp(24px, 6vw, 110px);
+      padding-left: clamp(16px, 5vw, 110px);
+      padding-right: clamp(16px, 5vw, 110px);
     }
 
     .blog-row :global(.blog-item) {

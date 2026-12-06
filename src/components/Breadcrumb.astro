@@ -92,3 +92,86 @@ const breadcrumbSchema = {
 </div>
 
 <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+<style>
+  /* Architectural dark gradient scrim over background photo for WCAG AA legibility + compact responsive heights */
+  .breadcumb-wrapper {
+    position: relative;
+    background-color: #0d192b;
+    background-size: cover;
+    background-position: center center;
+    padding: 108px 0;
+    overflow: hidden;
+  }
+
+  .breadcumb-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(10, 19, 32, 0.86) 0%,
+      rgba(16, 36, 68, 0.78) 55%,
+      rgba(8, 20, 38, 0.88) 100%
+    );
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .breadcumb-wrapper > .container {
+    position: relative;
+    z-index: 2;
+  }
+
+  .breadcumb-title {
+    color: #ffffff;
+    font-size: clamp(26px, 4.2vw, 44px);
+    line-height: 1.2;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 12px rgba(8, 20, 38, 0.45);
+  }
+
+  .breadcumb-menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    padding-left: 0;
+    margin: 0;
+    text-align: left;
+    gap: 2px 6px;
+    color: #e2e8f0;
+  }
+
+  .breadcumb-menu li,
+  .breadcumb-menu li a {
+    color: #e2e8f0;
+  }
+
+  .breadcumb-menu li a:hover {
+    color: #93c5fd;
+  }
+
+  @media (max-width: 991px) {
+    .breadcumb-wrapper {
+      padding: 68px 0;
+    }
+
+    .breadcumb-menu li a {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 2px;
+    }
+  }
+
+  @media (max-width: 575px) {
+    .breadcumb-wrapper {
+      padding: 46px 0;
+    }
+
+    .breadcumb-title {
+      margin-bottom: 6px;
+    }
+  }
+</style>

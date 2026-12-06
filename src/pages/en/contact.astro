@@ -253,6 +253,8 @@ const t = useTranslations(currentLang);
   .contact-bento-action {
     display: inline-flex;
     align-items: center;
+    min-height: 44px;
+    padding: 6px 0;
     font-size: 0.875rem;
     font-weight: 700;
     color: #183158;
@@ -390,11 +392,22 @@ const t = useTranslations(currentLang);
       gap: 14px;
       padding: 18px 20px;
     }
+    .map-container,
+    .map-container iframe {
+      min-height: 340px;
+    }
   }
   @media (max-width: 575px) {
     .map-direction-btn {
       width: 100%;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
+    }
+    .map-container,
+    .map-container iframe {
+      min-height: 290px;
     }
   }
 

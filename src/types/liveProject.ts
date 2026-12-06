@@ -1,8 +1,16 @@
+export type LiveProjectCategory =
+  | 'Konstruksi'
+  | 'Renovasi'
+  | 'Interior'
+  | 'Desain'
+  | 'Arsitektur'
+  | (string & {});
+
 export interface LiveProject {
   id: string;
   title: string;
   area_name: string;
-  category: 'Konstruksi' | 'Renovasi' | 'Interior' | 'Arsitektur';
+  category: LiveProjectCategory;
   stage: string;
   progress: number;
   lat: number;

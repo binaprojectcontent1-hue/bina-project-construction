@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getAllArticles } from '@lib/blogService';
 import { generateOgImage } from '@lib/ogGenerator';
+import { calculateReadingTimeMinutes } from '@lib/formatContent';
 import type { Article } from '@types';
 
 export const prerender = true;
@@ -20,10 +21,12 @@ export const GET: APIRoute = async ({ props }) => {
     return new Response('Not Found', { status: 404 });
   }
 
+  const realReadingMinutes = calculateReadingTimeMinutes(article.content || '');
+
   const pngBuffer = await generateOgImage({
     title: article.title,
     category: article.category,
-    metaInfo: `${article.reading_time || 3} Menit Baca`,
+    metaInfo: `${realReadingMinutes} Menit Baca`,
     coverImageUrl: article.cover_image,
     type: 'blog',
   });
