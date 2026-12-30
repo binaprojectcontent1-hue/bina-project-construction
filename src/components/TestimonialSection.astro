@@ -44,7 +44,7 @@ const reviewListSchema = {
 };
 ---
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(reviewListSchema)} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(reviewListSchema).replace(/</g, '\\u003c')} />
 
 <section class:list={['testimonial-section-modern space', { 'testimonial-section-modern--slate': bg === 'slate' }]} id="testi-sec">
   <div class="container">

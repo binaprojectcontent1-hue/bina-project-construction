@@ -24,16 +24,26 @@ export async function submitLead(leadData: Omit<Lead, 'id' | 'created_at'>): Pro
 
   const insertPromise = (async (): Promise<SubmitLeadResponse> => {
     try {
+      // M-06: clamp input lengths & validate email before persisting, so oversized
+      // payloads or malformed data cannot reach the database (or trigger 500s).
+      const clamp = (value: string | null | undefined, max: number): string | null =>
+        value ? value.trim().slice(0, max) : null;
+
+      const email = clamp(leadData.email, 254)?.toLowerCase() ?? null;
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return { success: false, message: 'Invalid email format' };
+      }
+
       const { data, error } = await supabase
         .from('leads')
         .insert([
           {
-            name: leadData.name.trim(),
-            email: leadData.email ? leadData.email.trim().toLowerCase() : null,
-            phone: leadData.phone.trim(),
-            service: leadData.service || 'Konsultasi Umum',
-            message: leadData.message ? leadData.message.trim() : null,
-            source_url: leadData.source_url || (typeof window !== 'undefined' ? window.location.href : null),
+            name: clamp(leadData.name, 200) ?? '',
+            email,
+            phone: clamp(leadData.phone, 32) ?? '',
+            service: clamp(leadData.service, 100) ?? 'Konsultasi Umum',
+            message: clamp(leadData.message, 2000),
+            source_url: clamp(leadData.source_url, 2048) ?? (typeof window !== 'undefined' ? window.location.href.slice(0, 2048) : null),
             status: 'new',
           },
         ])

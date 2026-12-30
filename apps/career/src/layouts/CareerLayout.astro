@@ -1,4 +1,6 @@
 ---
+import '@fontsource-variable/inter/wght.css';
+import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 
 interface Props {
@@ -43,13 +45,8 @@ const fullTitle = `${title} — Karir Bina Project`;
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
 
-    <!-- Google Fonts: Archivo (Headings & Body) + Titillium Web (Technical Data) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link 
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Titillium+Web:wght@400;500;600&display=swap" 
-      rel="stylesheet" 
-    />
+    <!-- Self-Hosted Inter Variable Font Preload -->
+    <link rel="preload" as="font" type="font/woff2" href={interLatinWoff2} crossorigin="anonymous" />
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="https://binaproject.id/favicon.svg" />
@@ -57,7 +54,7 @@ const fullTitle = `${title} — Karir Bina Project`;
 
     <!-- JSON-LD Structured Data -->
     {jsonLd && (
-      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
     )}
   </head>
   <body class="min-h-screen bg-[#F8FAFC] text-[#17202A] font-body antialiased flex flex-col selection:bg-[#22416D] selection:text-white">

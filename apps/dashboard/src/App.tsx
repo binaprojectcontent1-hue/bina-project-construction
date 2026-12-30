@@ -194,7 +194,7 @@ export function App() {
           const { data } = await supabase.auth.getSession();
           if (data?.session) {
             setSession(data.session);
-          } else if (typeof window !== 'undefined' && localStorage.getItem('bina_dev_session') === 'true') {
+          } else if (import.meta.env.DEV && typeof window !== 'undefined' && localStorage.getItem('bina_dev_session') === 'true') {
             setSession({ user: { email: 'admin@binaproject.id' } } as any);
           } else {
             setSession(null);
@@ -203,7 +203,7 @@ export function App() {
           const { data: authData } = supabase.auth.onAuthStateChange((_event, newSession) => {
             if (newSession) {
               setSession(newSession);
-            } else if (typeof window !== 'undefined' && localStorage.getItem('bina_dev_session') === 'true') {
+            } else if (import.meta.env.DEV && typeof window !== 'undefined' && localStorage.getItem('bina_dev_session') === 'true') {
               setSession({ user: { email: 'admin@binaproject.id' } } as any);
             } else {
               setSession(null);
@@ -213,7 +213,7 @@ export function App() {
         } catch (e) {
           console.warn('Supabase auth session check warning:', e);
         }
-      } else if (typeof window !== 'undefined' && localStorage.getItem('bina_dev_session') === 'true') {
+      } else if (import.meta.env.DEV && typeof window !== 'undefined' && localStorage.getItem('bina_dev_session') === 'true') {
         setSession({ user: { email: 'admin@binaproject.id' } } as any);
       }
       setAuthChecked(true);

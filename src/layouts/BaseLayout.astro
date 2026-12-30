@@ -9,6 +9,8 @@ import FloatingWhatsApp from '@components/FloatingWhatsApp.astro';
 import AnnouncementPopup from '@components/AnnouncementPopup.astro';
 import { getSiteSettings, getAnnouncement } from '@lib/siteSettingsService';
 import { useTranslations } from '@i18n/utils';
+import '@fontsource-variable/inter/wght.css';
+import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '@styles/global.css';
 import '@styles/buttons-hover.css';
 
@@ -376,13 +378,8 @@ const connectedSchemaGraph = {
     <meta name="msapplication-TileImage" content="/assets/img/favicons/ms-icon-144x144.png?v=2" />
     <meta name="theme-color" content="#22416D" />
 
-    <!-- Google Fonts (Optimized Subset & Non-blocking) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <Fragment set:html={`
-      <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Titillium+Web:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-      <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Titillium+Web:wght@400;600;700&display=swap" /></noscript>
-    `} />
+    <!-- Self-Hosted Inter Variable Font Preload (Latin Subset, Zero External Font Requests) -->
+    <link rel="preload" as="font" type="font/woff2" href={interLatinWoff2} crossorigin="anonymous" />
 
     <!-- LCP Critical Image Preload (Hero / Featured Media) -->
     {preloadImage && (
@@ -405,28 +402,20 @@ const connectedSchemaGraph = {
         display: none !important;
       }
       @font-face {
-        font-family: 'Archivo-Fallback';
+        font-family: 'Inter-Fallback';
         src: local('Arial'), local('Helvetica');
-        ascent-override: 95%;
-        descent-override: 25%;
+        ascent-override: 90%;
+        descent-override: 22.4%;
         line-gap-override: 0%;
-        size-adjust: 102%;
-      }
-      @font-face {
-        font-family: 'Titillium-Fallback';
-        src: local('Arial'), local('Trebuchet MS');
-        ascent-override: 96%;
-        descent-override: 22%;
-        line-gap-override: 0%;
-        size-adjust: 100%;
+        size-adjust: 107.4%;
       }
       :root {
         --theme-color: #22416D;
         --theme-color2: #3B82F6;
         --title-color: #17202A;
         --body-color: #475569;
-        --body-font: 'Archivo', 'Archivo-Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        --title-font: 'Titillium Web', 'Titillium-Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        --body-font: 'Inter Variable', 'Inter', 'Inter-Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        --title-font: var(--body-font);
       }
       body {
         margin: 0;
@@ -455,7 +444,7 @@ const connectedSchemaGraph = {
     <link rel="stylesheet" href="/assets/css/style.min.css" />
 
     <!-- Schema.org Connected Knowledge Graph JSON-LD -->
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(connectedSchemaGraph)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(connectedSchemaGraph).replace(/</g, '\\u003c')} />
 
     <!-- Performance & Attribution Tracking Stack (GA4 & Meta Pixel) -->
     {(() => {
@@ -880,7 +869,7 @@ const connectedSchemaGraph = {
         color: #17202A;
         border: none;
         font-size: 22px;
-        font-weight: 700;
+        font-weight: 600;
         cursor: pointer;
         display: flex;
         align-items: center;

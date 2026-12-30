@@ -130,7 +130,7 @@ const howToSchema = {
 };
 ---
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(howToSchema)} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(howToSchema).replace(/</g, '\\u003c')} />
 
 <section class="process-stack-sec space" id="process-sec">
   <div class="container">
@@ -316,7 +316,7 @@ const howToSchema = {
 
   .phase-badge {
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     color: #22416D;
     background: #EFF6FF;
     border: none;
@@ -336,15 +336,15 @@ const howToSchema = {
 
   .step-num-lead {
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
     color: #475569;
     text-transform: uppercase;
   }
 
   .step-num-huge {
-    font-family: 'Archivo', sans-serif;
+    font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
     font-size: 32px;
-    font-weight: 800;
+    font-weight: 600;
     color: #22416D;
     line-height: 1;
     letter-spacing: -0.03em;
@@ -352,11 +352,11 @@ const howToSchema = {
 
   .stack-step-title {
     font-size: 22px;
-    font-weight: 700;
+    font-weight: 600;
     color: #17202A;
     margin-bottom: 10px;
     line-height: 1.35;
-    font-family: 'Archivo', sans-serif;
+    font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
   }
 
   .stack-step-desc {
@@ -379,7 +379,7 @@ const howToSchema = {
   .milestones-heading {
     display: block;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.6px;
     color: #22416D;
@@ -456,7 +456,7 @@ const howToSchema = {
 
   .deliverable-label {
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: #22416D;

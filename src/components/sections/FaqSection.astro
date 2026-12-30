@@ -57,7 +57,7 @@ const hasConsultTopic = (answer: string): boolean => {
   data-label-more={isEn ? `Show ${remainingCount} More Questions` : `Tampilkan ${remainingCount} Pertanyaan Lainnya`}
   data-label-less={isEn ? 'Show Fewer Questions' : 'Tampilkan Lebih Ringkas'}
 >
-  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema).replace(/</g, '\\u003c')} />
 
   <div class="container">
     <div class="faq-split">
@@ -79,6 +79,7 @@ const hasConsultTopic = (answer: string): boolean => {
           role="tablist"
           aria-label={isEn ? 'FAQ Category Filter' : 'Filter Kategori FAQ'}
         >
+          <span class="faq-cat-indicator" aria-hidden="true"></span>
           <button
             type="button"
             class="faq-cat-btn faq-cat-btn--active"
@@ -158,6 +159,7 @@ const hasConsultTopic = (answer: string): boolean => {
               class:list={['faq-item', { 'faq-item--collapsed-extra': index >= INITIAL_VISIBLE_COUNT }]}
               data-category={faq.category}
               data-index={index}
+              data-state={index === 0 ? 'open' : 'closed'}
               open={index === 0}
             >
               <summary class="faq-item__summary">
@@ -169,25 +171,27 @@ const hasConsultTopic = (answer: string): boolean => {
               </summary>
 
               <div class="faq-item__panel">
-                <p class="faq-item__answer">{faq.answer}</p>
+                <div class="faq-item__panel-inner">
+                  <p class="faq-item__answer">{faq.answer}</p>
 
-                {hasConsultTopic(faq.answer) && (
-                  <a
-                    href={getWhatsAppUrl(
-                      isEn
-                        ? `Hello Bina Project, I would like to consult regarding: "${faq.question}"`
-                        : `Halo Bina Project, saya ingin konsultasi mengenai: "${faq.question}"`,
-                      currentLang
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="faq-item__inline-link"
-                  >
-                    <Icon name="simple-icons:whatsapp" width="15" height="15" aria-hidden="true" />
-                    <span>{isEn ? 'Discuss this topic on WhatsApp' : 'Diskusikan topik ini via WhatsApp'}</span>
-                    <Icon name="solar:arrow-right-linear" width="14" height="14" class="faq-inline-arrow" aria-hidden="true" />
-                  </a>
-                )}
+                  {hasConsultTopic(faq.answer) && (
+                    <a
+                      href={getWhatsAppUrl(
+                        isEn
+                          ? `Hello Bina Project, I would like to consult regarding: "${faq.question}"`
+                          : `Halo Bina Project, saya ingin konsultasi mengenai: "${faq.question}"`,
+                        currentLang
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="faq-item__inline-link"
+                    >
+                      <Icon name="simple-icons:whatsapp" width="15" height="15" aria-hidden="true" />
+                      <span>{isEn ? 'Discuss this topic on WhatsApp' : 'Diskusikan topik ini via WhatsApp'}</span>
+                      <Icon name="solar:arrow-right-linear" width="14" height="14" class="faq-inline-arrow" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
               </div>
             </details>
           ))}
@@ -256,13 +260,14 @@ const hasConsultTopic = (answer: string): boolean => {
 
 <style>
   .faq-section {
+    --faq-ease: cubic-bezier(0.22, 1, 0.36, 1);
     position: relative;
     background: #FFFFFF;
     border-top: 1px solid var(--bina-slate-200, #E2E8F0);
     padding: clamp(56px, 6.5vw, 84px) 0 clamp(64px, 7.5vw, 96px);
     overflow-x: clip;
     color: var(--bina-slate-900, #17202A);
-    font-family: var(--font-body, 'Archivo', sans-serif);
+    font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
     scroll-margin-top: 110px;
   }
 
@@ -302,9 +307,25 @@ const hasConsultTopic = (answer: string): boolean => {
 
   /* Hairline Category List */
   .faq-cat-list {
+    position: relative;
     display: flex;
     flex-direction: column;
     border-top: 1px solid var(--bina-slate-200, #E2E8F0);
+  }
+
+  .faq-cat-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 44px;
+    background: var(--bina-navy, #22416D);
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.34s var(--faq-ease), height 0.34s var(--faq-ease), opacity 0.2s ease;
+    will-change: transform, height;
   }
 
   .faq-cat-btn {
@@ -321,12 +342,12 @@ const hasConsultTopic = (answer: string): boolean => {
     border-radius: 0;
     background: transparent;
     color: var(--bina-slate-500, #475569);
-    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
     font-size: 0.9rem;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
-    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease !important;
+    transition: color 0.22s var(--faq-ease), border-color 0.22s var(--faq-ease), background-color 0.22s var(--faq-ease) !important;
   }
 
   .faq-cat-btn:hover {
@@ -341,8 +362,12 @@ const hasConsultTopic = (answer: string): boolean => {
   .faq-cat-btn--active {
     border-left-color: var(--bina-navy, #22416D);
     color: var(--bina-slate-900, #17202A);
-    font-weight: 700;
+    font-weight: 600;
     background: var(--bina-slate-50, #F8FAFC);
+  }
+
+  .faq-cat-list.has-indicator .faq-cat-btn--active {
+    border-left-color: transparent;
   }
 
   .faq-cat-btn:focus-visible {
@@ -351,9 +376,9 @@ const hasConsultTopic = (answer: string): boolean => {
   }
 
   .faq-cat-count {
-    font-family: var(--font-technical, 'Titillium Web', sans-serif);
+    font-family: var(--font-technical, 'Inter Variable', 'Inter', sans-serif);
     font-size: 0.8125rem;
-    font-weight: 700;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--bina-slate-500, #475569);
     flex-shrink: 0;
@@ -389,9 +414,9 @@ const hasConsultTopic = (answer: string): boolean => {
     border-radius: 10px;
     background: var(--bina-navy, #22416D);
     color: #FFFFFF;
-    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
     font-size: 0.875rem;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     transition: background-color 0.2s ease;
@@ -424,17 +449,31 @@ const hasConsultTopic = (answer: string): boolean => {
   }
 
   .faq-search-bar {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
     min-height: 48px;
     padding: 0 2px 10px;
     border-bottom: 1.5px solid var(--bina-slate-300, #CBD5E1);
-    transition: border-color 0.2s ease;
   }
 
-  .faq-search-bar:focus-within {
-    border-bottom-color: var(--bina-navy, #22416D);
+  .faq-search-bar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1.5px;
+    height: 2px;
+    background: var(--bina-navy, #22416D);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.34s var(--faq-ease);
+    pointer-events: none;
+  }
+
+  .faq-search-bar:focus-within::after {
+    transform: scaleX(1);
   }
 
   .faq-search-icon {
@@ -475,9 +514,9 @@ const hasConsultTopic = (answer: string): boolean => {
   }
 
   .faq-search-count {
-    font-family: var(--font-technical, 'Titillium Web', sans-serif);
+    font-family: var(--font-technical, 'Inter Variable', 'Inter', sans-serif);
     font-size: 0.8125rem;
-    font-weight: 700;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--bina-slate-500, #475569);
     white-space: nowrap;
@@ -527,8 +566,39 @@ const hasConsultTopic = (answer: string): boolean => {
   }
 
   .faq-item {
+    position: relative;
     border-bottom: 1px solid var(--bina-slate-200, #E2E8F0);
     background: transparent;
+    transition: border-color 0.28s var(--faq-ease);
+  }
+
+  .faq-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--bina-navy, #22416D);
+    transform: scaleY(0);
+    transform-origin: top center;
+    opacity: 0;
+    transition: transform 0.36s var(--faq-ease), opacity 0.26s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .faq-item[data-state='open'],
+  .faq-item[data-state='opening'],
+  .faq-item[open]:not([data-state='closing']):not([data-state='closed']) {
+    border-bottom-color: var(--bina-slate-300, #CBD5E1);
+  }
+
+  .faq-item[data-state='open']::before,
+  .faq-item[data-state='opening']::before,
+  .faq-item[open]:not([data-state='closing']):not([data-state='closed'])::before {
+    transform: scaleY(1);
+    opacity: 1;
   }
 
   .faq-item--hidden,
@@ -542,11 +612,11 @@ const hasConsultTopic = (answer: string): boolean => {
     align-items: center;
     gap: 14px;
     min-height: 58px;
-    padding: 15px 4px;
+    padding: 15px 8px 15px 14px;
     cursor: pointer;
     user-select: none;
     list-style: none;
-    transition: background-color 0.18s ease;
+    transition: background-color 0.22s var(--faq-ease);
   }
 
   .faq-item__summary::-webkit-details-marker {
@@ -568,30 +638,34 @@ const hasConsultTopic = (answer: string): boolean => {
   }
 
   .faq-item__num {
-    font-family: var(--font-technical, 'Titillium Web', sans-serif);
+    font-family: var(--font-technical, 'Inter Variable', 'Inter', sans-serif);
     font-size: 0.8125rem;
-    font-weight: 700;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--bina-slate-500, #475569);
-    transition: color 0.18s ease;
+    transition: color 0.24s var(--faq-ease);
   }
 
-  .faq-item[open] .faq-item__num {
+  .faq-item[data-state='open'] .faq-item__num,
+  .faq-item[data-state='opening'] .faq-item__num,
+  .faq-item[open]:not([data-state='closing']):not([data-state='closed']) .faq-item__num {
     color: var(--bina-navy, #22416D);
   }
 
   .faq-item__question {
     margin: 0;
-    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
     font-size: 0.96875rem;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.42;
     color: var(--bina-slate-900, #17202A);
-    transition: color 0.18s ease;
+    transition: color 0.24s var(--faq-ease);
   }
 
   .faq-item__summary:hover .faq-item__question,
-  .faq-item[open] .faq-item__question {
+  .faq-item[data-state='open'] .faq-item__question,
+  .faq-item[data-state='opening'] .faq-item__question,
+  .faq-item[open]:not([data-state='closing']):not([data-state='closed']) .faq-item__question {
     color: var(--bina-navy, #22416D);
   }
 
@@ -602,28 +676,24 @@ const hasConsultTopic = (answer: string): boolean => {
     align-items: center;
     justify-content: center;
     color: var(--bina-slate-500, #475569);
-    transition: color 0.2s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: color 0.26s var(--faq-ease), transform 0.34s var(--faq-ease);
   }
 
-  .faq-item[open] .faq-item__icon {
+  .faq-item[data-state='open'] .faq-item__icon,
+  .faq-item[data-state='opening'] .faq-item__icon,
+  .faq-item[open]:not([data-state='closing']):not([data-state='closed']) .faq-item__icon {
     color: var(--bina-navy, #22416D);
     transform: rotate(180deg);
   }
 
   .faq-item__panel {
-    padding: 0 32px 20px 46px;
-    animation: faqPanelReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+    padding: 0;
   }
 
-  @keyframes faqPanelReveal {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .faq-item__panel-inner {
+    padding: 0 32px 22px 60px;
+    transform-origin: top center;
   }
 
   .faq-item__answer {
@@ -640,9 +710,9 @@ const hasConsultTopic = (answer: string): boolean => {
     gap: 7px;
     margin-top: 12px;
     min-height: 36px;
-    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
     font-size: 0.84375rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--bina-navy, #22416D);
     text-decoration: none;
     cursor: pointer;
@@ -675,7 +745,7 @@ const hasConsultTopic = (answer: string): boolean => {
     color: #17202A;
     padding: 0 3px;
     border-radius: 3px;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   /* Show More Toggle */
@@ -700,9 +770,9 @@ const hasConsultTopic = (answer: string): boolean => {
     border: 1px solid var(--bina-slate-300, #CBD5E1);
     background: #FFFFFF;
     color: var(--bina-navy, #22416D);
-    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
     font-size: 0.875rem;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
     transition: border-color 0.2s ease, background-color 0.2s ease !important;
   }
@@ -722,7 +792,7 @@ const hasConsultTopic = (answer: string): boolean => {
   }
 
   .faq-more-chevron {
-    transition: transform 0.22s ease;
+    transition: transform 0.32s var(--faq-ease);
     flex-shrink: 0;
   }
 
@@ -743,7 +813,7 @@ const hasConsultTopic = (answer: string): boolean => {
   .faq-empty__title {
     margin: 0 0 6px;
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--bina-slate-900, #17202A);
   }
 
@@ -769,9 +839,9 @@ const hasConsultTopic = (answer: string): boolean => {
     min-height: 44px;
     padding: 0 18px;
     border-radius: 10px;
-    font-family: var(--font-heading, 'Archivo', sans-serif);
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
     font-size: 0.875rem;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease !important;
@@ -847,9 +917,23 @@ const hasConsultTopic = (answer: string): boolean => {
       margin-bottom: -1px;
     }
 
+    .faq-cat-indicator {
+      top: auto;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      width: 0;
+      transition: transform 0.34s var(--faq-ease), width 0.34s var(--faq-ease), opacity 0.2s ease;
+      will-change: transform, width;
+    }
+
     .faq-cat-btn--active {
       border-bottom-color: var(--bina-navy, #22416D);
       background: transparent;
+    }
+
+    .faq-cat-list.has-indicator .faq-cat-btn--active {
+      border-bottom-color: transparent;
     }
 
     .faq-rail-cta {
@@ -874,15 +958,15 @@ const hasConsultTopic = (answer: string): boolean => {
     .faq-item__summary {
       grid-template-columns: 26px minmax(0, 1fr) 24px;
       gap: 10px;
-      padding: 14px 2px;
+      padding: 14px 4px 14px 12px;
     }
 
     .faq-item__question {
       font-size: 0.9375rem;
     }
 
-    .faq-item__panel {
-      padding: 0 2px 18px 0;
+    .faq-item__panel-inner {
+      padding: 0 6px 18px 12px;
     }
 
     .faq-item__inline-link {
@@ -895,12 +979,35 @@ const hasConsultTopic = (answer: string): boolean => {
     }
   }
 
+  /* Progressive-enhancement scroll reveal (only applied by JS when below fold) */
+  .faq-section.faq-reveal-ready .faq-rail,
+  .faq-section.faq-reveal-ready .faq-search-bar,
+  .faq-section.faq-reveal-ready .faq-item:not(.faq-item--hidden):not(.faq-item--collapsed-extra),
+  .faq-section.faq-reveal-ready .faq-more-wrap {
+    opacity: 0;
+    transform: translateY(16px);
+    will-change: opacity, transform;
+  }
+
+  .faq-section.faq-reveal-ready.faq-in .faq-rail,
+  .faq-section.faq-reveal-ready.faq-in .faq-search-bar,
+  .faq-section.faq-reveal-ready.faq-in .faq-item:not(.faq-item--hidden):not(.faq-item--collapsed-extra),
+  .faq-section.faq-reveal-ready.faq-in .faq-more-wrap {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.56s var(--faq-ease), transform 0.56s var(--faq-ease);
+    transition-delay: var(--faq-enter-delay, 0ms);
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .faq-cat-indicator,
     .faq-cat-btn,
     .faq-rail-wa,
     .faq-rail-wa__arrow,
-    .faq-search-bar,
+    .faq-search-bar::after,
     .faq-search-clear,
+    .faq-item,
+    .faq-item::before,
     .faq-item__summary,
     .faq-item__num,
     .faq-item__question,
@@ -909,12 +1016,21 @@ const hasConsultTopic = (answer: string): boolean => {
     .faq-inline-arrow,
     .faq-more-btn,
     .faq-more-chevron,
-    .faq-empty-btn {
+    .faq-empty-btn,
+    .faq-section.faq-reveal-ready .faq-rail,
+    .faq-section.faq-reveal-ready .faq-search-bar,
+    .faq-section.faq-reveal-ready .faq-item,
+    .faq-section.faq-reveal-ready .faq-more-wrap {
       transition: none !important;
+      animation: none !important;
     }
 
-    .faq-item__panel {
-      animation: none !important;
+    .faq-section.faq-reveal-ready .faq-rail,
+    .faq-section.faq-reveal-ready .faq-search-bar,
+    .faq-section.faq-reveal-ready .faq-item,
+    .faq-section.faq-reveal-ready .faq-more-wrap {
+      opacity: 1 !important;
+      transform: none !important;
     }
   }
 </style>
@@ -929,6 +1045,8 @@ const hasConsultTopic = (answer: string): boolean => {
       const searchInput = section.querySelector<HTMLInputElement>('#faq-search-input');
       const searchClear = section.querySelector<HTMLButtonElement>('#faq-search-clear');
       const searchCount = section.querySelector<HTMLElement>('#faq-search-count');
+      const catList = section.querySelector<HTMLElement>('.faq-cat-list');
+      const catIndicator = section.querySelector<HTMLElement>('.faq-cat-indicator');
       const catBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('.faq-cat-btn'));
       const faqItems = Array.from(section.querySelectorAll<HTMLDetailsElement>('.faq-item'));
       const moreWrap = section.querySelector<HTMLElement>('#faq-more-wrap');
@@ -944,8 +1062,193 @@ const hasConsultTopic = (answer: string): boolean => {
       const labelMore = section.dataset.labelMore || 'Tampilkan Lainnya';
       const labelLess = section.dataset.labelLess || 'Tampilkan Lebih Ringkas';
 
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const isReducedMotion = () => reducedMotionQuery.matches;
+      const FAQ_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+      const itemAnimations = new Map<HTMLDetailsElement, Animation[]>();
+      const itemTokens = new Map<HTMLDetailsElement, number>();
+      let collapseBatchToken = 0;
       let activeCategory = 'all';
       let showAll = false;
+      let lastCountText = searchCount?.textContent?.trim() || '';
+
+      const cancelItemAnimations = (item: HTMLDetailsElement) => {
+        const anims = itemAnimations.get(item);
+        if (anims) {
+          anims.forEach((anim) => anim.cancel());
+          itemAnimations.delete(item);
+        }
+      };
+
+      const clearPanelInlineStyles = (item: HTMLDetailsElement) => {
+        const panel = item.querySelector<HTMLElement>('.faq-item__panel');
+        const inner = item.querySelector<HTMLElement>('.faq-item__panel-inner');
+        if (panel) {
+          panel.style.height = '';
+          panel.style.overflow = '';
+        }
+        if (inner) {
+          inner.style.opacity = '';
+          inner.style.transform = '';
+        }
+      };
+
+      const closeItem = (item: HTMLDetailsElement, animate = true) => {
+        cancelItemAnimations(item);
+        const token = (itemTokens.get(item) || 0) + 1;
+        itemTokens.set(item, token);
+
+        const panel = item.querySelector<HTMLElement>('.faq-item__panel');
+        const inner = item.querySelector<HTMLElement>('.faq-item__panel-inner');
+
+        if (!item.open && item.dataset.state !== 'opening') {
+          item.dataset.state = 'closed';
+          clearPanelInlineStyles(item);
+          return;
+        }
+
+        if (!panel || !inner || !animate || isReducedMotion()) {
+          item.open = false;
+          item.dataset.state = 'closed';
+          clearPanelInlineStyles(item);
+          return;
+        }
+
+        const startHeight = panel.getBoundingClientRect().height;
+        const startOpacity = Number.parseFloat(getComputedStyle(inner).opacity);
+        const currentTransform = getComputedStyle(inner).transform;
+
+        item.dataset.state = 'closing';
+        panel.style.overflow = 'hidden';
+
+        const heightAnim = panel.animate(
+          [{ height: `${startHeight}px` }, { height: '0px' }],
+          { duration: 280, easing: FAQ_EASE }
+        );
+        const contentAnim = inner.animate(
+          [
+            {
+              opacity: Number.isFinite(startOpacity) ? startOpacity : 1,
+              transform: currentTransform && currentTransform !== 'none' ? currentTransform : 'translateY(0)',
+            },
+            { opacity: 0, transform: 'translateY(-4px)' },
+          ],
+          { duration: 200, easing: FAQ_EASE }
+        );
+
+        itemAnimations.set(item, [heightAnim, contentAnim]);
+        heightAnim.onfinish = () => {
+          if (itemTokens.get(item) !== token) return;
+          itemAnimations.delete(item);
+          item.open = false;
+          item.dataset.state = 'closed';
+          clearPanelInlineStyles(item);
+        };
+      };
+
+      const openItem = (item: HTMLDetailsElement, animate = true) => {
+        cancelItemAnimations(item);
+        const token = (itemTokens.get(item) || 0) + 1;
+        itemTokens.set(item, token);
+
+        faqItems.forEach((other) => {
+          if (other !== item && (other.open || other.dataset.state === 'opening' || other.dataset.state === 'open')) {
+            closeItem(other, animate);
+          }
+        });
+
+        const panel = item.querySelector<HTMLElement>('.faq-item__panel');
+        const inner = item.querySelector<HTMLElement>('.faq-item__panel-inner');
+
+        if (!panel || !inner || !animate || isReducedMotion()) {
+          item.open = true;
+          item.dataset.state = 'open';
+          clearPanelInlineStyles(item);
+          return;
+        }
+
+        const wasAlreadyOpen = item.open;
+        const startHeight = wasAlreadyOpen ? panel.getBoundingClientRect().height : 0;
+        const startOpacity = wasAlreadyOpen ? Number.parseFloat(getComputedStyle(inner).opacity) : 0;
+        const currentTransform = wasAlreadyOpen ? getComputedStyle(inner).transform : 'translateY(-6px)';
+
+        if (!wasAlreadyOpen) {
+          item.open = true;
+        }
+        item.dataset.state = 'opening';
+        panel.style.overflow = 'hidden';
+        panel.style.height = 'auto';
+        const endHeight = inner.getBoundingClientRect().height;
+        panel.style.height = `${startHeight}px`;
+
+        const heightAnim = panel.animate(
+          [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
+          { duration: 360, easing: FAQ_EASE }
+        );
+        const contentAnim = inner.animate(
+          [
+            {
+              opacity: Number.isFinite(startOpacity) ? startOpacity : 0,
+              transform: currentTransform && currentTransform !== 'none' ? currentTransform : 'translateY(-6px)',
+            },
+            { opacity: 1, transform: 'translateY(0)' },
+          ],
+          { duration: 320, easing: FAQ_EASE }
+        );
+
+        itemAnimations.set(item, [heightAnim, contentAnim]);
+        heightAnim.onfinish = () => {
+          if (itemTokens.get(item) !== token) return;
+          itemAnimations.delete(item);
+          item.dataset.state = 'open';
+          clearPanelInlineStyles(item);
+        };
+      };
+
+      const updateCatIndicator = (immediate = false, scrollActiveIntoView = false) => {
+        if (!catList || !catIndicator) return;
+        const activeBtn = catList.querySelector<HTMLButtonElement>('.faq-cat-btn--active');
+        if (!activeBtn) {
+          catIndicator.style.opacity = '0';
+          return;
+        }
+
+        catList.classList.add('has-indicator');
+        const listRect = catList.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        const isHorizontal = window.innerWidth < 992 || getComputedStyle(catList).flexDirection === 'row';
+
+        if (immediate || isReducedMotion()) {
+          catIndicator.style.transition = 'none';
+        }
+
+        if (isHorizontal) {
+          const x = btnRect.left - listRect.left + catList.scrollLeft;
+          const w = btnRect.width;
+          catIndicator.style.width = `${w}px`;
+          catIndicator.style.height = '2px';
+          catIndicator.style.transform = `translate3d(${x}px, 0, 0)`;
+          catIndicator.style.opacity = '1';
+
+          if (scrollActiveIntoView) {
+            const targetLeft = Math.max(0, x - (catList.clientWidth - w) / 2);
+            catList.scrollTo({ left: targetLeft, behavior: isReducedMotion() ? 'auto' : 'smooth' });
+          }
+        } else {
+          const y = btnRect.top - listRect.top + catList.scrollTop;
+          const h = btnRect.height;
+          catIndicator.style.width = '2px';
+          catIndicator.style.height = `${h}px`;
+          catIndicator.style.transform = `translate3d(0, ${y}px, 0)`;
+          catIndicator.style.opacity = '1';
+        }
+
+        if (immediate || isReducedMotion()) {
+          void catIndicator.offsetWidth;
+          catIndicator.style.transition = '';
+        }
+      };
 
       const originalTexts = new Map<HTMLDetailsElement, { question: string; answer: string }>();
       faqItems.forEach((item) => {
@@ -979,13 +1282,53 @@ const hasConsultTopic = (answer: string): boolean => {
         return safe.replace(regex, '<mark class="faq-hl">$1</mark>');
       };
 
-      const applyFilters = () => {
+      const isItemCurrentlyVisible = (item: HTMLDetailsElement): boolean =>
+        !item.classList.contains('faq-item--hidden') && !item.classList.contains('faq-item--collapsed-extra');
+
+      const clearItemHideStyle = (item: HTMLDetailsElement) => {
+        item.style.height = '';
+        item.style.overflow = '';
+        item.style.opacity = '';
+      };
+
+      const animateRevealedItems = (items: HTMLDetailsElement[]) => {
+        if (items.length === 0 || isReducedMotion()) return;
+        items.forEach((item, idx) => {
+          cancelItemAnimations(item);
+          const anim = item.animate(
+            [
+              { opacity: 0, transform: 'translateY(10px)' },
+              { opacity: 1, transform: 'translateY(0)' },
+            ],
+            {
+              duration: 320,
+              delay: Math.min(idx * 32, 224),
+              easing: FAQ_EASE,
+              fill: 'backwards',
+            }
+          );
+          itemAnimations.set(item, [anim]);
+          anim.onfinish = () => {
+            if (itemAnimations.get(item)?.[0] === anim) {
+              itemAnimations.delete(item);
+            }
+          };
+        });
+      };
+
+      const applyFilters = (options: { animateReveal?: boolean; staggerAllVisible?: boolean } = {}) => {
+        const { animateReveal = true, staggerAllVisible = false } = options;
+        collapseBatchToken++;
         const query = (searchInput?.value || '').trim();
         const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
         const isDefaultAllView = activeCategory === 'all' && terms.length === 0;
+        const wasEmptyHidden = emptyState?.hidden ?? true;
         let matchedCount = 0;
+        const toReveal: HTMLDetailsElement[] = [];
 
         faqItems.forEach((item) => {
+          const wasVisible = isItemCurrentlyVisible(item);
+          clearItemHideStyle(item);
           const cat = item.dataset.category || '';
           const cached = originalTexts.get(item);
           const qText = cached?.question || '';
@@ -1003,8 +1346,10 @@ const hasConsultTopic = (answer: string): boolean => {
             item.classList.remove('faq-item--hidden');
             const shouldCollapseExtra = isDefaultAllView && !showAll && matchedCount > initialLimit;
             item.classList.toggle('faq-item--collapsed-extra', shouldCollapseExtra);
-            if (shouldCollapseExtra && item.open) {
-              item.open = false;
+            if (shouldCollapseExtra) {
+              closeItem(item, false);
+            } else if (staggerAllVisible || !wasVisible) {
+              toReveal.push(item);
             }
 
             if (qEl && aEl) {
@@ -1023,9 +1368,14 @@ const hasConsultTopic = (answer: string): boolean => {
         });
 
         if (searchCount) {
-          searchCount.textContent = query
+          const nextCountText = query
             ? `${matchedCount} ${wordFound}`
             : `${matchedCount} ${wordQuestions}`;
+          searchCount.textContent = nextCountText;
+          if (animateReveal && !isReducedMotion() && nextCountText !== lastCountText) {
+            searchCount.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+          }
+          lastCountText = nextCountText;
         }
 
         if (searchClear) {
@@ -1040,62 +1390,154 @@ const hasConsultTopic = (answer: string): boolean => {
         }
 
         if (emptyState) {
-          emptyState.hidden = matchedCount > 0;
-          if (matchedCount === 0 && emptyQueryEl) {
+          const shouldHideEmpty = matchedCount > 0;
+          emptyState.hidden = shouldHideEmpty;
+          if (!shouldHideEmpty && emptyQueryEl) {
             emptyQueryEl.textContent = `"${query}"`;
+            if (wasEmptyHidden && animateReveal && !isReducedMotion()) {
+              emptyState.animate(
+                [
+                  { opacity: 0, transform: 'translateY(8px)' },
+                  { opacity: 1, transform: 'translateY(0)' },
+                ],
+                { duration: 280, easing: FAQ_EASE }
+              );
+            }
           }
+        }
+
+        if (animateReveal && toReveal.length > 0) {
+          animateRevealedItems(toReveal);
         }
       };
 
-      // Single-open accordion behavior
+      const collapseExtraItemsSmoothly = () => {
+        const query = (searchInput?.value || '').trim();
+        const isDefaultAllView = activeCategory === 'all' && query.length === 0;
+        if (!isDefaultAllView || isReducedMotion()) {
+          showAll = false;
+          applyFilters({ animateReveal: false });
+          return;
+        }
+
+        const extraItems = faqItems.filter(
+          (item, idx) => idx >= initialLimit && isItemCurrentlyVisible(item)
+        );
+        if (extraItems.length === 0) {
+          showAll = false;
+          applyFilters({ animateReveal: false });
+          return;
+        }
+
+        showAll = false;
+        if (showMoreBtn && showMoreLabel) {
+          showMoreBtn.setAttribute('aria-expanded', 'false');
+          showMoreLabel.textContent = labelMore;
+        }
+
+        const token = ++collapseBatchToken;
+        let remaining = extraItems.length;
+
+        extraItems.forEach((item) => {
+          cancelItemAnimations(item);
+          const startHeight = item.getBoundingClientRect().height;
+          item.style.overflow = 'hidden';
+          const anim = item.animate(
+            [
+              { height: `${startHeight}px`, opacity: 1 },
+              { height: '0px', opacity: 0 },
+            ],
+            { duration: 240, easing: FAQ_EASE }
+          );
+          itemAnimations.set(item, [anim]);
+          anim.onfinish = () => {
+            if (collapseBatchToken !== token) return;
+            itemAnimations.delete(item);
+            clearItemHideStyle(item);
+            item.classList.add('faq-item--collapsed-extra');
+            closeItem(item, false);
+            remaining--;
+            if (remaining === 0) {
+              applyFilters({ animateReveal: false });
+            }
+          };
+        });
+      };
+
+      // Smooth click/keyboard toggle for single-open accordion
       faqItems.forEach((item) => {
-        item.addEventListener('toggle', () => {
-          if (!item.open) return;
-          faqItems.forEach((other) => {
-            if (other !== item && other.open) {
-              other.open = false;
+        const summary = item.querySelector<HTMLElement>('.faq-item__summary');
+        if (summary) {
+          summary.addEventListener('click', (e) => {
+            e.preventDefault();
+            const isClosingOrClosed = !item.open || item.dataset.state === 'closing' || item.dataset.state === 'closed';
+            if (isClosingOrClosed) {
+              openItem(item, true);
+            } else {
+              closeItem(item, true);
             }
           });
+        }
+
+        // Fallback sync if browser opens <details> natively (e.g., find-in-page)
+        item.addEventListener('toggle', () => {
+          if (item.open && (item.dataset.state === 'closed' || item.dataset.state === 'closing')) {
+            item.dataset.state = 'open';
+            faqItems.forEach((other) => {
+              if (other !== item && other.open) {
+                closeItem(other, false);
+              }
+            });
+          } else if (!item.open && item.dataset.state === 'open') {
+            item.dataset.state = 'closed';
+          }
         });
       });
 
       // Category tab switching
       catBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
+          const nextCat = btn.dataset.category || 'all';
+          if (nextCat === activeCategory) return;
           catBtns.forEach((other) => {
             other.classList.remove('faq-cat-btn--active');
             other.setAttribute('aria-selected', 'false');
           });
           btn.classList.add('faq-cat-btn--active');
           btn.setAttribute('aria-selected', 'true');
-          activeCategory = btn.dataset.category || 'all';
-          applyFilters();
+          activeCategory = nextCat;
+          updateCatIndicator(false, true);
+          applyFilters({ animateReveal: true, staggerAllVisible: true });
         });
       });
 
       // Show More / Show Fewer
       showMoreBtn?.addEventListener('click', () => {
-        showAll = !showAll;
-        applyFilters();
+        if (!showAll) {
+          showAll = true;
+          applyFilters({ animateReveal: true });
+        } else {
+          collapseExtraItemsSmoothly();
+        }
       });
 
       // Search input & Escape clear
       searchInput?.addEventListener('input', () => {
-        applyFilters();
+        applyFilters({ animateReveal: true });
       });
 
       searchInput?.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && searchInput.value) {
           e.preventDefault();
           searchInput.value = '';
-          applyFilters();
+          applyFilters({ animateReveal: true });
         }
       });
 
       searchClear?.addEventListener('click', () => {
         if (!searchInput) return;
         searchInput.value = '';
-        applyFilters();
+        applyFilters({ animateReveal: true });
         searchInput.focus();
       });
 
@@ -1108,11 +1550,83 @@ const hasConsultTopic = (answer: string): boolean => {
           btn.classList.toggle('faq-cat-btn--active', isAll);
           btn.setAttribute('aria-selected', String(isAll));
         });
-        applyFilters();
+        updateCatIndicator(false, true);
+        applyFilters({ animateReveal: true, staggerAllVisible: true });
         searchInput?.focus();
       });
 
-      applyFilters();
+      // Keep indicator aligned across resizes and font load
+      let resizeRaf = 0;
+      const scheduleIndicatorUpdate = () => {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => updateCatIndicator(true, false));
+      };
+      window.addEventListener('resize', scheduleIndicatorUpdate, { passive: true });
+      if (catList && 'ResizeObserver' in window) {
+        const ro = new ResizeObserver(scheduleIndicatorUpdate);
+        ro.observe(catList);
+      }
+
+      // Initialize state
+      applyFilters({ animateReveal: false });
+      updateCatIndicator(true, false);
+
+      // Progressive-enhancement viewport entrance when section starts below fold
+      const rect = section.getBoundingClientRect();
+      if (!isReducedMotion() && 'IntersectionObserver' in window && rect.top >= window.innerHeight * 0.9) {
+        const rail = section.querySelector<HTMLElement>('.faq-rail');
+        const searchBar = section.querySelector<HTMLElement>('.faq-search-bar');
+        const revealTargets: HTMLElement[] = [];
+
+        if (rail) {
+          rail.style.setProperty('--faq-enter-delay', '0ms');
+          revealTargets.push(rail);
+        }
+        if (searchBar) {
+          searchBar.style.setProperty('--faq-enter-delay', '70ms');
+          revealTargets.push(searchBar);
+        }
+        let visibleIdx = 0;
+        faqItems.forEach((item) => {
+          if (isItemCurrentlyVisible(item)) {
+            item.style.setProperty('--faq-enter-delay', `${Math.min(110 + visibleIdx * 45, 380)}ms`);
+            revealTargets.push(item);
+            visibleIdx++;
+          }
+        });
+        if (moreWrap && !moreWrap.hidden) {
+          moreWrap.style.setProperty('--faq-enter-delay', '360ms');
+          revealTargets.push(moreWrap);
+        }
+
+        const cleanupReveal = () => {
+          section.classList.remove('faq-reveal-ready', 'faq-in');
+          revealTargets.forEach((el) => el.style.removeProperty('--faq-enter-delay'));
+        };
+
+        section.classList.add('faq-reveal-ready');
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight)) {
+              observer.disconnect();
+              requestAnimationFrame(() => {
+                section.classList.add('faq-in');
+                window.setTimeout(cleanupReveal, 1020);
+              });
+            }
+          },
+          { threshold: 0.06, rootMargin: '0px 0px -32px 0px' }
+        );
+        observer.observe(section);
+
+        const onMotionChange = (ev: MediaQueryListEvent) => {
+          if (ev.matches) {
+            observer.disconnect();
+            cleanupReveal();
+          }
+        };
+        reducedMotionQuery.addEventListener('change', onMotionChange);
+      }
     });
   }
 

@@ -35,7 +35,10 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     // Extract fields with bidirectional fallback (camelCase & snake_case)
     const jobId = (formData.get('jobId') || formData.get('job_posting_id') || formData.get('job_id')) as string || null;
     const jobTitle = (formData.get('jobTitle') || formData.get('job_title')) as string || '';
-    const jobSlug = (formData.get('jobSlug') || formData.get('job_slug')) as string || (jobId ? `job-${jobId}` : 'general');
+    const rawJobSlug = (formData.get('jobSlug') || formData.get('job_slug')) as string || (jobId ? `job-${jobId}` : 'general');
+    // M-04: sanitize the caller-controlled slug before using it in a storage path
+    // (prevents path traversal / unexpected object paths in the job-applications bucket).
+    const jobSlug = rawJobSlug.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'general';
     const fullName = (formData.get('fullName') || formData.get('full_name')) as string || '';
     const email = (formData.get('email')) as string || '';
     
