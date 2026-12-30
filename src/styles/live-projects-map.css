@@ -13,7 +13,7 @@
   box-shadow: 0 22px 48px -24px rgba(15, 23, 42, 0.16);
   isolation: isolate;
   color: #0F172A;
-  font-family: var(--font-body, 'Archivo', system-ui, sans-serif);
+  font-family: var(--font-body, 'Inter Variable', 'Inter', system-ui, sans-serif);
 }
 
 .lpm-shell.is-fullscreen {
@@ -81,7 +81,7 @@
   background: transparent;
   color: #334155;
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.16s ease, color 0.16s ease;
@@ -140,9 +140,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-technical, 'Titillium Web', sans-serif);
+  font-family: var(--font-technical, 'Inter Variable', 'Inter', sans-serif);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #1E3A5F;
@@ -165,7 +165,7 @@
 
 .lpm-count-meta {
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: #22416D;
   background: #E8F0FA;
@@ -247,7 +247,7 @@
 
 .lpm-select-label {
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #475569;
@@ -313,7 +313,7 @@
 
 .lpm-cat-tab__count {
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   opacity: 0.82;
 }
@@ -415,18 +415,18 @@
 }
 
 .lpm-card__cat {
-  font-family: var(--font-technical, 'Titillium Web', sans-serif);
+  font-family: var(--font-technical, 'Inter Variable', 'Inter', sans-serif);
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #22416D;
 }
 
 .lpm-card__pct {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: #1E3A5F;
   background: #E8F0FA;
@@ -437,7 +437,7 @@
 .lpm-card__title {
   margin: 0;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.32;
   color: #0F172A;
   display: -webkit-box;
@@ -506,7 +506,7 @@
 .lpm-empty__title {
   margin: 0;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
   color: #0F172A;
 }
 
@@ -584,7 +584,7 @@
   background: transparent;
   color: #334155;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   min-height: 32px;
   padding: 0 10px;
   border-radius: 7px;
@@ -681,9 +681,9 @@
 
 .lpm-pin__pct {
   color: #FFFFFF;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -782,9 +782,9 @@
   border-radius: 6px;
   background: #142C50;
   color: #FFFFFF;
-  font-family: var(--font-technical, 'Titillium Web', sans-serif);
+  font-family: var(--font-technical, 'Inter Variable', 'Inter', sans-serif);
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -821,7 +821,7 @@
 .lpm-detail-title {
   margin: 0;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   color: #0F172A;
 }
@@ -859,9 +859,9 @@
 }
 
 .lpm-detail-progress__num {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
   font-size: 0.875rem;
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: #1E3A5F;
 }
@@ -951,7 +951,7 @@
   line-height: 36px !important;
   color: #1E3A5F !important;
   background: rgba(255, 255, 255, 0.96) !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
 }
 
 .lpm-shell .leaflet-control-zoom a:hover {

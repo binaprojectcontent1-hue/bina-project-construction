@@ -66,9 +66,9 @@
 .live-pill-text {
   color: #22416D;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.5px;
-  font-family: 'Archivo', sans-serif;
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
 }
 
 .coverage-city-pill-tabs {
@@ -201,7 +201,7 @@
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: 0 4px 12px rgba(34, 65, 109, 0.35);
   border: 2px solid #FFFFFF;
   z-index: 5;
@@ -261,14 +261,14 @@
 
 .pin-city-text {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: #22416D;
-  font-family: 'Archivo', sans-serif;
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
 }
 
 .custom-leaflet-pin-wrapper.is-hq-pin .pin-city-text {
   color: #22416D;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .pin-status-text {
@@ -298,7 +298,7 @@
 .popup-card-header .popup-badge {
   display: inline-block;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: #22416D;
   background: var(--bina-slate-100, #F1F5F9);
   padding: 2px 7px;
@@ -314,10 +314,10 @@
 
 .popup-title {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: #22416D;
   margin-bottom: 3px;
-  font-family: 'Archivo', sans-serif;
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
 }
 
 .popup-subtitle {
@@ -348,7 +348,7 @@
 
 .popup-stat-item .stat-value.highlight {
   color: #22416D;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .popup-wa-cta {
@@ -388,7 +388,7 @@
 
 .legend-title {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.5px;
   color: #64748B;
   display: block;
@@ -410,13 +410,13 @@
 
 .hq-bullet {
   color: #22416D;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 12px;
 }
 
 .branch-bullet {
   color: var(--bina-blue-accent, #345F99);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 16px;
   line-height: 1;
 }
@@ -446,7 +446,7 @@
 
 .spotlight-badge {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 3px 8px;
   border-radius: 4px;
   background: var(--bina-slate-100, #F1F5F9);
@@ -462,10 +462,10 @@
 
 .spotlight-city-name {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   color: #22416D;
   margin-bottom: 0;
-  font-family: 'Archivo', sans-serif;
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
 }
 
 .spotlight-role-text {
@@ -510,7 +510,7 @@
 
 .metric-label {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.5px;
   color: #64748B;
   margin-bottom: 4px;
@@ -518,9 +518,9 @@
 
 .metric-value {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: #22416D;
-  font-family: 'Archivo', sans-serif;
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
   line-height: 1.2;
 }
 
@@ -581,9 +581,9 @@
 
 .preview-label {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: #22416D;
-  font-family: 'Archivo', sans-serif;
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
 }
 
 .preview-all-link {
@@ -716,7 +716,7 @@
 
 .simple-city-badge {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: #64748B;
@@ -732,10 +732,10 @@
 
 .simple-city-name {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   color: #17202A;
   margin-bottom: 8px;
-  font-family: 'Archivo', sans-serif;
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
   line-height: 1.3;
 }
 

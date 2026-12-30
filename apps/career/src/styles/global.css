@@ -34,9 +34,9 @@
   --color-bina-danger: #EF4444;
 
   /* Typography */
-  --font-heading: 'Archivo', system-ui, -apple-system, sans-serif;
-  --font-body: 'Archivo', system-ui, -apple-system, sans-serif;
-  --font-technical: 'Titillium Web', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-technical: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
 
   /* Radii */
   --radius-xs: 4px;
@@ -67,9 +67,9 @@
   --bina-amber: #F68A0A;
   --bina-success: #10B981;
 
-  --font-heading: 'Archivo', sans-serif;
-  --font-body: 'Archivo', sans-serif;
-  --font-technical: 'Titillium Web', sans-serif;
+  --font-heading: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-technical: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -89,6 +89,13 @@ body {
   font-family: var(--font-body);
   background-color: var(--bina-slate-50);
   color: var(--bina-slate-900);
+}
+
+/* Clamp maximum font weight to semibold (600) across career portal */
+h1, h2, h3, h4, h5, h6,
+b, strong, th,
+.font-bold, .font-extrabold, .font-black {
+  font-weight: 600 !important;
 }
 
 ::selection {

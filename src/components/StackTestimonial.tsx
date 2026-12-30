@@ -299,9 +299,9 @@ export const StackTestimonial: FC<StackTestimonialProps> = ({ testimonials }) =>
         }
 
         .stack-client-name {
-          font-family: var(--font-heading, 'Archivo', sans-serif);
+          font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
           font-size: 16px;
-          font-weight: 700;
+          font-weight: 600;
           color: #17202A;
           margin: 0 0 2px;
           line-height: 1.3;
@@ -317,7 +317,7 @@ export const StackTestimonial: FC<StackTestimonialProps> = ({ testimonials }) =>
         .stack-project-tag {
           align-self: flex-start;
           font-size: 11px;
-          font-weight: 700;
+          font-weight: 600;
           text-transform: uppercase;
           letter-spacing: 0.5px;
           color: #22416D;
@@ -344,7 +344,7 @@ export const StackTestimonial: FC<StackTestimonialProps> = ({ testimonials }) =>
 
         .stack-rating-score {
           font-size: 12px;
-          font-weight: 700;
+          font-weight: 600;
           color: var(--bina-rating-text, #92400E);
         }
 
@@ -363,7 +363,7 @@ export const StackTestimonial: FC<StackTestimonialProps> = ({ testimonials }) =>
         }
 
         .stack-quote-text {
-          font-family: var(--font-body, 'Archivo', sans-serif);
+          font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
           font-size: 17px;
           font-style: italic;
           line-height: 1.7;

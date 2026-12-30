@@ -756,7 +756,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         .tiptap h2,
         .bd-admin-preview h2 {
           font-size: 1.5rem;
-          font-weight: 700;
+          font-weight: 600;
           color: #0F172A;
           margin-top: 2.3rem;
           margin-bottom: 0.85rem;
@@ -766,7 +766,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         .tiptap h3,
         .bd-admin-preview h3 {
           font-size: 1.22rem;
-          font-weight: 700;
+          font-weight: 600;
           color: #0F172A;
           margin-top: 1.8rem;
           margin-bottom: 0.6rem;
@@ -775,7 +775,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         .tiptap h4,
         .bd-admin-preview h4 {
           font-size: 1.05rem;
-          font-weight: 700;
+          font-weight: 600;
           color: #0F172A;
           margin-top: 1.35rem;
           margin-bottom: 0.5rem;
@@ -829,7 +829,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           background: #22416D;
           color: #FFFFFF;
           font-size: 0.875rem;
-          font-weight: 700;
+          font-weight: 600;
           text-decoration: none;
         }
         .tiptap img,
@@ -871,7 +871,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         .tiptap th,
         .bd-admin-preview th {
           background: #F8FAFC;
-          font-weight: 700;
+          font-weight: 600;
           color: #0F172A;
         }
         .tiptap hr,

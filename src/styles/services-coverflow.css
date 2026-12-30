@@ -304,7 +304,7 @@
 }
 
 .svc-card__phase {
-  font-family: var(--font-body, 'Archivo', sans-serif);
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
   font-size: 0.8125rem;
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -320,15 +320,15 @@
 }
 
 .svc-card__badge-num {
-  font-family: var(--font-display, 'Archivo', sans-serif);
+  font-family: var(--font-display, 'Inter Variable', 'Inter', sans-serif);
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: #FFFFFF;
 }
 
 .svc-card__badge-code {
-  font-family: var(--font-technical, 'Titillium Web', sans-serif);
+  font-family: var(--font-technical, 'Inter Variable', 'Inter', sans-serif);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -843,9 +843,9 @@
 }
 
 .svc-card__title {
-  font-family: var(--font-heading, 'Archivo', sans-serif);
+  font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
   font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.28;
   color: #FFFFFF;
   margin: 0 0 8px 0;
@@ -853,7 +853,7 @@
 }
 
 .svc-card__desc {
-  font-family: var(--font-body, 'Archivo', sans-serif);
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
   font-size: 0.84375rem;
   font-weight: 400;
   line-height: 1.56;
@@ -969,7 +969,7 @@
 }
 
 .svc-counter {
-  font-family: var(--font-technical, 'Titillium Web', sans-serif);
+  font-family: var(--font-technical, 'Inter Variable', 'Inter', sans-serif);
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -980,7 +980,7 @@
 .svc-counter strong {
   display: inline-block;
   color: #17202A;
-  font-weight: 700;
+  font-weight: 600;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 

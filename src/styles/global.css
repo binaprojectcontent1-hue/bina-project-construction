@@ -56,10 +56,10 @@
   /* ==============================================================================
      BINA PROJECT - CORE TYPOGRAPHY DESIGN TOKENS
      ============================================================================== */
-  --font-display: 'Archivo', sans-serif;
-  --font-heading: 'Archivo', sans-serif;
-  --font-technical: 'Titillium Web', sans-serif;
-  --font-body: 'Archivo', sans-serif;
+  --font-display: 'Inter Variable', 'Inter', 'Inter-Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-display);
+  --font-technical: var(--font-display);
+  --font-body: var(--font-display);
 
   /* Legacy template variable synchronization */
   --title-font: var(--font-heading);
@@ -297,9 +297,9 @@ svg[data-icon] {
 /* 1. Universal Button Hierarchy & Modern Rounded Scale (12px standard, 8px small) */
 .th-btn {
   border-radius: var(--radius-md, 12px) !important;
-  font-family: var(--font-display, 'Archivo', sans-serif) !important;
+  font-family: var(--font-display, 'Inter Variable', 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
   letter-spacing: 0.04em !important;
   padding: 14px 28px !important;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease !important;
@@ -338,11 +338,11 @@ svg[data-icon] {
 /* Universal Section Heading (H2) */
 .sec-title,
 .title-area .sec-title {
-  font-family: var(--font-heading, 'Archivo', sans-serif) !important;
+  font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif) !important;
   font-size: var(--fluid-h2, clamp(1.75rem, 3.5vw, 2.375rem)) !important;
-  font-weight: 800 !important;
+  font-weight: 600 !important;
   line-height: var(--leading-tight, 1.2) !important;
-  letter-spacing: -0.02em !important;
+  letter-spacing: -0.025em !important;
   color: var(--bina-slate-900, #17202A) !important;
   margin-top: 0 !important;
   margin-bottom: 14px !important;
@@ -351,7 +351,7 @@ svg[data-icon] {
 /* Universal Section Lead / Description */
 .sec-text,
 .title-area .sec-text {
-  font-family: var(--font-body, 'Archivo', sans-serif) !important;
+  font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif) !important;
   font-size: var(--text-base, 1rem) !important;
   line-height: var(--leading-relaxed, 1.75) !important;
   color: var(--bina-slate-500, #475569) !important;
@@ -698,4 +698,16 @@ button:not(:disabled):active,
     min-height: 44px !important;
     padding: 4px 0;
   }
+}
+
+/* ==============================================================================
+   GLOBAL FONT-WEIGHT CEILING: SEMIBOLD (600) MAX
+   Overrides Bootstrap/vendor stylesheets and semantic tags to keep Inter balanced.
+   ============================================================================== */
+h1, h2, h3, h4, h5, h6,
+b, strong, th,
+.fw-bold, .fw-bolder,
+.font-bold, .font-extrabold, .font-black,
+.th-btn, .sec-title, .box-title, .sub-title {
+  font-weight: 600 !important;
 }
