@@ -26,35 +26,27 @@ if (supabase && slug) {
 }
 
 if (!job) {
-  return Astro.redirect('/');
+  return Astro.redirect('/404');
 }
 
-const isClosed = job.status === 'closed' || (job.application_deadline && new Date(job.application_deadline).getTime() < Date.now());
-
-const displayDepartment = job.department === 'Arsitektur & Desain' ? 'Desain & Perencanaan' : job.department;
-const deptAccentColors: Record<string, string> = {
-  'Desain & Perencanaan': 'bg-blue-600',
-  'Arsitektur & Desain': 'bg-blue-600',
-  'Konstruksi & Lapangan': 'bg-emerald-600',
-  'Estimator & RAB': 'bg-slate-700',
-  'Marketing & Finance': 'bg-purple-600',
-  'Magang': 'bg-amber-500',
-};
-
-const topAccent = deptAccentColors[displayDepartment] || deptAccentColors[job.department] || 'bg-[#22416D]';
+const isClosed =
+  job.status === 'closed' ||
+  (job.application_deadline && new Date(job.application_deadline).getTime() < Date.now());
+const displayDepartment =
+  job.department === 'Arsitektur & Desain' ? 'Desain & Perencanaan' : job.department;
 
 function formatListItems(data: unknown): string[] {
   if (!data) return [];
   if (Array.isArray(data)) {
     return data
       .flatMap((item) => (typeof item === 'string' ? item.split('\n') : []))
-      .map((s) => s.replace(/^([•\-\*]|\d+[\.\)])\s+/, '').trim())
+      .map((s) => s.replace(/^([•\-*]|\d+[.)])\s+/, '').trim())
       .filter(Boolean);
   }
   if (typeof data === 'string') {
     return data
       .split('\n')
-      .map((s) => s.replace(/^([•\-\*]|\d+[\.\)])\s+/, '').trim())
+      .map((s) => s.replace(/^([•\-*]|\d+[.)])\s+/, '').trim())
       .filter(Boolean);
   }
   return [];
@@ -67,148 +59,100 @@ const responsibilitiesList = formatListItems(job.responsibilities);
 <CareerLayout
   title={`Formulir Lamaran: ${job.title}`}
   description={`Formulir pendaftaran online resmi posisi ${job.title} di Bina Project Construction. Isi data diri dan lampirkan CV Anda.`}
-  ogImage={job.thumbnail_url || '/og-career.png'}
+  ogImage={job.thumbnail_url || '/assets/img/hero-career.webp'}
 >
-  <!-- Architectural Navy Top Sub-header -->
-  <header class="bg-[#0A1320] text-white border-b border-slate-800 py-6 sm:py-8 relative overflow-hidden">
-    {job.thumbnail_url && (
-      <div 
-        class="absolute inset-0 bg-cover bg-center opacity-15 mix-blend-luminosity pointer-events-none"
-        style={`background-image: url('${job.thumbnail_url}');`}
-      ></div>
-    )}
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 relative z-10">
-      
-      <!-- Navigation & Breadcrumb -->
-      <div class="flex items-center justify-between gap-4 mb-4">
+  <header class="bg-[#081426] text-white py-6 sm:py-8 relative overflow-hidden">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 relative z-10 space-y-5">
+      <div class="flex items-center justify-between gap-4">
         <a
           href={`/loker/${job.slug}`}
-          class="inline-flex items-center gap-2 text-xs font-technical font-semibold text-slate-300 hover:text-white transition-colors py-1.5 px-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10"
+          class="inline-flex items-center gap-2 text-xs font-semibold text-slate-200 hover:text-white min-h-[40px] px-3 rounded-lg bg-white/8 hover:bg-white/15 border border-white/15 transition-colors"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
-          <span>Kembali ke Rincian Lowongan</span>
+          <span>Kembali ke Detail Lowongan</span>
         </a>
 
-        <span class="text-xs font-technical text-[#84ACDF] hidden sm:inline-block">
-          Portal Rekrutmen Resmi &bull; Bina Project
-        </span>
+        <a href="/" class="text-xs font-medium text-slate-300 hover:text-white hidden sm:inline">
+          Karir Bina Project
+        </a>
       </div>
 
-      <!-- Quick Title -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <span class="text-xs font-technical font-bold uppercase tracking-wider text-[#84ACDF] block mb-1">
-            Formulir Pendaftaran Online
-          </span>
-          <h1 class="text-2xl sm:text-3xl font-heading font-black tracking-tight text-white">
+          <p class="text-xs font-medium text-[#84ACDF] mb-1">
+            Formulir Lamaran Kerja
+          </p>
+          <h1 class="text-2xl sm:text-3xl font-heading font-semibold tracking-tight text-white">
             {job.title}
           </h1>
         </div>
-
-        <div class="flex items-center gap-2 shrink-0 text-xs font-technical">
-          <span class="font-bold uppercase tracking-wider text-[#84ACDF]">{displayDepartment}</span>
-          <span class="text-slate-500">&bull;</span>
-          <span class="text-slate-300">{job.job_type}</span>
-        </div>
+        <p class="text-xs text-slate-300 shrink-0">
+          {displayDepartment} / {job.job_type}
+        </p>
       </div>
-
     </div>
   </header>
 
-  <!-- Google Forms Centered Form Canvas -->
-  <main class="py-10 sm:py-14 bg-[#F8FAFC] min-h-[75vh]">
+  <main class="bina-ambient-light py-10 sm:py-14 flex-1">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
-
       {isClosed ? (
-        <div class="bg-white rounded-2xl p-8 sm:p-12 border border-slate-200/80 shadow-[0_2px_14px_rgba(13,25,43,0.04)] text-center space-y-5">
-          <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-
-          <div>
-            <h2 class="text-2xl font-heading font-extrabold text-[#17202A] mb-2">
-              Penerimaan Lamaran Telah Ditutup
-            </h2>
-            <p class="text-sm font-body text-slate-600 max-w-md mx-auto leading-relaxed">
-              Formulir untuk posisi <strong class="text-[#17202A]">{job.title}</strong> saat ini sudah tidak menerima tanggapan baru karena masa pendaftaran telah berakhir atau kuota kandidat telah terpenuhi.
-            </p>
-          </div>
-
-          <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a
-              href="/"
-              class="w-full sm:w-auto th-btn px-6 py-3 text-xs"
-            >
-              <span>Lihat Lowongan Terbuka Lainnya</span>
+        <div class="bina-surface-card p-8 sm:p-12 text-center space-y-5">
+          <h2 class="text-2xl font-heading font-semibold text-[#17202A]">
+            Penerimaan Lamaran Telah Ditutup
+          </h2>
+          <p class="text-sm sm:text-base font-body text-[#475569] max-w-md mx-auto leading-relaxed">
+            Formulir untuk posisi <strong class="text-[#17202A]">{job.title}</strong> sudah tidak menerima tanggapan baru karena periode pendaftaran berakhir.
+          </p>
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a href="/#lowongan" class="th-btn w-full sm:w-auto">
+              <span>Lihat Lowongan Terbuka</span>
             </a>
-            <a
-              href={`/loker/${job.slug}`}
-              class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading font-semibold text-xs transition-colors"
-            >
-              <span>Kembali ke Informasi Posisi</span>
+            <a href={`/loker/${job.slug}`} class="th-btn th-btn-secondary w-full sm:w-auto">
+              <span>Kembali ke Info Posisi</span>
             </a>
           </div>
         </div>
       ) : (
         <>
-          <div class="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-[0_2px_14px_rgba(13,25,43,0.04)]">
-            <div class={`h-2.5 ${topAccent} w-full`}></div>
-            
+          <div class="bina-surface-card overflow-hidden">
+            <div class="h-1.5 bg-[#22416D] w-full" aria-hidden="true"></div>
             <div class="p-6 sm:p-8 space-y-4">
-              <div class="flex items-start justify-between gap-4">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                 <div>
-                  <span class="text-xs font-technical font-bold text-[#22416D] uppercase tracking-wider block mb-1">
-                    Bina Project Recruitment System
-                  </span>
-                  <h2 class="text-xl sm:text-2xl font-heading font-black text-[#17202A] tracking-tight">
+                  <h2 class="text-xl font-heading font-semibold text-[#17202A]">
                     {job.title}
                   </h2>
+                  <p class="text-xs text-[#475569] mt-0.5">
+                    {job.location} / {job.workplace_type}
+                  </p>
                 </div>
-
-                <div class="text-right shrink-0">
-                  <span class="text-xs font-technical text-slate-500">
-                    {job.location}
-                  </span>
-                </div>
+                <p class="text-xs font-semibold text-[#22416D] shrink-0">
+                  * Wajib diisi
+                </p>
               </div>
 
-              <p class="text-xs sm:text-sm font-body text-slate-600 leading-relaxed">
-                Silakan isi data formulir di bawah ini secara lengkap dan benar. Berkas CV yang dilampirkan akan langsung masuk ke sistem evaluasi tim People &amp; Culture Bina Project Construction.
+              <p class="text-sm font-body text-[#475569] leading-relaxed">
+                Lengkapi data di bawah ini dengan benar. Berkas CV yang diunggah langsung diteruskan ke tim People &amp; Culture Bina Project Construction.
               </p>
 
-              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-technical">
-                <span class="text-[#22416D] font-bold">
-                  * Menunjukkan pertanyaan yang wajib diisi
-                </span>
-                <span class="text-slate-400">
-                  Sistem Kerja: <strong class="text-slate-700 font-medium">{job.workplace_type}</strong>
-                </span>
-              </div>
-
-              <!-- Collapsible Quick Position Summary (for candidates coming from social media) -->
               {(requirementsList.length > 0 || responsibilitiesList.length > 0 || (job.show_salary && job.salary_range)) && (
-                <details class="group mt-4 pt-3 border-t border-slate-100 text-xs font-body">
-                  <summary class="flex items-center justify-between cursor-pointer font-technical font-semibold text-[#22416D] hover:text-[#17202A] select-none py-1">
-                    <span class="flex items-center gap-1.5">
-                      <svg class="w-4 h-4 text-[#22416D] transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                      </svg>
-                      <span>Lihat Ringkasan Kualifikasi &amp; Tanggung Jawab</span>
-                    </span>
-                    <span class="text-[11px] text-slate-400 group-open:hidden">Klik untuk melihat</span>
+                <details class="group pt-3 border-t border-[#E2E8F0] text-sm font-body">
+                  <summary class="flex items-center justify-between font-semibold text-[#22416D] hover:text-[#17202A] select-none py-1 list-none">
+                    <span>Ringkasan Kualifikasi &amp; Tanggung Jawab</span>
+                    <svg class="w-4 h-4 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
                   </summary>
-                  <div class="mt-3 p-4 rounded-xl bg-[#F8FAFC] border border-slate-200/80 text-slate-600 space-y-3.5 leading-relaxed">
+                  <div class="mt-3 p-4 rounded-xl bg-[#F8FAFC] text-[#334155] space-y-4 leading-relaxed">
                     {requirementsList.length > 0 && (
                       <div>
-                        <p class="font-heading font-bold text-[#17202A] mb-1.5 text-[11px] uppercase tracking-wider">Kualifikasi &amp; Persyaratan:</p>
-                        <ul class="space-y-1.5 pl-1">
+                        <p class="font-semibold text-[#17202A] mb-1.5 text-xs">Kualifikasi &amp; Persyaratan</p>
+                        <ul class="space-y-1.5 m-0 p-0 list-none">
                           {requirementsList.map((req) => (
-                            <li class="flex items-start gap-2 text-xs font-body text-[#475569]">
-                              <span class="w-1.5 h-1.5 rounded-full bg-[#22416D] shrink-0 mt-1.5"></span>
+                            <li class="flex items-start gap-2 text-sm text-[#475569]">
+                              <span class="w-1.5 h-1.5 rounded-full bg-[#22416D] shrink-0 mt-2" aria-hidden="true"></span>
                               <span>{req}</span>
                             </li>
                           ))}
@@ -216,12 +160,12 @@ const responsibilitiesList = formatListItems(job.responsibilities);
                       </div>
                     )}
                     {responsibilitiesList.length > 0 && (
-                      <div class="pt-2.5 border-t border-slate-200/60">
-                        <p class="font-heading font-bold text-[#17202A] mb-1.5 text-[11px] uppercase tracking-wider">Tanggung Jawab Utama:</p>
-                        <ul class="space-y-1.5 pl-1">
+                      <div class="pt-3 border-t border-[#E2E8F0]">
+                        <p class="font-semibold text-[#17202A] mb-1.5 text-xs">Tanggung Jawab Utama</p>
+                        <ul class="space-y-1.5 m-0 p-0 list-none">
                           {responsibilitiesList.map((resp) => (
-                            <li class="flex items-start gap-2 text-xs font-body text-[#475569]">
-                              <span class="w-1.5 h-1.5 rounded-full bg-[#22416D] shrink-0 mt-1.5"></span>
+                            <li class="flex items-start gap-2 text-sm text-[#475569]">
+                              <span class="w-1.5 h-1.5 rounded-full bg-[#22416D] shrink-0 mt-2" aria-hidden="true"></span>
                               <span>{resp}</span>
                             </li>
                           ))}
@@ -229,9 +173,9 @@ const responsibilitiesList = formatListItems(job.responsibilities);
                       </div>
                     )}
                     {job.show_salary && job.salary_range && (
-                      <div class="pt-2.5 border-t border-slate-200/60 flex items-center justify-between">
-                        <span class="font-technical text-slate-500">Rentang Gaji:</span>
-                        <span class="font-technical font-bold text-[#22416D]">{job.salary_range}</span>
+                      <div class="pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-sm">
+                        <span class="text-[#475569]">Rentang Gaji</span>
+                        <span class="font-semibold text-[#22416D]">{job.salary_range}</span>
                       </div>
                     )}
                   </div>
@@ -249,13 +193,11 @@ const responsibilitiesList = formatListItems(job.responsibilities);
             formLayout={job.form_layout || 'multi_step'}
           />
 
-          <div class="text-center pt-6 pb-2 text-xs font-body text-slate-400 space-y-1">
-            <p>Formulir resmi PT. Bina Rekaprima Kreasi (Bina Project Construction).</p>
-            <p>Data pribadi dan berkas Anda dilindungi dan hanya digunakan untuk keperluan proses rekrutmen kerja.</p>
-          </div>
+          <p class="text-center pt-4 text-xs text-[#475569] leading-relaxed">
+            Formulir resmi Bina Project Construction. Data dan berkas Anda hanya digunakan untuk keperluan proses rekrutmen.
+          </p>
         </>
       )}
-
     </div>
   </main>
 

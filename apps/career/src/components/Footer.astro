@@ -1,14 +1,21 @@
 ---
+import '../styles/footer-parallax.css';
+
 const currentYear = new Date().getFullYear();
-const currentMonthYear = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+const whatsappNumber = '6281335335304';
+const waFooterMessage =
+  'Halo Tim Arsitek Bina Project, saya ingin konsultasi rencana proyek konstruksi/interior dan estimasi RAB gratis.';
+const mainWaHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waFooterMessage)}`;
 
 const quickLinks = [
-  { name: 'Beranda', href: 'https://binaproject.id' },
+  { name: 'Beranda', href: 'https://binaproject.id/' },
   { name: 'Tentang Kami', href: 'https://binaproject.id/about' },
   { name: 'Portfolio', href: 'https://binaproject.id/portfolio' },
   { name: 'Proyek Berjalan', href: 'https://binaproject.id/about#proyek-berjalan' },
   { name: 'Artikel', href: 'https://binaproject.id/blog' },
   { name: 'Karir', href: 'https://karir.binaproject.id' },
+  { name: 'Bio Link', href: 'https://bio.binaproject.id' },
   { name: 'Kontak Kami', href: 'https://binaproject.id/contact' },
   { name: 'Syarat & Ketentuan', href: 'https://binaproject.id/syarat-ketentuan' },
 ];
@@ -19,255 +26,420 @@ const servicesList = [
   { name: 'Pembuatan RAB', href: 'https://binaproject.id/contact' },
   { name: 'Uji Tanah Geolistrik', href: 'https://binaproject.id/contact' },
   { name: 'Perhitungan Struktur', href: 'https://binaproject.id/contact' },
-  { name: 'Renovasi Rumah Tinggal/Gedung Bertingkat', href: 'https://binaproject.id/contact' },
-  { name: 'Pembangunan Kawasan Perumahan/Komersial', href: 'https://binaproject.id/portfolio' },
+  { name: 'Renovasi Rumah & Gedung', href: 'https://binaproject.id/contact' },
+  { name: 'Pembangunan Perumahan & Komersial', href: 'https://binaproject.id/portfolio' },
   { name: 'Perbaikan Kebocoran', href: 'https://binaproject.id/contact' },
   { name: 'Pekerjaan Waterproofing', href: 'https://binaproject.id/contact' },
-  { name: 'Pengurusan PBG/SLF', href: 'https://binaproject.id/contact' },
+  { name: 'Pengurusan PBG / SLF', href: 'https://binaproject.id/contact' },
   { name: 'Pembuatan Maket', href: 'https://binaproject.id/contact' },
 ];
 
 const socials = [
   {
-    platform: 'Google Business',
-    url: 'https://share.google/p7BrsXstvH3tQTVP8',
+    url: 'https://share.google/bF9i03JuwxrcOQo7y',
     label: 'Google Business Profile Resmi Bina Project',
-    iconPath: 'M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z',
+    iconPath:
+      'M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z',
   },
   {
-    platform: 'LinkedIn',
     url: 'https://linkedin.com/company/bina-project-construction',
     label: 'Profil LinkedIn Resmi Bina Project',
-    iconPath: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037c-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85c3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.06 2.06 0 0 1-2.063-2.065a2.064 2.064 0 1 1 2.063 2.065m1.782 13.019H3.555V9h3.564zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0z',
+    iconPath:
+      'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.06 2.06 0 0 1-2.063-2.065a2.064 2.064 0 1 1 2.063 2.065m1.782 13.019H3.555V9h3.564zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0z',
   },
   {
-    platform: 'Instagram',
     url: 'https://www.instagram.com/binaproject.id',
     label: 'Kunjungi Instagram Resmi Bina Project',
-    iconPath: 'M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.91-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.066.935 20.398.522 19.608.217 18.842.119 17.972-.083 16.695-.143 15.415-.201 15.008-.214 11.748-.214h.504zm-.248 2.16c3.204 0 3.584.012 4.85.07 1.17.054 1.805.249 2.227.412.56.217.96.477 1.38 1.002.422.422.685.822.902 1.38.163.422.358 1.057.412 2.227.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.054 1.17-.249 1.805-.412 2.227-.217.56-.477.96-1.002 1.38-.422.422-.822.685-1.38.902-.422.163-1.057.358-2.227.412-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.17-.054-1.805-.249-2.227-.412-.56-.217-.96-.477-1.38-1.002-.422-.422-.685-.822-.902-1.38-.163-.422-.358-1.057-.412-2.227-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.054-1.17.249-1.805.412-2.227.217-.56.477-.96 1.002-1.38.422-.422.822-.685 1.38-.902.422-.163 1.057-.358 2.227-.412 1.266-.058 1.646-.07 4.85-.07zm0 3.678c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z',
+    iconPath:
+      'M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.91-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.066.935 20.398.522 19.608.217 18.842.119 17.972-.083 16.695-.143 15.415-.201 15.008-.214 11.748-.214h.504zm-.248 2.16c3.204 0 3.584.012 4.85.07 1.17.054 1.805.249 2.227.412.56.217.96.477 1.38 1.002.422.422.685.822.902 1.38.163.422.358 1.057.412 2.227.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.054 1.17-.249 1.805-.412 2.227-.217.56-.477.96-1.002 1.38-.422.422-.822.685-1.38.902-.422.163-1.057.358-2.227.412-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.17-.054-1.805-.249-2.227-.412-.56-.217-.96-.477-1.38-1.002-.422-.422-.685-.822-.902-1.38-.163-.422-.358-1.057-.412-2.227-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.054-1.17.249-1.805.412-2.227.217-.56.477-.96 1.002-1.38.422-.422.822-.685 1.38-.902.422-.163 1.057-.358 2.227-.412 1.266-.058 1.646-.07 4.85-.07zm0 3.678c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z',
   },
   {
-    platform: 'WhatsApp',
-    url: 'https://wa.me/6281335335304',
+    url: `https://wa.me/${whatsappNumber}`,
     label: 'Hubungi WhatsApp Resmi Bina Project',
-    iconPath: 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967c-.273-.099-.471-.148-.67.15c-.197.297-.767.966-.94 1.164c-.173.199-.347.223-.644.075c-.297-.15-1.255-.463-2.39-1.475c-.883-.788-1.48-1.761-1.653-2.059c-.173-.297-.018-.458.13-.606c.134-.133.298-.347.446-.52s.198-.298.298-.497c.099-.198.05-.371-.025-.52s-.669-1.612-.916-2.207c-.242-.579-.487-.5-.669-.51a13 13 0 0 0-.57-.01c-.198 0-.52.074-.792.372c-.272.297-1.04 1.016-1.04 2.479c0 1.462 1.065 2.875 1.213 3.074s2.096 3.2 5.077 4.487c.709.306 1.262.489 1.694.625c.712.227 1.36.195 1.871.118c.571-.085 1.758-.719 2.006-1.413s.248-1.289.173-1.413c-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214l-3.741.982l.998-3.648l-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884c2.64 0 5.122 1.03 6.988 2.898a9.82 9.82 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.9 11.9 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 0 0-3.48-8.413',
+    iconPath:
+      'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075c-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52s.198-.298.298-.497c.099-.198.05-.371-.025-.52s-.669-1.612-.916-2.207c-.242-.579-.487-.5-.669-.51a13 13 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074s2.096 3.2 5.077 4.487c.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118c.571-.085 1.758-.719 2.006-1.413s.248-1.289.173-1.413c-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.82 9.82 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.9 11.9 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 0 0-3.48-8.413',
   },
   {
-    platform: 'TikTok',
     url: 'https://www.tiktok.com/@binaproject.id',
     label: 'Ikuti TikTok Resmi Bina Project',
-    iconPath: 'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-1.01v8.83c-.02 2.45-.98 4.88-2.67 6.64-1.69 1.76-4.14 2.75-6.6 2.65-2.45-.1-4.8-1.2-6.42-3.03-1.62-1.83-2.39-4.32-2.14-6.75.25-2.43 1.51-4.66 3.48-6.13 1.97-1.47 4.54-2.02 6.96-1.52.03 1.45.03 2.9.04 4.35-.9-.23-1.87-.24-2.76.01-.89.25-1.67.82-2.17 1.59-.5.77-.69 1.72-.53 2.64.16.92.7 1.73 1.49 2.23.79.5 1.77.68 2.68.49.91-.19 1.7-.76 2.18-1.55.28-.48.42-1.03.42-1.58V.02z',
+    iconPath:
+      'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-1.01v8.83c-.02 2.45-.98 4.88-2.67 6.64-1.69 1.76-4.14 2.75-6.6 2.65-2.45-.1-4.8-1.2-6.42-3.03-1.62-1.83-2.39-4.32-2.14-6.75.25-2.43 1.51-4.66 3.48-6.13 1.97-1.47 4.54-2.02 6.96-1.52.03 1.45.03 2.9.04 4.35-.9-.23-1.87-.24-2.76.01-.89.25-1.67.82-2.17 1.59-.5.77-.69 1.72-.53 2.64.16.92.7 1.73 1.49 2.23.79.5 1.77.68 2.68.49.91-.19 1.7-.76 2.18-1.55.28-.48.42-1.03.42-1.58V.02z',
   },
   {
-    platform: 'YouTube',
     url: 'https://www.youtube.com/@binaproject.id',
     label: 'Tonton Kanal YouTube Resmi Bina Project',
-    iconPath: 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z',
+    iconPath:
+      'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z',
   },
 ];
-
-const waFooterMessage = 'Halo Tim Bina Project, saya ingin konsultasi rencana proyek konstruksi/interior dan estimasi RAB gratis.';
-const waUrl = `https://wa.me/6281335335304?text=${encodeURIComponent(waFooterMessage)}`;
 ---
 
-<footer class="modern-footer">
-  <!--============================== Top Callout Strip (shadcn Style) ==============================-->
-  <div class="footer-callout-wrapper">
-    <div class="container">
-      <div class="footer-callout-card">
-        <div class="row align-items-center justify-content-between gy-4">
-          <div class="col-lg-7">
-            <h3 class="callout-title mb-2">
-              Solusi Aman Membangun Ruang Impian Anda
-            </h3>
-            <p class="callout-desc mb-0">
-              Diskusikan konsep desain, survey lokasi lahan dan kalkulasi anggaran tanpa biaya komitmen di awal Bersama Tim Bina Project
-            </p>
-          </div>
-          <div class="col-lg-auto">
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="footer-cta-btn"
-            >
-              <svg class="me-2" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
-              </svg>
-              <span>KONSULTASI VIA WHATSAPP</span>
-              <svg class="ms-2 arrow-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+<footer
+  class="modern-footer ft-parallax-footer"
+  id="footer"
+  data-wa-number={whatsappNumber}
+  data-wa-fallback={waFooterMessage}
+>
+  <!-- Top Atmospheric Building Construction Parallax Stage (matches binaproject.id) -->
+  <div class="ft-stage">
+    <div class="ft-parallax-canvas" aria-hidden="true">
+      <div class="ft-layer ft-layer--sky" data-ft-layer="sky"></div>
+
+      <div class="ft-layer ft-layer--photo" data-ft-layer="photo">
+        <img
+          src="/assets/img/footer-construction.webp"
+          alt=""
+          width="1200"
+          height="896"
+          loading="lazy"
+          decoding="async"
+          class="ft-construction-photo"
+        />
+      </div>
+
+      <!-- Distant Horizon Multi-Story Structural Frames & Twin Cranes -->
+      <div class="ft-layer ft-layer--skyline" data-ft-layer="skyline">
+        <svg class="ft-svg-skyline" viewBox="0 0 1440 420" fill="none" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="ft-bldg-far" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E3B68" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#0A1320" stop-opacity="0.96" />
+            </linearGradient>
+          </defs>
+          <path d="M40 420V215H170V178H255V420H40Z" fill="url(#ft-bldg-far)" />
+          <g stroke="#84ACDF" stroke-opacity="0.2" stroke-width="1">
+            <line x1="60" y1="215" x2="60" y2="410" />
+            <line x1="115" y1="215" x2="115" y2="410" />
+            <line x1="170" y1="178" x2="170" y2="410" />
+            <line x1="212" y1="178" x2="212" y2="410" />
+            <line x1="40" y1="255" x2="255" y2="255" />
+            <line x1="40" y1="295" x2="255" y2="295" />
+            <line x1="40" y1="335" x2="255" y2="335" />
+          </g>
+          <g stroke="#84ACDF" stroke-opacity="0.24" stroke-width="1.3">
+            <line x1="212" y1="178" x2="212" y2="88" />
+            <line x1="224" y1="178" x2="224" y2="96" />
+            <line x1="138" y1="100" x2="365" y2="100" />
+            <line x1="218" y1="88" x2="152" y2="100" />
+            <line x1="218" y1="88" x2="345" y2="100" />
+            <line x1="315" y1="100" x2="315" y2="162" stroke-dasharray="3 3" />
+          </g>
+          <path d="M310 420V285H445V260H605V305H835V255H985V295H1140V420H310Z" fill="#0E1D34" fill-opacity="0.72" />
+          <g stroke="#84ACDF" stroke-opacity="0.14" stroke-width="1">
+            <line x1="470" y1="260" x2="470" y2="395" />
+            <line x1="515" y1="260" x2="515" y2="395" />
+            <line x1="560" y1="260" x2="560" y2="395" />
+            <line x1="870" y1="255" x2="870" y2="395" />
+            <line x1="920" y1="255" x2="920" y2="395" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Foreground Architectural Frame, Scaffolding & Main Tower Crane -->
+      <div class="ft-layer ft-layer--crane" data-ft-layer="foreground">
+        <svg class="ft-svg-crane" viewBox="0 0 1440 460" fill="none" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="ft-steel-tower" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#22416D" stop-opacity="0.88" />
+              <stop offset="100%" stop-color="#0A1320" stop-opacity="1" />
+            </linearGradient>
+          </defs>
+          <g>
+            <rect x="0" y="250" width="196" height="210" fill="url(#ft-steel-tower)" />
+            <g stroke="#84ACDF" stroke-opacity="0.32" stroke-width="1.2">
+              <line x1="0" y1="286" x2="196" y2="286" />
+              <line x1="0" y1="322" x2="196" y2="322" />
+              <line x1="0" y1="358" x2="196" y2="358" />
+              <line x1="48" y1="250" x2="48" y2="450" />
+              <line x1="98" y1="250" x2="98" y2="450" />
+              <line x1="148" y1="250" x2="148" y2="450" />
+              <line x1="18" y1="234" x2="18" y2="250" />
+              <line x1="48" y1="230" x2="48" y2="250" />
+              <line x1="98" y1="230" x2="98" y2="250" />
+              <line x1="148" y1="232" x2="148" y2="250" />
+              <line x1="194" y1="226" x2="194" y2="250" />
+            </g>
+          </g>
+          <g>
+            <rect x="1120" y="184" width="320" height="276" fill="url(#ft-steel-tower)" />
+            <g stroke="#84ACDF" stroke-opacity="0.35" stroke-width="1.2">
+              <line x1="1120" y1="224" x2="1440" y2="224" />
+              <line x1="1120" y1="264" x2="1440" y2="264" />
+              <line x1="1120" y1="304" x2="1440" y2="304" />
+              <line x1="1120" y1="344" x2="1440" y2="344" />
+              <line x1="1175" y1="184" x2="1175" y2="450" />
+              <line x1="1245" y1="184" x2="1245" y2="450" />
+              <line x1="1315" y1="184" x2="1315" y2="450" />
+              <line x1="1385" y1="184" x2="1385" y2="450" />
+              <line x1="1120" y1="224" x2="1175" y2="264" stroke-opacity="0.22" />
+              <line x1="1175" y1="224" x2="1120" y2="264" stroke-opacity="0.22" />
+              <line x1="1120" y1="264" x2="1175" y2="304" stroke-opacity="0.22" />
+              <line x1="1175" y1="264" x2="1120" y2="304" stroke-opacity="0.22" />
+            </g>
+            <rect x="1192" y="236" width="36" height="16" rx="2" fill="#F59E0B" fill-opacity="0.28" />
+            <rect x="1264" y="276" width="36" height="16" rx="2" fill="#84ACDF" fill-opacity="0.28" />
+            <rect x="1334" y="236" width="36" height="16" rx="2" fill="#84ACDF" fill-opacity="0.22" />
+          </g>
+          <g stroke="#84ACDF" stroke-opacity="0.58" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="1064" y1="68" x2="1064" y2="450" />
+            <line x1="1088" y1="68" x2="1088" y2="450" />
+            <line x1="1064" y1="100" x2="1088" y2="124" stroke-opacity="0.42" />
+            <line x1="1088" y1="124" x2="1064" y2="148" stroke-opacity="0.42" />
+            <line x1="1064" y1="148" x2="1088" y2="172" stroke-opacity="0.42" />
+            <line x1="1088" y1="172" x2="1064" y2="196" stroke-opacity="0.42" />
+            <line x1="1064" y1="196" x2="1088" y2="220" stroke-opacity="0.42" />
+            <line x1="1088" y1="220" x2="1064" y2="244" stroke-opacity="0.42" />
+            <line x1="1064" y1="244" x2="1088" y2="268" stroke-opacity="0.42" />
+            <line x1="1088" y1="268" x2="1064" y2="292" stroke-opacity="0.42" />
+            <path d="M1064 68L1076 32L1088 68" />
+            <line x1="1076" y1="32" x2="800" y2="74" stroke-opacity="0.44" stroke-width="1.25" />
+            <line x1="1076" y1="32" x2="1224" y2="74" stroke-opacity="0.44" stroke-width="1.25" />
+            <line x1="775" y1="74" x2="1238" y2="74" />
+            <line x1="785" y1="88" x2="1230" y2="88" stroke-opacity="0.48" />
+            <rect x="1188" y="88" width="44" height="22" rx="3" fill="#22416D" stroke="#84ACDF" stroke-opacity="0.6" />
+            <rect x="1044" y="88" width="22" height="18" rx="3" fill="#162947" stroke="#84ACDF" stroke-opacity="0.65" />
+            <rect x="862" y="88" width="20" height="8" rx="2" fill="#84ACDF" fill-opacity="0.7" />
+            <line x1="872" y1="96" x2="872" y2="188" stroke-opacity="0.55" stroke-dasharray="4 3" />
+            <path d="M864 188H880L872 199Z" fill="#84ACDF" fill-opacity="0.6" />
+            <circle cx="1076" cy="29" r="3.5" fill="#F59E0B" stroke="none" />
+            <circle cx="776" cy="74" r="3" fill="#F59E0B" stroke="none" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="ft-horizon-fade" aria-hidden="true"></div>
+
+    <div class="ft-container">
+      <div class="ft-hero-inner">
+        <p class="ft-eyebrow">
+          <span class="ft-eyebrow-dot" aria-hidden="true"></span>
+          <span>ARSITEKTUR &amp; KONTRAKTOR BANGUNAN</span>
+        </p>
+
+        <h2 class="ft-slogan">
+          Solusi Aman Membangun Ruang Impian
+        </h2>
+
+        <p class="ft-subtitle">
+          Diskusikan konsep desain, survei lokasi lahan, dan estimasi biaya tanpa komitmen di awal bersama tim kami.
+        </p>
+
+        <div class="ft-cta-actions">
+          <a
+            href={mainWaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="ft-cta-pill"
+          >
+            <svg width="19" height="19" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075c-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52s.198-.298.298-.497c.099-.198.05-.371-.025-.52s-.669-1.612-.916-2.207c-.242-.579-.487-.5-.669-.51a13 13 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074s2.096 3.2 5.077 4.487c.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118c.571-.085 1.758-.719 2.006-1.413s.248-1.289.173-1.413c-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.82 9.82 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.9 11.9 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 0 0-3.48-8.413" />
+            </svg>
+            <span>KONSULTASI VIA WHATSAPP</span>
+            <span class="ft-cta-badge" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M7 17L17 7M17 7H9M17 7V15" />
               </svg>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!--============================== Main 4-Column Bento Area ==============================-->
-  <div class="footer-main-area">
-    <div class="container">
-      <div class="row gy-5 justify-content-between">
-        <!-- Col 1: Brand & Profile -->
-        <div class="col-lg-4 col-md-6">
-          <div class="footer-col pe-xl-4">
-            <div class="footer-logo mb-25">
-              <a href="https://binaproject.id" class="d-inline-block">
-                <img src="/assets/img/logo.svg" alt="Bina Project Logo" width="200" height="70" class="logo-brightness" />
-              </a>
-            </div>
-            <p class="footer-bio mb-25">
-              Perusahaan profesional yang bergerak di bidang<br>desain perencanaan, kontraktor interior,<br>kontraktor konstruksi dan waterproofing dengan<br>garansi
-            </p>
-            <div class="footer-social-row">
-              {socials.map((social) => (
-                <a
-                  target="_blank"
-                  href={social.url}
-                  aria-label={social.label}
-                  class="footer-social-circle"
-                  rel="noopener noreferrer"
-                >
-                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
-                    <path d={social.iconPath} />
-                  </svg>
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <!-- Col 2: Tautan Cepat -->
-        <div class="col-lg-2 col-md-6 col-sm-6 col-12">
-          <div class="footer-col">
-            <h4 class="footer-col-title mb-25">Tautan Cepat</h4>
-            <ul class="footer-link-list p-0 m-0">
-              {quickLinks.map((nav) => (
-                <li>
-                  <a href={nav.href} class="footer-link">
-                    <svg class="link-chevron me-2" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                      <path d="M9 5l7 7-7 7" />
-                    </svg>
-                    <span>{nav.name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <!-- Col 3: Jasa Layanan -->
-        <div class="col-lg-3 col-md-6 col-sm-6 col-12">
-          <div class="footer-col">
-            <h4 class="footer-col-title mb-25">Jasa Layanan</h4>
-            <ul class="footer-link-list p-0 m-0">
-              {servicesList.map((service) => (
-                <li>
-                  <a href={service.href} class="footer-link">
-                    <svg class="link-chevron me-2" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                      <path d="M9 5l7 7-7 7" />
-                    </svg>
-                    <span>{service.name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <!-- Col 4: Informasi Kontak & Status -->
-        <div class="col-lg-3 col-md-6">
-          <div class="footer-col">
-            <h4 class="footer-col-title mb-25">Kontak Kami</h4>
-            <div class="footer-contact-cards">
-              <!-- Address -->
-              <a href="https://maps.app.goo.gl/3E54uS2WDg4EPDgL6" target="_blank" rel="noopener noreferrer" class="footer-contact-card">
-                <div class="contact-card-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="10" r="3"/>
-                    <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/>
-                  </svg>
-                </div>
-                <div>
-                  <span class="contact-card-label">Kantor</span>
-                  <p class="contact-card-value mb-0">Jl. Watumujur II No.6, Kota Malang</p>
-                </div>
-              </a>
-
-              <!-- Phone / WhatsApp -->
-              <a href="https://wa.me/6281335335304" target="_blank" rel="noopener noreferrer" class="footer-contact-card">
-                <div class="contact-card-icon">
-                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
-                  </svg>
-                </div>
-                <div>
-                  <span class="contact-card-label">WhatsApp</span>
-                  <p class="contact-card-value mb-0">+62 81 335 335 304</p>
-                </div>
-              </a>
-
-              <!-- Email -->
-              <a href="mailto:binaproject.info@gmail.com" class="footer-contact-card">
-                <div class="contact-card-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 7.00005C4 6.06817 4 5.60223 4.15224 5.23468C4.35523 4.74463 4.74463 4.35523 5.23468 4.15224C5.60223 4 6.06817 4 7 4H17C17.9318 4 18.3978 4 18.7653 4.15224C19.2554 4.35523 19.6448 4.74463 19.8478 5.23468C20 5.60223 20 6.06817 20 7.00005V17C20 17.9318 20 18.3978 19.8478 18.7653C19.6448 19.2554 19.2554 19.6448 18.7653 19.8478C18.3978 20 17.9318 20 17 20H7C6.06817 20 5.60223 20 5.23468 19.8478C4.74463 19.6448 4.35523 19.2554 4.15224 18.7653C4 18.3978 4 17.9318 4 17V7.00005Z"/>
-                    <path d="M4 7L10.94 11.6267C11.5867 12.0578 12.4133 12.0578 13.06 11.6267L20 7"/>
-                  </svg>
-                </div>
-                <div>
-                  <span class="contact-card-label">Email</span>
-                  <p class="contact-card-value mb-0">binaproject.info@gmail.com</p>
-                </div>
-              </a>
-
-              <!-- Jam Operasional -->
-              <div class="footer-contact-card">
-                <div class="contact-card-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="9"/>
-                    <path d="M12 7V12L15 15"/>
-                  </svg>
-                </div>
-                <div>
-                  <span class="contact-card-label">Jam Operasional</span>
-                  <p class="contact-card-value mb-0">Hari Senin – Sabtu: 08.00-16.00 WIB</p>
-                  <p class="contact-card-value mb-0">Hari Minggu / Tanggal Merah: Libur</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!--============================== Bottom Copyright Bar ==============================-->
-  <div class="footer-copyright-bar">
-    <div class="container">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2">
-          <p class="copyright-text mb-0">
-            &copy; {currentYear} Bina Project.
-          </p>
-          <span class="recency-pill d-inline-flex align-items-center">
-            <span class="recency-pulse me-1.5" aria-hidden="true"></span>
-            <span class="recency-label">
-              Pembaruan: <time datetime={new Date().toISOString().split('T')[0]}>{currentMonthYear}</time>
             </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lower Unified Deep-Navy Multi-Column Directory -->
+  <div class="ft-body">
+    <div class="ft-container">
+      <div class="ft-grid">
+        <!-- Column 1: Brand Statement, Quick Consultation Form & Socials -->
+        <div class="ft-brand-col">
+          <a href="https://binaproject.id/" class="ft-logo-link" aria-label="Bina Project Home">
+            <img
+              src="/assets/img/logo-white.webp"
+              alt="Bina Project Logo"
+              width="400"
+              height="140"
+              loading="lazy"
+              decoding="async"
+              class="ft-logo-img"
+            />
+          </a>
+
+          <p class="ft-about-text">
+            Studio perencanaan arsitektur, kontraktor bangunan rumah modern, dan interior estetik profesional berpusat di Malang, Jawa Timur.
+          </p>
+
+          <form class="ft-wa-form" id="ftWaQuickForm" novalidate>
+            <label for="ftWaQuickInput" class="ft-wa-label">
+              Tanya estimasi cepat via WhatsApp
+            </label>
+            <div class="ft-wa-pill">
+              <input
+                type="text"
+                id="ftWaQuickInput"
+                name="projectNote"
+                class="ft-wa-input"
+                maxlength="240"
+                autocomplete="off"
+                placeholder="Misal: Bangun rumah 2 lantai di Malang..."
+              />
+              <button
+                type="submit"
+                class="ft-wa-submit"
+                aria-label="Kirim pertanyaan ke WhatsApp"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14m-6-6l6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+            <p class="ft-wa-status" id="ftWaStatus" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="ft-social-row" aria-label="Media Sosial">
+            {socials.map((social) => (
+              <a
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
+                class="ft-social-link"
+              >
+                <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={social.iconPath} />
+                </svg>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <!-- Column 2: Quick Links -->
+        <nav aria-label="Tautan Cepat">
+          <h3 class="ft-col-title">Tautan Cepat</h3>
+          <ul class="ft-link-list">
+            {quickLinks.map((nav) => (
+              <li>
+                <a href={nav.href} class="ft-nav-link">
+                  {nav.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <!-- Column 3: Construction & Architectural Services -->
+        <nav aria-label="Layanan Konstruksi">
+          <h3 class="ft-col-title">Layanan Konstruksi</h3>
+          <ul class="ft-link-list">
+            {servicesList.map((service) => (
+              <li>
+                <a href={service.href} class="ft-nav-link">
+                  {service.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <!-- Column 4: Direct Studio Contact & Operating Hours -->
+        <div>
+          <h3 class="ft-col-title">Kontak Kami</h3>
+          <ul class="ft-contact-list">
+            <li class="ft-contact-item">
+              <span class="ft-contact-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="10" r="3" />
+                  <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                </svg>
+              </span>
+              <div class="ft-contact-meta">
+                <span class="ft-contact-label">Kantor Studio</span>
+                <a
+                  href="https://maps.app.goo.gl/3E54uS2WDg4EPDgL6"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ft-contact-val"
+                >
+                  Jl. Watumujur II No.6, Kota Malang
+                </a>
+              </div>
+            </li>
+
+            <li class="ft-contact-item">
+              <span class="ft-contact-icon" aria-hidden="true">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075c-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52s.198-.298.298-.497c.099-.198.05-.371-.025-.52s-.669-1.612-.916-2.207c-.242-.579-.487-.5-.669-.51a13 13 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074s2.096 3.2 5.077 4.487c.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118c.571-.085 1.758-.719 2.006-1.413s.248-1.289.173-1.413c-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.82 9.82 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.9 11.9 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 0 0-3.48-8.413" />
+                </svg>
+              </span>
+              <div class="ft-contact-meta">
+                <span class="ft-contact-label">WhatsApp</span>
+                <a
+                  href={`https://wa.me/${whatsappNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ft-contact-val"
+                >
+                  +62 81 335 335 304
+                </a>
+              </div>
+            </li>
+
+            <li class="ft-contact-item">
+              <span class="ft-contact-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="M3 7l9 6 9-6" />
+                </svg>
+              </span>
+              <div class="ft-contact-meta">
+                <span class="ft-contact-label">Email</span>
+                <a href="mailto:binaproject.info@gmail.com" class="ft-contact-val">
+                  binaproject.info@gmail.com
+                </a>
+              </div>
+            </li>
+
+            <li class="ft-contact-item">
+              <span class="ft-contact-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </span>
+              <div class="ft-contact-meta">
+                <span class="ft-contact-label">Jam Operasional</span>
+                <span class="ft-contact-val">Senin - Sabtu: 08.00 - 16.00 WIB</span>
+                <span class="ft-hours-sub">Minggu / Tanggal Merah: Libur</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Legal & Copyright Bar -->
+  <div class="ft-bottom-bar">
+    <div class="ft-container">
+      <div class="ft-bottom-inner">
+        <div class="ft-copy-group">
+          <p class="ft-copy-text">
+            &copy; {currentYear} Bina Project. Seluruh Hak Cipta Dilindungi.
+          </p>
+          <span class="ft-region-pill">
+            <span class="ft-region-dot" aria-hidden="true"></span>
+            <span>Malang &amp; Surabaya, Jawa Timur</span>
           </span>
         </div>
-        <div class="copyright-links d-flex align-items-center gap-4">
-          <a href="https://binaproject.id/syarat-ketentuan" class="bottom-link">
+
+        <div class="ft-legal-links">
+          <a href="https://binaproject.id/syarat-ketentuan" class="ft-legal-link">
             Syarat &amp; Ketentuan
           </a>
-          <span class="link-dot">•</span>
-          <a href="https://binaproject.id/about" class="bottom-link">
+          <a href="https://binaproject.id/about" class="ft-legal-link">
             Tentang Kami
           </a>
-          <span class="link-dot">•</span>
-          <a href="https://binaproject.id/contact" class="bottom-link">
+          <a href="https://binaproject.id/contact" class="ft-legal-link">
             Kontak Kami
           </a>
         </div>
@@ -276,419 +448,87 @@ const waUrl = `https://wa.me/6281335335304?text=${encodeURIComponent(waFooterMes
   </div>
 </footer>
 
-<style>
-  .modern-footer {
-    position: relative;
-    background: linear-gradient(180deg, #0D192B 0%, #0A1320 100%);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    color: #94A3B8;
-    overflow: hidden;
-    font-family: var(--font-body, 'Inter Variable', 'Inter', sans-serif);
-  }
+<script>
+  function initFooterExperience() {
+    const footerEl = document.getElementById('footer') as HTMLElement | null;
+    if (!footerEl || footerEl.dataset.ftInitialized === 'true') return;
+    footerEl.dataset.ftInitialized = 'true';
 
-  .footer-callout-wrapper,
-  .footer-main-area,
-  .footer-copyright-bar {
-    position: relative;
-    z-index: 2;
-  }
+    // 1. Viewport-gated construction parallax engine (GPU translate3d via --ft-parallax)
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let isVisible = false;
+    let rafId = 0;
 
-  /* Grid and Containers - Matching Bootstrap 5 on main website exactly */
-  .container {
-    width: 100%;
-    padding-right: 15px;
-    padding-left: 15px;
-    margin-right: auto;
-    margin-left: auto;
-  }
-  @media (min-width: 576px) { .container { max-width: 540px; } }
-  @media (min-width: 768px) { .container { max-width: 720px; } }
-  @media (min-width: 992px) { .container { max-width: 960px; } }
-  @media (min-width: 1200px) { .container { max-width: 1140px; } }
-  @media (min-width: 1400px) { .container { max-width: 1320px; } }
+    const updateParallax = () => {
+      rafId = 0;
+      if (reducedMotionQuery.matches) {
+        footerEl.style.setProperty('--ft-parallax', '0px');
+        return;
+      }
+      const rect = footerEl.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const progress = Math.min(Math.max((vh - rect.top) / (vh + Math.min(rect.height, 640)), 0), 1);
+      const offsetPx = ((progress - 0.5) * 92).toFixed(2);
+      footerEl.style.setProperty('--ft-parallax', `${offsetPx}px`);
+    };
 
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    margin-right: -15px;
-    margin-left: -15px;
-  }
+    const onScrollOrResize = () => {
+      if (!isVisible || rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateParallax);
+    };
 
-  .gy-4 {
-    margin-top: -1.5rem;
-  }
-  .gy-4 > * {
-    margin-top: 1.5rem;
-  }
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            isVisible = entry.isIntersecting;
+            if (isVisible) {
+              updateParallax();
+            }
+          }
+        },
+        { rootMargin: '120px 0px' }
+      );
+      observer.observe(footerEl);
+    } else {
+      isVisible = true;
+      updateParallax();
+    }
 
-  .gy-5 {
-    margin-top: -3rem;
-  }
-  .gy-5 > * {
-    margin-top: 3rem;
-  }
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    reducedMotionQuery.addEventListener('change', updateParallax);
 
-  .align-items-center { align-items: center !important; }
-  .justify-content-between { justify-content: space-between !important; }
-  .justify-content-center { justify-content: center !important; }
-  .d-flex { display: flex !important; }
-  .d-inline-flex { display: inline-flex !important; }
-  .d-inline-block { display: inline-block !important; }
-  .flex-column { flex-direction: column !important; }
-  .flex-wrap { flex-wrap: wrap !important; }
-  .gap-2 { gap: 0.5rem !important; }
-  .gap-3 { gap: 1rem !important; }
-  .gap-4 { gap: 1.5rem !important; }
-  .me-1\.5 { margin-right: 0.375rem !important; }
-  .me-2 { margin-right: 0.5rem !important; }
-  .ms-2 { margin-left: 0.5rem !important; }
-  .mb-0 { margin-bottom: 0 !important; }
-  .mb-2 { margin-bottom: 0.5rem !important; }
-  .mb-25 { margin-bottom: 25px !important; }
-  .p-0 { padding: 0 !important; }
-  .m-0 { margin: 0 !important; }
+    // 2. Quick WhatsApp inquiry pill form
+    const waForm = document.getElementById('ftWaQuickForm') as HTMLFormElement | null;
+    const waInput = document.getElementById('ftWaQuickInput') as HTMLInputElement | null;
+    const waStatus = document.getElementById('ftWaStatus') as HTMLElement | null;
 
-  .col-12,
-  .col-sm-6,
-  .col-md-6,
-  .col-lg-7,
-  .col-lg-auto,
-  .col-lg-4,
-  .col-lg-3,
-  .col-lg-2 {
-    box-sizing: border-box;
-    flex-shrink: 0;
-    width: 100%;
-    max-width: 100%;
-    padding-right: 15px;
-    padding-left: 15px;
-  }
+    if (waForm && waInput) {
+      waForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawNote = waInput.value.replace(/[\u0000-\u001F\u007F-\u009F]/g, '').trim();
+        const waNumber = (footerEl.dataset.waNumber || '6281335335304').replace(/[^0-9]/g, '');
+        const fallbackMsg =
+          footerEl.dataset.waFallback || 'Halo Tim Bina Project, saya ingin konsultasi proyek.';
+        const finalMsg = rawNote
+          ? `Halo Tim Arsitek Bina Project, saya ingin konsultasi rencana proyek: ${rawNote}`
+          : fallbackMsg;
 
-  @media (min-width: 576px) {
-    .col-sm-6 {
-      flex: 0 0 auto;
-      width: 50%;
+        const targetUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(finalMsg)}`;
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+
+        if (waStatus) {
+          waStatus.textContent = 'Membuka WhatsApp konsultasi...';
+        }
+      });
     }
   }
 
-  @media (min-width: 768px) {
-    .col-md-6 {
-      flex: 0 0 auto;
-      width: 50%;
-    }
-    .flex-md-row {
-      flex-direction: row !important;
-    }
-    .justify-content-md-start {
-      justify-content: flex-start !important;
-    }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFooterExperience);
+  } else {
+    initFooterExperience();
   }
-
-  @media (min-width: 992px) {
-    .col-lg-7 {
-      flex: 0 0 auto;
-      width: 58.33333333%;
-    }
-    .col-lg-auto {
-      flex: 0 0 auto;
-      width: auto;
-    }
-    .col-lg-4 {
-      flex: 0 0 auto;
-      width: 33.33333333%;
-    }
-    .col-lg-2 {
-      flex: 0 0 auto;
-      width: 16.66666667%;
-    }
-    .col-lg-3 {
-      flex: 0 0 auto;
-      width: 25%;
-    }
-  }
-
-  @media (min-width: 1200px) {
-    .pe-xl-4 {
-      padding-right: 1.5rem !important;
-    }
-  }
-
-  /* Top Callout Strip */
-  .footer-callout-wrapper {
-    padding-top: 60px;
-    padding-bottom: 20px;
-  }
-
-  .footer-callout-card {
-    background: rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 24px;
-    padding: 35px 45px;
-    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.3);
-  }
-
-  .callout-title {
-    color: #FFFFFF;
-    font-size: clamp(20px, 2.2vw, 26px);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
-  }
-
-  .callout-desc {
-    color: #94A3B8;
-    font-size: 15px;
-    line-height: 1.6;
-    max-width: 600px;
-  }
-
-  .footer-cta-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #008069;
-    color: #FFFFFF !important;
-    font-weight: 600;
-    font-size: 14px;
-    letter-spacing: 0.04em;
-    padding: 14px 26px;
-    border-radius: 9999px;
-    text-decoration: none;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 4px 20px rgba(0, 128, 105, 0.35);
-    white-space: nowrap;
-  }
-
-  .footer-cta-btn:hover {
-    background-color: #075E54;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0, 128, 105, 0.5);
-    color: #FFFFFF !important;
-  }
-
-  .arrow-icon {
-    transition: transform 0.3s ease;
-  }
-
-  .footer-cta-btn:hover .arrow-icon {
-    transform: translate(2px, -2px);
-  }
-
-  /* Main Area */
-  .footer-main-area {
-    padding-top: 40px;
-    padding-bottom: 60px;
-  }
-
-  .footer-col-title {
-    color: #FFFFFF;
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    position: relative;
-    display: inline-block;
-    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
-  }
-
-  .footer-bio {
-    font-size: 14px;
-    line-height: 1.7;
-    color: #94A3B8;
-    white-space: normal;
-  }
-
-  .logo-brightness {
-    filter: brightness(0) invert(1);
-    opacity: 0.95;
-    width: 200px;
-    max-width: 100%;
-    height: auto;
-  }
-
-  /* Social Icons */
-  .footer-social-row {
-    display: flex;
-    gap: 10px;
-  }
-
-  .footer-social-circle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #CBD5E1;
-    transition: all 0.25s ease;
-    text-decoration: none;
-  }
-
-  .footer-social-circle:hover {
-    background: #F68A0A;
-    border-color: #F68A0A;
-    color: #FFFFFF;
-    transform: translateY(-3px);
-  }
-
-  /* Links */
-  .footer-link-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 0;
-    margin: 0;
-  }
-
-  .footer-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    color: #94A3B8;
-    font-size: 14px;
-    text-decoration: none;
-    transition: all 0.2s ease;
-  }
-
-  .link-chevron {
-    color: #F68A0A;
-    transition: transform 0.2s ease;
-    opacity: 0.7;
-  }
-
-  .footer-link:hover {
-    color: #FFFFFF;
-    transform: translateX(4px);
-  }
-
-  .footer-link:hover .link-chevron {
-    opacity: 1;
-    transform: translateX(2px);
-  }
-
-  /* Contact Cards */
-  .footer-contact-cards {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .footer-contact-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 12px 14px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 12px;
-    color: inherit;
-    text-decoration: none;
-    transition: all 0.25s ease;
-  }
-
-  .footer-contact-card:hover {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.15);
-    color: #FFFFFF;
-  }
-
-  .contact-card-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: rgba(246, 138, 10, 0.12);
-    color: #F68A0A;
-    flex-shrink: 0;
-  }
-
-  .contact-card-label {
-    display: block;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #64748B;
-    font-weight: 600;
-    margin-bottom: 2px;
-  }
-
-  .contact-card-value {
-    font-size: 13px;
-    font-weight: 500;
-    color: #CBD5E1;
-    line-height: 1.4;
-  }
-
-  /* Copyright Bar */
-  .footer-copyright-bar {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 24px 0;
-    font-size: 13px;
-  }
-
-  .copyright-text {
-    color: #64748B;
-  }
-
-  .bottom-link {
-    color: #64748B;
-    text-decoration: none;
-    transition: color 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 4px 6px;
-  }
-
-  .bottom-link:hover {
-    color: #F8FAFC;
-  }
-
-  .link-dot {
-    color: #334155;
-    font-size: 10px;
-  }
-
-  .recency-pill {
-    background: transparent;
-    border: none;
-    padding: 0;
-    font-size: 12px;
-    color: #94A3B8;
-  }
-
-  .recency-pulse {
-    width: 6px;
-    height: 6px;
-    background-color: #10B981;
-    border-radius: 50%;
-    display: inline-block;
-    box-shadow: 0 0 6px #10B981;
-  }
-
-  .recency-label time {
-    color: #CBD5E1;
-    font-weight: 500;
-  }
-
-  @media (max-width: 991px) {
-    .footer-callout-card {
-      padding: 28px 24px;
-      text-align: center;
-    }
-    .callout-desc {
-      margin: 0 auto;
-    }
-    .footer-callout-card .col-lg-auto {
-      margin-top: 10px;
-    }
-  }
-</style>
+  document.addEventListener('astro:page-load', initFooterExperience);
+</script>

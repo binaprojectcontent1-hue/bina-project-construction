@@ -1,65 +1,193 @@
 ---
+import StructureFallbackSvg from './StructureFallbackSvg.astro';
+
 const pillars = [
   {
-    icon: 'solar:palette-round-linear',
-    title: 'Eksplorasi Desain Tanpa Batas',
-    description: 'Kami memberikan ruang dan kebebasan penuh bagi tim perancang dan desainer interior untuk berinovasi, bereksperimen dengan material, dan melahirkan rancangan yang berani.',
+    number: '01',
+    stageLabel: 'Pondasi & Grid',
+    title: 'Ruang Perancangan yang Terukur',
+    description:
+      'Setiap rancangan arsitektur dan interior diuji langsung terhadap kebutuhan klien, fungsi ruang, dan ketahanan struktur di lapangan.',
   },
   {
-    icon: 'solar:users-group-rounded-linear',
-    title: 'Kultur Kolaboratif & Terbuka',
-    description: 'Bekerja bersama tim multidisiplin (drafter/desainer, estimator RAB, hingga pelaksana lapangan) dengan komunikasi yang transparan, apresiatif, dan saling mendukung.',
+    number: '02',
+    stageLabel: 'Kolaborasi Divisi',
+    title: 'Kolaborasi Lintas Divisi',
+    description:
+      'Tim drafter, desainer, estimator RAB, dan pelaksana lapangan bekerja satu alur sehingga keputusan teknis terbuka dan terkoordinasi.',
   },
   {
-    icon: 'solar:buildings-linear',
-    title: 'Proyek Nyata Berkualitas Tinggi',
-    description: 'Keterlibatan langsung dalam proyek residensial mewah, villa estetik, kawasan komersial, hingga fasilitas publik terkemuka di Malang Raya dan Jawa Timur.',
+    number: '03',
+    stageLabel: 'Struktur & Lantai',
+    title: 'Proyek Hunian dan Komersial Nyata',
+    description:
+      'Pengalaman lapangan pada proyek rumah tinggal, bangunan komersial, kantor, sekolah, hingga interior custom di Malang Raya dan Jawa Timur.',
   },
   {
-    icon: 'solar:chart-square-linear',
-    title: 'Jenjang Karir & Mentorship Nyata',
-    description: 'Investasi berkelanjutan pada pengembangan kapabilitas tim: pelatihan software rancang bangun terbaru (BIM, SketchUp, Enscape), sertifikasi teknis, dan mentoring langsung.',
+    number: '04',
+    stageLabel: 'Fasad & Atap',
+    title: 'Pendampingan Teknis Berkelanjutan',
+    description:
+      'Evaluasi hasil gambar kerja, diskusi lapangan rutin, dan pengembangan keterampilan perangkat rancang bangun sesuai standar studio.',
   },
 ];
 ---
 
-<section id="budaya" class="py-24 bg-[#F8FAFC]">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    
-    <!-- Section Title -->
-    <div class="text-center max-w-2xl mx-auto mb-14">
-      <span class="text-xs font-technical font-bold uppercase tracking-widest text-[#22416D] block mb-2">
-        Budaya &amp; Nilai Kerja
-      </span>
-      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-[#17202A] tracking-tight">
-        Mengapa Membangun Karir di Bina Project?
-      </h2>
-      <p class="text-[#475569] font-body text-sm sm:text-base mt-3 leading-relaxed">
-        Kami percaya karya konstruksi dan interior berkualitas berakar dari tim yang bertumbuh, dihargai, dan bangga atas setiap detail yang dibangun.
-      </p>
-    </div>
-
-    <!-- 4-Pillar Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {pillars.map((pillar, idx) => (
-        <div class="bg-white rounded-2xl p-7 sm:p-8 shadow-[0_2px_14px_rgba(13,25,43,0.04)] hover:shadow-[0_12px_28px_rgba(13,25,43,0.07)] hover:-translate-y-1 transition-all duration-300 flex items-start gap-5 border border-slate-200/60 group">
-          <!-- Number Marker -->
-          <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-slate-50 text-[#22416D] flex items-center justify-center font-technical text-base font-bold group-hover:bg-[#22416D] group-hover:text-white transition-colors">
-            0{idx + 1}
+<section
+  id="budaya"
+  class="culture-showcase bina-ambient-dark relative text-white py-20 lg:py-0 lg:min-h-[100dvh] lg:flex lg:items-center scroll-mt-16 overflow-x-clip"
+  aria-labelledby="budaya-heading"
+>
+  <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 lg:py-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <!-- Left Column: Interactive 3D Wireframe Stage (desktop) / Isometric SVG Fallback (mobile & reduced motion) -->
+      <div class="lg:col-span-6 space-y-4">
+        <div
+          id="structure-stage"
+          class="liquid-glare liquid-glare-dark relative w-full aspect-[4/3] min-h-[300px] sm:min-h-[360px] lg:min-h-[470px] rounded-[22px] bg-[#0B1B33]/56 backdrop-blur-2xl border border-[#84ACDF]/28 shadow-[0_24px_56px_-14px_rgba(2,8,18,0.65),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-1px_0_rgba(8,20,38,0.45)] overflow-hidden"
+          data-stage-mode="svg"
+        >
+          <!-- Layer 1: Isometric SVG Fallback (hidden cleanly when Three.js mounts) -->
+          <div id="structure-svg-layer" class="absolute inset-0 flex items-center justify-center p-4 sm:p-6 transition-opacity duration-500">
+            <StructureFallbackSvg />
           </div>
 
-          <!-- Text -->
-          <div>
-            <h3 class="text-lg font-heading font-bold text-[#17202A] mb-2 group-hover:text-[#22416D] transition-colors">
-              {pillar.title}
-            </h3>
-            <p class="text-sm font-body text-[#475569] leading-relaxed">
-              {pillar.description}
-            </p>
+          <!-- Layer 2: Lazy-mounted Three.js WebGL canvas mount point (desktop only) -->
+          <div id="structure-webgl-mount" class="absolute inset-0 z-10"></div>
+
+          <!-- Minimal Stage Readout -->
+          <div class="pointer-events-none absolute top-4 left-4 z-20 flex items-center gap-2.5 text-xs font-medium text-slate-100 bg-[#081426]/65 backdrop-blur-lg px-3.5 py-1.5 rounded-full border border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.24)]">
+            <span id="structure-stage-code" class="text-[#84ACDF] font-semibold tabular-nums">01 / 04</span>
+            <span class="text-white/30" aria-hidden="true">/</span>
+            <span id="structure-stage-name">Pondasi &amp; Grid</span>
           </div>
+
+          <p
+            id="structure-drag-hint"
+            class="pointer-events-none hidden lg:block absolute bottom-4 right-4 z-20 text-[11px] font-medium text-slate-200 bg-[#081426]/65 backdrop-blur-lg px-3.5 py-1 rounded-full border border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
+          >
+            Geser untuk memutar 3D
+          </p>
         </div>
-      ))}
-    </div>
 
+        <!-- Subtle Scroll Progress Track -->
+        <div class="h-1 w-full rounded-full bg-white/10 overflow-hidden" aria-hidden="true">
+          <div id="structure-progress-fill" class="h-full bg-[#84ACDF] origin-left" style="transform: scaleX(0.25);"></div>
+        </div>
+      </div>
+
+      <!-- Right Column: Section Header & 4 Interactive Build Stages -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="space-y-2.5">
+          <h2 id="budaya-heading" class="font-heading text-[clamp(1.75rem,3.2vw,2.375rem)] font-semibold tracking-[-0.025em] leading-[1.18] text-white">
+            Cara Kerja di <span class="text-[#84ACDF]">Bina Project</span>
+          </h2>
+          <p class="text-sm sm:text-base font-body text-slate-200 leading-relaxed max-w-xl">
+            Scroll atau pilih tiap tahap untuk melihat bagaimana struktur tim kami bekerja menyusun proyek dari pondasi hingga serah terima.
+          </p>
+        </div>
+
+        <div class="space-y-2.5" role="group" aria-label="Tahap kerja dan konstruksi">
+          {pillars.map((pillar, idx) => (
+            <button
+              type="button"
+              data-stage-btn={idx}
+              data-stage-label={pillar.stageLabel}
+              data-active={idx === 0 ? 'true' : 'false'}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class="culture-stage-btn liquid-glare liquid-glare-dark w-full text-left rounded-[18px] px-4 py-3.5 sm:px-5 sm:py-4 transition-all"
+            >
+              <div class="grid grid-cols-[36px_1fr] gap-3 items-start">
+                <span class="culture-stage-num text-xs font-semibold tabular-nums pt-1">
+                  {pillar.number}
+                </span>
+                <div class="space-y-1">
+                  <span class="culture-stage-title block text-sm sm:text-base font-heading font-semibold leading-snug">
+                    {pillar.title}
+                  </span>
+                  <span class="culture-stage-desc block text-xs sm:text-sm font-body leading-relaxed">
+                    {pillar.description}
+                  </span>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <div class="pt-1">
+          <a
+            href="https://binaproject.id/portfolio"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="th-btn th-btn-hero-outline"
+          >
+            <span>Lihat 162+ Portofolio Kami</span>
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
+
+<style>
+  .culture-stage-btn {
+    background: rgba(16, 33, 60, 0.44);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    border: 1px solid rgba(132, 172, 223, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    color: #CBD5E1;
+  }
+
+  .culture-stage-btn:hover {
+    background: rgba(34, 65, 109, 0.46);
+    border-color: rgba(132, 172, 223, 0.42);
+    box-shadow:
+      0 10px 26px -8px rgba(2, 8, 18, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .culture-stage-btn[data-active='true'] {
+    background: linear-gradient(135deg, rgba(52, 95, 153, 0.56) 0%, rgba(22, 41, 71, 0.68) 100%);
+    border-color: rgba(168, 208, 255, 0.62);
+    box-shadow:
+      0 14px 32px -10px rgba(2, 8, 18, 0.56),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -1px 0 rgba(8, 20, 38, 0.35);
+    color: #FFFFFF;
+  }
+
+  .culture-showcase :focus-visible {
+    outline: 2px solid #84ACDF;
+    outline-offset: 2px;
+  }
+
+  .culture-stage-num {
+    color: #84ACDF;
+  }
+
+  .culture-stage-btn[data-active='true'] .culture-stage-num {
+    color: #FFFFFF;
+  }
+
+  .culture-stage-title {
+    color: #F1F5F9;
+  }
+
+  .culture-stage-btn[data-active='true'] .culture-stage-title {
+    color: #FFFFFF;
+  }
+
+  .culture-stage-desc {
+    color: #CBD5E1;
+  }
+
+  .culture-stage-btn[data-active='false'] .culture-stage-desc {
+    color: #94A3B8;
+  }
+
+  #structure-stage[data-stage-mode='webgl'] #structure-svg-layer {
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>

@@ -1,0 +1,125 @@
+---
+/**
+ * Crisp isometric 4-stage architectural structure SVG used on mobile/tablet (< 1024px),
+ * WebGL-unavailable devices, and prefers-reduced-motion: reduce.
+ */
+---
+
+<svg
+  class="structure-fallback-svg w-full h-full max-w-[520px] mx-auto block"
+  viewBox="0 0 560 440"
+  fill="none"
+  role="img"
+  aria-label="Diagram isometrik 4 tahap struktur bangunan Bina Project: pondasi, kolom dan balok, pelat lantai dan inti, serta fasad dan atap"
+>
+  <!-- Stage 01: Pondasi & Grid -->
+  <g data-iso-stage="0" class="iso-stage">
+    <polygon points="280,278 480,348 280,418 80,348" fill="#0D192B" stroke="#22416D" stroke-width="1.2" />
+    <g stroke="#22416D" stroke-opacity="0.65" stroke-width="1">
+      <line x1="130" y1="330.5" x2="330" y2="400.5" />
+      <line x1="180" y1="313" x2="380" y2="383" />
+      <line x1="230" y1="295.5" x2="430" y2="365.5" />
+      <line x1="130" y1="365.5" x2="330" y2="295.5" />
+      <line x1="180" y1="383" x2="380" y2="313" />
+      <line x1="230" y1="400.5" x2="430" y2="330.5" />
+    </g>
+    <!-- Footing pads -->
+    <g fill="#162947" stroke="#84ACDF" stroke-width="1.25">
+      <polygon points="150,348 168,354 150,360 132,354" />
+      <polygon points="215,325 233,331 215,337 197,331" />
+      <polygon points="280,302 298,308 280,314 262,308" />
+      <polygon points="215,371 233,377 215,383 197,377" />
+      <polygon points="280,348 298,354 280,360 262,354" />
+      <polygon points="345,325 363,331 345,337 327,331" />
+      <polygon points="280,394 298,400 280,406 262,400" />
+      <polygon points="345,371 363,377 345,383 327,377" />
+      <polygon points="410,348 428,354 410,360 392,354" />
+    </g>
+  </g>
+
+  <!-- Stage 02: Kolom & Balok -->
+  <g data-iso-stage="1" class="iso-stage">
+    <g stroke="#84ACDF" stroke-width="1.6" stroke-linecap="round">
+      <line x1="150" y1="354" x2="150" y2="174" />
+      <line x1="215" y1="331" x2="215" y2="151" />
+      <line x1="280" y1="308" x2="280" y2="128" />
+      <line x1="215" y1="377" x2="215" y2="197" />
+      <line x1="280" y1="354" x2="280" y2="174" />
+      <line x1="345" y1="331" x2="345" y2="151" />
+      <line x1="280" y1="400" x2="280" y2="220" />
+      <line x1="345" y1="377" x2="345" y2="197" />
+      <line x1="410" y1="354" x2="410" y2="174" />
+    </g>
+    <!-- Perimeter horizontal beams -->
+    <g stroke="#345F99" stroke-width="1.5" stroke-linejoin="round" fill="none">
+      <polygon points="280,264 410,310 280,356 150,310" />
+      <polygon points="280,218 410,264 280,310 150,264" />
+      <polygon points="280,172 410,218 280,264 150,218" />
+      <polygon points="280,126 410,172 280,218 150,172" />
+    </g>
+  </g>
+
+  <!-- Stage 03: Pelat Lantai & Inti -->
+  <g data-iso-stage="2" class="iso-stage">
+    <!-- Central core shaft -->
+    <polygon points="256,118 294,132 294,344 256,330" fill="#162947" fill-opacity="0.72" stroke="#84ACDF" stroke-width="1.2" />
+    <polygon points="294,132 324,121 324,333 294,344" fill="#0D192B" fill-opacity="0.8" stroke="#84ACDF" stroke-width="1.2" />
+    <!-- Cantilevered floor slabs -->
+    <g fill="#22416D" fill-opacity="0.34" stroke="#84ACDF" stroke-width="1.25">
+      <polygon points="280,260 416,308 280,358 144,308" />
+      <polygon points="280,212 422,262 280,313 138,262" />
+      <polygon points="280,166 414,214 280,264 146,214" />
+      <polygon points="280,118 426,170 280,222 134,170" />
+    </g>
+    <!-- Diagonal bracing -->
+    <g stroke="#84ACDF" stroke-opacity="0.7" stroke-width="1.1" stroke-dasharray="4 3">
+      <line x1="280" y1="354" x2="345" y2="331" />
+      <line x1="345" y1="331" x2="410" y2="264" />
+      <line x1="345" y1="285" x2="410" y2="218" />
+    </g>
+  </g>
+
+  <!-- Stage 04: Fasad & Atap -->
+  <g data-iso-stage="3" class="iso-stage">
+    <!-- Vertical architectural louvers on front-left facade -->
+    <g stroke="#84ACDF" stroke-width="2.1" stroke-linecap="round" stroke-opacity="0.9">
+      <line x1="162" y1="184" x2="162" y2="274" />
+      <line x1="182" y1="191" x2="182" y2="281" />
+      <line x1="202" y1="198" x2="202" y2="288" />
+      <line x1="222" y1="205" x2="222" y2="295" />
+      <line x1="242" y1="212" x2="242" y2="302" />
+      <line x1="262" y1="219" x2="262" y2="309" />
+    </g>
+    <!-- Roof parapet & crown accent -->
+    <polygon points="280,104 426,156 280,208 134,156" fill="#1B3457" fill-opacity="0.45" stroke="#84ACDF" stroke-width="1.7" />
+    <polygon points="280,104 426,156 426,170 280,118" fill="#0D192B" fill-opacity="0.65" stroke="#84ACDF" stroke-width="1.2" />
+    <polygon points="280,104 134,156 134,170 280,118" fill="#22416D" fill-opacity="0.55" stroke="#84ACDF" stroke-width="1.2" />
+    <polygon points="280,82 328,99 280,116 232,99" fill="#345F99" fill-opacity="0.55" stroke="#84ACDF" stroke-width="1.5" />
+  </g>
+</svg>
+
+<style>
+  .iso-stage {
+    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .iso-stage[data-revealed='false'] {
+    opacity: 0.14;
+    transform: translateY(14px);
+  }
+
+  .iso-stage[data-revealed='true'] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .iso-stage {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+</style>

@@ -12,6 +12,7 @@ interface Props {
   salaryRange?: string | null;
   showSalary?: boolean;
   status?: string | null;
+  eager?: boolean;
 }
 
 const {
@@ -27,127 +28,371 @@ const {
   salaryRange,
   showSalary,
   status = 'published',
+  eager = false,
 } = Astro.props;
 
-// Curated high-res architectural & construction photography per department
-const defaultThumbnails: Record<string, string> = {
-  'Desain & Perencanaan': 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=800&auto=format&fit=crop',
-  'Arsitektur & Desain': 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=800&auto=format&fit=crop',
-  'Konstruksi & Lapangan': 'https://images.unsplash.com/photo-1541888946425-d0fbb186f5f7?q=80&w=800&auto=format&fit=crop',
-  'Estimator & RAB': 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?q=80&w=800&auto=format&fit=crop',
-  'Marketing & Finance': 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop',
-  'Magang': 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop',
-};
-
 const displayDepartment = department === 'Arsitektur & Desain' ? 'Desain & Perencanaan' : department;
-const thumbnail = thumbnailUrl?.trim() || defaultThumbnails[displayDepartment] || defaultThumbnails[department] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=800&auto=format&fit=crop';
+const cleanThumbnail = thumbnailUrl?.trim() || '';
 
 const deadlineDate = deadline ? new Date(deadline) : null;
-const isClosed = status === 'closed' || (deadlineDate && deadlineDate.getTime() < Date.now());
-const isExpiringSoon = !isClosed && deadlineDate && (deadlineDate.getTime() - Date.now()) < 7 * 24 * 60 * 60 * 1000;
+const isClosed = status === 'closed' || (deadlineDate !== null && deadlineDate.getTime() < Date.now());
+const isExpiringSoon = !isClosed && deadlineDate !== null && (deadlineDate.getTime() - Date.now()) < 7 * 24 * 60 * 60 * 1000;
 ---
 
-<a
-  href={`/loker/${slug}`}
-  class={`bg-white rounded-3xl overflow-hidden flex flex-col sm:flex-row h-full group relative text-[#17202A] no-underline border ${isClosed ? 'border-slate-300/80 bg-slate-50/20' : 'border-slate-200/80'} shadow-[0_4px_20px_rgba(13,25,43,0.04)] hover:shadow-[0_20px_45px_-12px_rgba(34,65,109,0.18)] hover:border-[#22416D]/40 hover:-translate-y-1.5 transition-all duration-400 ease-out`}
->
-  <!-- Left Panel: Pure 1:1 Edge-to-Edge Media Panel (No Pill Badges) -->
-  <div class="relative w-full sm:w-56 lg:w-60 aspect-square shrink-0 overflow-hidden bg-slate-950">
-    <img
-      src={thumbnail}
-      alt={title}
-      loading="lazy"
-      class={`w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${isClosed ? 'grayscale contrast-125 opacity-70' : ''}`}
-    />
-  </div>
+<article class={`job-editorial-card liquid-glare ${cleanThumbnail ? 'job-editorial-card--with-media' : ''} ${isClosed ? 'job-editorial-card--closed' : ''}`}>
+  {cleanThumbnail && (
+    <div class="job-card-media">
+      <img
+        src={cleanThumbnail}
+        alt={`Ilustrasi lowongan ${title}`}
+        width="440"
+        height="440"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        class={isClosed ? 'grayscale opacity-75' : ''}
+      />
+    </div>
+  )}
 
-  <!-- Right Panel: Clean Bento Content & Metadata (No Pill Badges) -->
-  <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between min-w-0 bg-white group-hover:bg-gradient-to-br group-hover:from-white group-hover:via-white group-hover:to-slate-50/70 transition-colors duration-400">
-    <div>
-      <!-- Eyebrow (Department & Job Type / Closed Notice) -->
-      <div class="flex items-center justify-between gap-2 mb-2.5 text-xs font-technical">
-        <span class="font-bold uppercase tracking-widest text-[#22416D]">
-          {displayDepartment}
-        </span>
-        {isClosed ? (
-          <span class="font-bold text-rose-600 uppercase tracking-wider">
-            [Lowongan Ditutup]
-          </span>
-        ) : (
-          <span class="text-slate-400">
-            {jobType}
-          </span>
-        )}
-      </div>
+  <div class="job-card-body">
+    <div class="job-card-meta-top">
+      <span class="job-dept">{displayDepartment}</span>
+      <span class={`job-status ${isClosed ? 'job-status--closed' : 'job-status--open'}`}>
+        {isClosed ? 'Ditutup' : jobType}
+      </span>
+    </div>
 
-      <!-- Job Title -->
-      <h3 class="text-xl sm:text-2xl font-heading font-black text-[#17202A] group-hover:text-[#22416D] transition-colors leading-snug mb-3.5 line-clamp-2">
+    <h3 class="job-card-title">
+      <a href={`/loker/${slug}`} class="job-stretched-link">
         {title}
-      </h3>
+      </a>
+    </h3>
 
-      <!-- Clean Inline Metadata with Minimalist Icons (No Boxed Pills) -->
-      <div class="flex flex-wrap items-center gap-y-2 gap-x-4 text-xs font-technical text-slate-500 mb-6">
-        <div class="flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span>{location}</span>
-        </div>
-
-        <span class="text-slate-300 hidden sm:inline">&bull;</span>
-
-        <div class="flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-          </svg>
-          <span>{experienceLevel}</span>
-        </div>
-
-        <span class="text-slate-300 hidden sm:inline">&bull;</span>
-
-        <div class="flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-          </svg>
-          <span>{workplaceType}</span>
-        </div>
+    <dl class="job-meta-list">
+      <div class="job-meta-item">
+        <dt class="sr-only">Lokasi</dt>
+        <dd>{location}</dd>
       </div>
-    </div>
+      <span class="job-meta-sep" aria-hidden="true">/</span>
+      <div class="job-meta-item">
+        <dt class="sr-only">Pengalaman</dt>
+        <dd>{experienceLevel}</dd>
+      </div>
+      <span class="job-meta-sep" aria-hidden="true">/</span>
+      <div class="job-meta-item">
+        <dt class="sr-only">Sistem kerja</dt>
+        <dd>{workplaceType}</dd>
+      </div>
+    </dl>
 
-    <!-- Bottom Footer Row: Salary, Deadline & Detail Link (Clean Minimalist) -->
-    <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3 mt-auto">
-      <div>
+    <div class="job-tray-divider" aria-hidden="true"></div>
+
+    <div class="job-card-footer">
+      <div class="job-footer-info">
         {isClosed ? (
-          <span class="text-xs font-technical text-slate-400 font-medium">
-            Pendaftaran Berakhir
-          </span>
+          <span class="job-footer-muted">Pendaftaran berakhir</span>
         ) : showSalary && salaryRange ? (
-          <span class="text-xs font-technical font-bold text-emerald-700">
-            {salaryRange}
+          <span class="job-footer-salary">{salaryRange}</span>
+        ) : deadlineDate ? (
+          <span class={isExpiringSoon ? 'job-footer-urgent' : 'job-footer-muted'}>
+            {isExpiringSoon
+              ? 'Segera berakhir'
+              : `Batas ${deadlineDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`}
           </span>
         ) : (
-          <span class="text-xs font-technical text-slate-400 font-medium">
-            Gaji Kompetitif
-          </span>
+          <span class="job-footer-muted">Pendaftaran terbuka</span>
         )}
       </div>
 
-      <div class="flex items-center gap-4">
-        {!isClosed && deadlineDate && (
-          <span class={`text-xs font-technical ${isExpiringSoon ? 'text-red-600 font-bold' : 'text-slate-400'}`}>
-            {isExpiringSoon ? 'Segera Berakhir' : `Batas: ${deadlineDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}`}
-          </span>
-        )}
-
-        <!-- Detail Link -->
-        <span class={`inline-flex items-center gap-1 text-xs font-heading font-bold ${isClosed ? 'text-slate-500 group-hover:text-slate-800' : 'text-[#22416D] group-hover:text-[#1B365D]'} transition-colors`}>
-          <span>{isClosed ? 'Lihat Arsip Posisi' : 'Lihat Detail'}</span>
-          <svg class="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+      <div class="job-footer-cta">
+        <span class="job-detail-label">{isClosed ? 'Lihat Arsip' : 'Lihat Detail'}</span>
+        <span class="job-detail-circle" aria-hidden="true">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
           </svg>
         </span>
       </div>
     </div>
   </div>
-</a>
+</article>
+
+<style>
+  /* Frosted liquid glass card (22px radius hierarchy, cursor glare on desktop) */
+  .job-editorial-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 12px 34px -8px rgba(13, 25, 43, 0.1),
+      0 2px 8px -2px rgba(34, 65, 109, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      inset 0 -1px 0 rgba(34, 65, 109, 0.08);
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+  }
+
+  .job-editorial-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255, 255, 255, 1);
+    box-shadow:
+      0 24px 48px -12px rgba(34, 65, 109, 0.22),
+      0 8px 20px -4px rgba(13, 25, 43, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(52, 95, 153, 0.14);
+  }
+
+  .job-editorial-card--closed {
+    background: rgba(248, 250, 252, 0.68);
+  }
+
+  /* Match 1:1 upload guidance in JobEditor.tsx without cropping poster text or creating tall blank voids */
+  .job-editorial-card--with-media {
+    flex-direction: column;
+  }
+
+  @media (min-width: 640px) {
+    .job-editorial-card--with-media {
+      flex-direction: row;
+      min-height: 224px;
+    }
+  }
+
+  .job-card-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    overflow: hidden;
+    background-color: #081426;
+  }
+
+  @media (min-width: 640px) {
+    .job-card-media {
+      width: 224px;
+    }
+  }
+
+  .job-card-media::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+      105deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.28) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    transform: skewX(-20deg);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .job-editorial-card:hover .job-card-media::after {
+    left: 160%;
+    transition: left 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .job-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .job-editorial-card:hover .job-card-media img {
+    transform: scale(1.06);
+  }
+
+  .job-card-body {
+    padding: 24px 26px 22px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .job-card-meta-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+
+  .job-dept {
+    color: #22416D;
+    font-weight: 600;
+  }
+
+  .job-status {
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .job-status--open {
+    color: #475569;
+  }
+
+  .job-status--closed {
+    color: #475569;
+    background: #E2E8F0;
+    padding: 2px 10px;
+    border-radius: 6px;
+  }
+
+  .job-card-title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.2rem, 2vw, 1.4rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: #17202A;
+    margin: 0 0 12px;
+  }
+
+  .job-card-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  .job-editorial-card:hover .job-card-title a {
+    color: #22416D;
+  }
+
+  .job-stretched-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .job-meta-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 22px;
+    padding: 0;
+    font-size: 13.5px;
+    color: #475569;
+  }
+
+  .job-meta-item dd {
+    margin: 0;
+  }
+
+  .job-meta-sep {
+    color: #CBD5E1;
+  }
+
+  /* Architectural drafting-line divider expanding on hover */
+  .job-tray-divider {
+    position: relative;
+    height: 1px;
+    background: #E2E8F0;
+    margin-top: auto;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .job-tray-divider::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #22416D 0%, #345F99 100%);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .job-editorial-card:hover .job-tray-divider::after {
+    transform: scaleX(1);
+  }
+
+  .job-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .job-footer-info {
+    font-size: 13px;
+    min-width: 0;
+  }
+
+  .job-footer-muted {
+    color: #475569;
+    font-weight: 500;
+  }
+
+  .job-footer-salary {
+    color: #22416D;
+    font-weight: 600;
+  }
+
+  .job-footer-urgent {
+    color: #17202A;
+    font-weight: 600;
+  }
+
+  .job-footer-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .job-detail-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    transition: color 0.25s ease;
+  }
+
+  .job-editorial-card:hover .job-detail-label {
+    color: #22416D;
+  }
+
+  .job-detail-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(34, 65, 109, 0.14);
+    color: #334155;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .job-editorial-card:hover .job-detail-circle {
+    background: linear-gradient(180deg, #345F99 0%, #22416D 100%);
+    border-color: rgba(132, 172, 223, 0.55);
+    color: #FFFFFF;
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 767px) {
+    .job-editorial-card {
+      border-radius: 18px;
+    }
+
+    .job-card-body {
+      padding: 20px;
+    }
+  }
+</style>

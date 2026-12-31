@@ -293,66 +293,52 @@ export function ApplicationForm({
     const waUrl = `https://wa.me/${HRD_WA_NUMBER}?text=${waText}`;
 
     return (
-      <div className="bg-white rounded-2xl p-8 sm:p-10 border border-slate-200/80 shadow-[0_4px_24px_rgba(13,25,43,0.06)] text-center space-y-6">
-        <div className="w-16 h-16 rounded-2xl bg-[#ECFDF5] text-[#10B981] border border-[#A7F3D0] flex items-center justify-center mx-auto shadow-xs">
-          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+      <div className="bina-surface-card p-8 sm:p-10 text-center space-y-6">
+        <div className="w-14 h-14 rounded-2xl bg-[#ECFDF5] text-[#008069] flex items-center justify-center mx-auto">
+          <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path className="bina-check-draw" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
           </svg>
         </div>
 
-        <div>
-          <p className="text-xs font-technical font-bold uppercase tracking-widest text-emerald-700 mb-2">
-            Tanggapan Anda Telah Direkam
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-heading font-black text-[#17202A] tracking-tight">
-            Lamaran Berhasil Terkirim!
+        <div className="space-y-2">
+          <h2 className="text-2xl sm:text-3xl font-heading font-semibold text-[#17202A] tracking-tight">
+            Lamaran Berhasil Terkirim
           </h2>
-          <p className="text-sm sm:text-base font-body text-slate-600 max-w-lg mx-auto mt-2 leading-relaxed">
-            Terima kasih, <strong className="text-slate-900">{formData.fullName}</strong>. Berkas Anda untuk posisi <strong className="text-[#22416D]">{jobTitle}</strong> telah aman tersimpan di sistem rekrutmen Bina Project.
+          <p className="text-sm sm:text-base font-body text-[#475569] max-w-lg mx-auto leading-relaxed">
+            Terima kasih, <strong className="text-[#17202A]">{formData.fullName}</strong>. Berkas Anda untuk posisi <strong className="text-[#22416D]">{jobTitle}</strong> telah tersimpan di sistem rekrutmen Bina Project.
           </p>
         </div>
 
-        {/* Reference & SLA Details */}
-        <div className="bg-[#F8FAFC] rounded-xl p-5 border border-slate-200/80 max-w-md mx-auto text-left space-y-2 text-xs font-body">
-          <div className="flex justify-between items-center py-1 border-b border-slate-200/60">
-            <span className="text-slate-500 font-technical">Nomor Referensi Pelamar:</span>
-            <span className="font-mono font-bold text-[#22416D]">{applicationRef}</span>
+        <div className="bg-[#F8FAFC] rounded-xl p-5 max-w-md mx-auto text-left space-y-2 text-sm">
+          <div className="flex justify-between items-center py-1 border-b border-[#E2E8F0]">
+            <span className="text-[#475569]">Nomor Referensi</span>
+            <span className="font-semibold text-[#22416D] tabular-nums">{applicationRef}</span>
           </div>
-          <div className="flex justify-between items-center py-1 border-b border-slate-200/60">
-            <span className="text-slate-500 font-technical">Posisi:</span>
-            <span className="font-semibold text-slate-800">{jobTitle}</span>
+          <div className="flex justify-between items-center py-1 border-b border-[#E2E8F0]">
+            <span className="text-[#475569]">Posisi</span>
+            <span className="font-semibold text-[#17202A]">{jobTitle}</span>
           </div>
           <div className="flex justify-between items-center py-1">
-            <span className="text-slate-500 font-technical">Estimasi Review HR:</span>
-            <span className="font-semibold text-emerald-700">3 – 5 Hari Kerja</span>
+            <span className="text-[#475569]">Estimasi Tinjauan HR</span>
+            <span className="font-semibold text-[#22416D]">3 sampai 5 hari kerja</span>
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <a
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] text-white font-heading font-bold text-xs hover:bg-[#1EBE5D] shadow-sm transition-all"
+            className="th-btn th-btn-wa w-full sm:w-auto"
           >
-            <span>Konfirmasi Cepat via WhatsApp</span>
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
+            <span>Konfirmasi via WhatsApp HRD</span>
           </a>
 
-          <a
-            href={`/loker/${jobSlug}`}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-slate-100 text-slate-700 font-heading font-semibold text-xs hover:bg-slate-200 transition-colors"
-          >
-            <span>Lihat Rincian Lowongan</span>
+          <a href={`/loker/${jobSlug}`} className="th-btn th-btn-secondary w-full sm:w-auto">
+            <span>Detail Lowongan</span>
           </a>
 
-          <a
-            href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white border border-slate-200 text-slate-600 font-heading font-semibold text-xs hover:bg-slate-50 transition-colors"
-          >
+          <a href="/" className="th-btn th-btn-secondary w-full sm:w-auto">
             <span>Beranda Karir</span>
           </a>
         </div>
@@ -360,22 +346,25 @@ export function ApplicationForm({
     );
   }
 
-  const inputClass = "w-full px-4 py-3 rounded-xl bg-white border border-[#CBD5E1] text-[#17202A] text-sm placeholder:text-[#94A3B8] focus:border-[#22416D] focus:ring-3 focus:ring-[#22416D]/12 focus:outline-none transition-all shadow-xs font-body";
-  const labelClass = "block text-sm font-heading font-bold text-[#17202A] mb-1.5";
-  const errorClass = "text-xs font-semibold text-red-600 mt-1.5 flex items-center gap-1";
+  const inputClass =
+    'bina-input w-full px-4 py-3 text-sm';
+  const labelClass = 'block text-sm font-heading font-semibold text-[#17202A] mb-1.5';
+  const errorClass = 'text-xs font-medium text-red-600 mt-1.5';
 
   // Reusable Section 1: Identitas & Kontak
   const SectionIdentity = (
     <div className="space-y-4">
       <div>
-        <label className={labelClass}>
-          Nama Lengkap <span className="text-red-500">*</span>
+        <label htmlFor="apply-full-name" className={labelClass}>
+          Nama Lengkap <span className="text-red-600">*</span>
         </label>
         <input
+          id="apply-full-name"
           type="text"
           autoComplete="name"
+          aria-invalid={Boolean(errors.fullName)}
           className={inputClass}
-          placeholder="Contoh: Ahmad Rizky Pratama"
+          placeholder="Nama lengkap sesuai KTP"
           value={formData.fullName}
           onChange={(e) => updateField('fullName', e.target.value)}
         />
@@ -384,15 +373,17 @@ export function ApplicationForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className={labelClass}>
-            Alamat Email Aktif <span className="text-red-500">*</span>
+          <label htmlFor="apply-email" className={labelClass}>
+            Alamat Email Aktif <span className="text-red-600">*</span>
           </label>
           <input
+            id="apply-email"
             type="email"
             autoComplete="email"
             inputMode="email"
+            aria-invalid={Boolean(errors.email)}
             className={inputClass}
-            placeholder="nama@email.com"
+            placeholder="email@domain.com"
             value={formData.email}
             onChange={(e) => updateField('email', e.target.value)}
           />
@@ -400,15 +391,17 @@ export function ApplicationForm({
         </div>
 
         <div>
-          <label className={labelClass}>
-            Nomor WhatsApp Aktif <span className="text-red-500">*</span>
+          <label htmlFor="apply-whatsapp" className={labelClass}>
+            Nomor WhatsApp Aktif <span className="text-red-600">*</span>
           </label>
           <input
+            id="apply-whatsapp"
             type="tel"
             autoComplete="tel"
             inputMode="tel"
+            aria-invalid={Boolean(errors.whatsapp)}
             className={inputClass}
-            placeholder="08123456789"
+            placeholder="08xxxxxxxxxx"
             value={formData.whatsapp}
             onChange={(e) => updateField('whatsapp', e.target.value)}
           />
@@ -417,14 +410,16 @@ export function ApplicationForm({
       </div>
 
       <div>
-        <label className={labelClass}>
-          Kota Domisili Saat Ini <span className="text-red-500">*</span>
+        <label htmlFor="apply-city" className={labelClass}>
+          Kota Domisili Saat Ini <span className="text-red-600">*</span>
         </label>
         <input
+          id="apply-city"
           type="text"
           autoComplete="address-level2"
+          aria-invalid={Boolean(errors.city)}
           className={inputClass}
-          placeholder="Contoh: Malang, Jawa Timur"
+          placeholder="Kota dan provinsi domisili"
           value={formData.city}
           onChange={(e) => updateField('city', e.target.value)}
         />
@@ -437,12 +432,14 @@ export function ApplicationForm({
   const SectionExperience = (
     <div className="space-y-4">
       <div>
-        <label className={labelClass}>
-          Pengalaman Terakhir / Riwayat Pendidikan <span className="text-red-500">*</span>
+        <label htmlFor="apply-experience" className={labelClass}>
+          Pengalaman Terakhir / Riwayat Pendidikan <span className="text-red-600">*</span>
         </label>
         <textarea
-          className={`${inputClass} min-h-[90px] resize-none`}
-          placeholder="Contoh: Drafter / Desainer di PT. Cipta Karya (2 Tahun) / Lulusan S1 Teknik Sipil UB 2024"
+          id="apply-experience"
+          aria-invalid={Boolean(errors.lastExperience)}
+          className={`${inputClass} min-h-[96px] resize-y`}
+          placeholder="Tuliskan posisi dan lama bekerja terakhir, atau jurusan dan asal kampus"
           value={formData.lastExperience}
           onChange={(e) => updateField('lastExperience', e.target.value)}
         />
@@ -451,48 +448,60 @@ export function ApplicationForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className={labelClass}>Kesiapan Bergabung</label>
+          <label htmlFor="apply-availability" className={labelClass}>Kesiapan Bergabung</label>
           <select
+            id="apply-availability"
             className={inputClass}
             value={formData.joinAvailability}
             onChange={(e) => updateField('joinAvailability', e.target.value)}
           >
-            <option value="Segera">Segera (Available Now)</option>
-            <option value="1-2 Minggu">1–2 Minggu</option>
-            <option value="1 Bulan">1 Bulan (1 Month Notice)</option>
+            <option value="Segera">Segera</option>
+            <option value="1-2 Minggu">1 sampai 2 Minggu</option>
+            <option value="1 Bulan">1 Bulan</option>
             <option value="Fleksibel">Fleksibel</option>
           </select>
         </div>
 
         <div>
-          <label className={labelClass}>
-            Ekspektasi Gaji <span className="text-slate-400 font-normal text-xs">(opsional)</span>
+          <label htmlFor="apply-salary" className={labelClass}>
+            Ekspektasi Gaji <span className="text-[#475569] font-normal text-xs">(opsional)</span>
           </label>
           <input
+            id="apply-salary"
             type="text"
             className={inputClass}
-            placeholder="Contoh: Rp 4.500.000 / Nego"
+            placeholder="Nominal per bulan atau nego"
             value={formData.expectedSalary}
             onChange={(e) => updateField('expectedSalary', e.target.value)}
           />
         </div>
       </div>
 
-      {/* CV PDF File Upload with Drag & Drop */}
+      {/* Accessible PDF Upload Zone */}
       <div>
-        <label className={labelClass}>
-          Upload Berkas CV / Resume Terbaru <span className="text-red-500">*</span>
+        <label htmlFor="apply-cv-file" className={labelClass}>
+          Upload Berkas CV / Resume Terbaru <span className="text-red-600">*</span>
         </label>
         <div
-          className={`relative border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all bg-[#F8FAFC] ${
+          role="button"
+          tabIndex={0}
+          aria-label="Pilih atau tarik berkas CV PDF"
+          className={`relative border-2 border-dashed rounded-xl p-6 text-center transition-colors bg-[#F8FAFC] ${
             isDragOver ? 'border-[#22416D] bg-[#EFF6FF]' : 'border-[#CBD5E1] hover:border-[#22416D]'
           }`}
           onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
           onDragLeave={() => setIsDragOver(false)}
           onDrop={handleFileDrop}
           onClick={() => fileInputRef.current?.click()}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
         >
           <input
+            id="apply-cv-file"
             ref={fileInputRef}
             type="file"
             accept=".pdf"
@@ -504,47 +513,53 @@ export function ApplicationForm({
           />
           {file ? (
             <div className="flex items-center justify-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] text-[#22416D] border border-blue-200/80 flex items-center justify-center font-technical font-bold text-xs shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] text-[#22416D] flex items-center justify-center font-semibold text-xs shrink-0">
                 PDF
               </div>
               <div className="text-left min-w-0">
-                <p className="text-sm font-heading font-bold text-[#17202A] truncate max-w-[220px]">{file.name}</p>
-                <p className="text-xs font-technical text-slate-500">{(file.size / (1024 * 1024)).toFixed(2)} MB &bull; Siap diunggah</p>
+                <p className="text-sm font-semibold text-[#17202A] truncate max-w-[220px]">{file.name}</p>
+                <p className="text-xs text-[#475569]">{(file.size / (1024 * 1024)).toFixed(2)} MB, siap diunggah</p>
               </div>
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); setFile(null); }}
-                className="ml-2 p-1.5 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors"
-                title="Hapus file"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setFile(null);
+                  if (fileInputRef.current) fileInputRef.current.value = '';
+                }}
+                className="ml-2 p-2 min-w-[40px] min-h-[40px] rounded-lg hover:bg-red-50 text-[#475569] hover:text-red-600 transition-colors"
+                aria-label="Hapus berkas CV"
+                title="Hapus berkas"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
           ) : (
-            <>
-              <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#22416D] flex items-center justify-center mx-auto mb-2">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="space-y-1.5">
+              <div className="w-11 h-11 rounded-xl bg-[#EFF6FF] text-[#22416D] flex items-center justify-center mx-auto mb-2">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
               </div>
-              <p className="text-sm font-heading font-semibold text-[#17202A]">Tarik file CV ke sini, atau klik untuk memilih file</p>
-              <p className="text-xs font-technical text-slate-500 mt-1">Hanya format PDF, ukuran maksimal 10MB</p>
-            </>
+              <p className="text-sm font-semibold text-[#17202A]">Tarik file CV ke sini, atau klik untuk memilih</p>
+              <p className="text-xs text-[#475569]">Format PDF, ukuran maksimal 10MB</p>
+            </div>
           )}
         </div>
         {errors.file && <p className={errorClass}>{errors.file}</p>}
       </div>
 
       <div>
-        <label className={labelClass}>
-          Tautan Portofolio / LinkedIn / Google Drive <span className="text-slate-400 font-normal text-xs">(opsional)</span>
+        <label htmlFor="apply-portfolio" className={labelClass}>
+          Tautan Portofolio / LinkedIn / Google Drive <span className="text-[#475569] font-normal text-xs">(opsional)</span>
         </label>
         <input
+          id="apply-portfolio"
           type="url"
           className={inputClass}
-          placeholder="https://drive.google.com/... atau behance.net/..."
+          placeholder="https://..."
           value={formData.portfolioUrl}
           onChange={(e) => updateField('portfolioUrl', e.target.value)}
         />
@@ -555,68 +570,52 @@ export function ApplicationForm({
   // Reusable Section 3: Custom Questions
   const SectionCustomQuestions = hasCustomQuestions ? (
     <div className="space-y-4">
-      <p className="text-xs font-body text-slate-500 mb-2">Jawab pertanyaan kualifikasi khusus dari tim rekrutmen:</p>
+      <p className="text-xs font-body text-[#475569] mb-2">Jawab pertanyaan kualifikasi khusus dari tim rekrutmen:</p>
       {customQuestions.map((q) => (
         <div key={q.id}>
-          <label className={labelClass}>
-            {q.question} {q.required && <span className="text-red-500">*</span>}
-          </label>
-          {q.type === 'text' && (
-            <input
-              type="text"
-              className={inputClass}
-              placeholder="Tuliskan jawaban Anda..."
-              value={formData.customAnswers[q.id] || ''}
-              onChange={(e) => updateCustomAnswer(q.id, e.target.value)}
-            />
-          )}
-          {q.type === 'radio' && q.options && (
-            <div className="flex flex-wrap gap-2 mt-1">
-              {q.options.map((opt) => (
-                <label
-                  key={opt}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border cursor-pointer text-sm font-medium transition-all ${
-                    formData.customAnswers[q.id] === opt
-                      ? 'bg-[#EFF6FF] border-[#22416D] text-[#22416D] font-bold shadow-xs'
-                      : 'bg-white border-[#CBD5E1] text-[#334155] hover:border-[#94A3B8]'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name={q.id}
-                    value={opt}
-                    checked={formData.customAnswers[q.id] === opt}
-                    onChange={() => updateCustomAnswer(q.id, opt)}
-                    className="sr-only"
-                  />
-                  {opt}
-                </label>
-              ))}
-            </div>
-          )}
-          {q.type === 'yesno' && (
-            <div className="flex gap-2 mt-1">
-              {['Ya', 'Tidak'].map((opt) => (
-                <label
-                  key={opt}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl border cursor-pointer text-sm font-medium transition-all ${
-                    formData.customAnswers[q.id] === opt
-                      ? 'bg-[#EFF6FF] border-[#22416D] text-[#22416D] font-bold shadow-xs'
-                      : 'bg-white border-[#CBD5E1] text-[#334155] hover:border-[#94A3B8]'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name={q.id}
-                    value={opt}
-                    checked={formData.customAnswers[q.id] === opt}
-                    onChange={() => updateCustomAnswer(q.id, opt)}
-                    className="sr-only"
-                  />
-                  {opt}
-                </label>
-              ))}
-            </div>
+          {q.type === 'text' ? (
+            <>
+              <label htmlFor={`apply-q-${q.id}`} className={labelClass}>
+                {q.question} {q.required && <span className="text-red-600">*</span>}
+              </label>
+              <input
+                id={`apply-q-${q.id}`}
+                type="text"
+                aria-invalid={Boolean(errors[`q_${q.id}`])}
+                className={inputClass}
+                placeholder="Tuliskan jawaban Anda"
+                value={formData.customAnswers[q.id] || ''}
+                onChange={(e) => updateCustomAnswer(q.id, e.target.value)}
+              />
+            </>
+          ) : (
+            <fieldset>
+              <legend className={labelClass}>
+                {q.question} {q.required && <span className="text-red-600">*</span>}
+              </legend>
+              <div className="flex flex-wrap gap-2 mt-1">
+                {(q.type === 'yesno' ? ['Ya', 'Tidak'] : (q.options || [])).map((opt) => (
+                  <label
+                    key={opt}
+                    className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border text-sm transition-colors focus-within:ring-2 focus-within:ring-[#22416D] focus-within:ring-offset-1 ${
+                      formData.customAnswers[q.id] === opt
+                        ? 'bg-[#EFF6FF] border-[#22416D] text-[#22416D] font-semibold'
+                        : 'bg-white border-[#CBD5E1] text-[#334155] font-medium hover:border-[#22416D]'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={q.id}
+                      value={opt}
+                      checked={formData.customAnswers[q.id] === opt}
+                      onChange={() => updateCustomAnswer(q.id, opt)}
+                      className="sr-only"
+                    />
+                    {opt}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           )}
           {errors[`q_${q.id}`] && <p className={errorClass}>{errors[`q_${q.id}`]}</p>}
         </div>
@@ -624,40 +623,36 @@ export function ApplicationForm({
     </div>
   ) : null;
 
-  // Single-Page Scroll Layout (Google Forms card-stack look)
+  // Single-Page Scroll Layout
   if (formLayout === 'single_page') {
     return (
       <div className="space-y-6">
-        {/* Card 1: Data Diri */}
-        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_2px_12px_rgba(13,25,43,0.04)]">
-          <div className="flex items-center gap-2.5 mb-5 pb-3 border-b border-slate-100">
-            <span className="w-7 h-7 rounded-lg bg-[#EFF6FF] text-[#22416D] font-technical font-bold text-xs flex items-center justify-center">1</span>
-            <h3 className="text-base font-heading font-extrabold text-[#17202A]">Data Diri &amp; Kontak</h3>
+        <div className="bina-surface-card p-6 sm:p-8">
+          <div className="flex items-center gap-3 mb-5 pb-3 border-b border-[#E2E8F0]">
+            <span className="text-xs font-semibold text-[#22416D] tabular-nums">01</span>
+            <h3 className="text-base font-heading font-semibold text-[#17202A]">Data Diri &amp; Kontak</h3>
           </div>
           {SectionIdentity}
         </div>
 
-        {/* Card 2: Pengalaman & Berkas CV */}
-        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_2px_12px_rgba(13,25,43,0.04)]">
-          <div className="flex items-center gap-2.5 mb-5 pb-3 border-b border-slate-100">
-            <span className="w-7 h-7 rounded-lg bg-[#EFF6FF] text-[#22416D] font-technical font-bold text-xs flex items-center justify-center">2</span>
-            <h3 className="text-base font-heading font-extrabold text-[#17202A]">Pengalaman Kerja &amp; Berkas CV</h3>
+        <div className="bina-surface-card p-6 sm:p-8">
+          <div className="flex items-center gap-3 mb-5 pb-3 border-b border-[#E2E8F0]">
+            <span className="text-xs font-semibold text-[#22416D] tabular-nums">02</span>
+            <h3 className="text-base font-heading font-semibold text-[#17202A]">Pengalaman Kerja &amp; Berkas CV</h3>
           </div>
           {SectionExperience}
         </div>
 
-        {/* Card 3: Kuesioner Khusus (if any) */}
         {hasCustomQuestions && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_2px_12px_rgba(13,25,43,0.04)]">
-            <div className="flex items-center gap-2.5 mb-5 pb-3 border-b border-slate-100">
-              <span className="w-7 h-7 rounded-lg bg-[#EFF6FF] text-[#22416D] font-technical font-bold text-xs flex items-center justify-center">3</span>
-              <h3 className="text-base font-heading font-extrabold text-[#17202A]">Pertanyaan Kualifikasi Khusus</h3>
+          <div className="bina-surface-card p-6 sm:p-8">
+            <div className="flex items-center gap-3 mb-5 pb-3 border-b border-[#E2E8F0]">
+              <span className="text-xs font-semibold text-[#22416D] tabular-nums">03</span>
+              <h3 className="text-base font-heading font-semibold text-[#17202A]">Pertanyaan Kualifikasi Khusus</h3>
             </div>
             {SectionCustomQuestions}
           </div>
         )}
 
-        {/* Anti-spam Honeypot */}
         <input
           type="text"
           name="website"
@@ -669,37 +664,33 @@ export function ApplicationForm({
           aria-hidden="true"
         />
 
-        {/* Submit Actions Card */}
-        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_2px_12px_rgba(13,25,43,0.04)]">
+        <div className="bina-surface-card p-6 sm:p-8">
           {isSubmitting && (
             <div className="space-y-2 mb-4">
               <div className="h-1.5 rounded-sm bg-[#E2E8F0] overflow-hidden">
                 <div className="h-full rounded-sm bg-[#22416D] transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
               </div>
-              <p className="text-xs font-technical text-slate-500 text-center">Mengunggah berkas CV &amp; data pelamar... {uploadProgress}%</p>
+              <p className="text-xs text-[#475569] text-center">Mengunggah berkas CV dan data pelamar... {uploadProgress}%</p>
             </div>
           )}
 
           {errors.submit && (
-            <div className="rounded-xl bg-red-50 border border-red-200 p-4 mb-4">
+            <div className="rounded-xl bg-red-50 border border-red-200 p-4 mb-4" role="alert">
               <p className="text-xs font-medium text-red-700">{errors.submit}</p>
             </div>
           )}
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-xs font-body text-slate-500">
-              Dengan mengklik tombol kirim, Anda menyetujui data Anda diproses untuk keperluan seleksi kerja Bina Project.
+            <p className="text-xs text-[#475569] leading-relaxed">
+              Dengan mengirim, Anda menyetujui data Anda diproses untuk keperluan seleksi kerja Bina Project.
             </p>
             <button
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="w-full sm:w-auto th-btn px-8 py-3.5 gap-2 text-sm shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full sm:w-auto th-btn shrink-0"
             >
-              {isSubmitting ? 'Mengirim Lamaran...' : 'Kirim Berkas Lamaran'}
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
+              <span>{isSubmitting ? 'Mengirim Lamaran...' : 'Kirim Berkas Lamaran'}</span>
             </button>
           </div>
         </div>
@@ -781,13 +772,13 @@ export function ApplicationForm({
   const isLastStep = step === totalSteps - 1;
 
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_2px_12px_rgba(13,25,43,0.04)]">
+    <div className="bina-surface-card p-6 sm:p-8">
       {/* Step Indicator Header */}
       <div className="flex items-center gap-2 mb-8">
         {stepLabels.map((label, i) => (
-          <div key={label} className="flex-1">
+          <div key={label} className="flex-1 min-w-0">
             <div className={`h-1.5 rounded-sm transition-all duration-300 ${i <= step ? 'bg-[#22416D]' : 'bg-[#E2E8F0]'}`} />
-            <p className={`text-[11px] mt-1.5 font-technical truncate ${i <= step ? 'text-[#22416D] font-bold' : 'text-slate-400'}`}>
+            <p className={`text-[11px] mt-1.5 truncate ${i <= step ? 'text-[#22416D] font-semibold' : 'text-[#475569]'}`}>
               {i + 1}. {label}
             </p>
           </div>
@@ -795,10 +786,12 @@ export function ApplicationForm({
       </div>
 
       {/* Step Form Fields */}
-      {renderStep()}
+      <div key={step} className="bina-step-enter">
+        {renderStep()}
+      </div>
 
       {/* Buttons Row */}
-      <div className="flex items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-100">
+      <div className="flex items-center justify-between gap-3 mt-8 pt-5 border-t border-[#E2E8F0]">
         {step > 0 ? (
           <button
             type="button"
@@ -806,7 +799,7 @@ export function ApplicationForm({
             disabled={isSubmitting}
             className="th-btn th-btn-secondary th-btn-sm"
           >
-            &larr; Kembali
+            <span>Kembali</span>
           </button>
         ) : <div />}
 
@@ -815,23 +808,17 @@ export function ApplicationForm({
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="th-btn th-btn-sm gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="th-btn th-btn-sm"
           >
-            {isSubmitting ? 'Mengirim Lamaran...' : 'Kirim Berkas Lamaran'}
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
+            <span>{isSubmitting ? 'Mengirim Lamaran...' : 'Kirim Berkas Lamaran'}</span>
           </button>
         ) : (
           <button
             type="button"
             onClick={nextStep}
-            className="th-btn th-btn-sm gap-2"
+            className="th-btn th-btn-sm"
           >
             <span>Langkah Berikutnya</span>
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5l7 7-7 7" />
-            </svg>
           </button>
         )}
       </div>

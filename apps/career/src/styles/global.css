@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /* ==============================================================================
-   BINA PROJECT CAREER PORTAL — OFFICIAL DESIGN SYSTEM TOKENS
-   Aligned with main website (binaproject.id)
+   BINA PROJECT CAREER PORTAL: DESIGN SYSTEM TOKENS
+   Synchronized with main site (binaproject.id)
+   Dial: ENERGY 2 / RHYTHM 3 / MOTION 3
    ============================================================================== */
 
 @theme {
@@ -26,28 +27,27 @@
   --color-bina-slate-700: #334155;
   --color-bina-slate-900: #17202A;
 
-  /* Brand Accents & Status */
-  --color-bina-amber: #F68A0A;
-  --color-bina-amber-light: #FFA94D;
+  /* Functional Semantic Colors (WhatsApp & Form Validation only) */
+  --color-bina-wa: #008069;
   --color-bina-success: #10B981;
   --color-bina-success-bg: #ECFDF5;
-  --color-bina-danger: #EF4444;
+  --color-bina-danger: #DC2626;
 
-  /* Typography */
-  --font-heading: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
-  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
-  --font-technical: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  /* Typography: Single Inter Variable family for clean architectural legibility */
+  --font-heading: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-technical: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Radii */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  /* Radii Scale (R-11 hierarchy: pill CTA, 22px glass card, 14px input) */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-card: 22px;
+  --radius-xl: 24px;
   --radius-pill: 9999px;
 }
 
-/* CSS Variables for Native CSS usage */
 :root {
   --bina-navy: #22416D;
   --bina-navy-hover: #1B3457;
@@ -56,6 +56,7 @@
   --bina-blue-accent: #345F99;
   --bina-blue-ice: #84ACDF;
   --bina-blue-50: #EFF6FF;
+  --bina-white: #FFFFFF;
   --bina-slate-50: #F8FAFC;
   --bina-slate-100: #F1F5F9;
   --bina-slate-200: #E2E8F0;
@@ -64,233 +65,600 @@
   --bina-slate-500: #475569;
   --bina-slate-700: #334155;
   --bina-slate-900: #17202A;
-  --bina-amber: #F68A0A;
-  --bina-success: #10B981;
+  --bina-wa: #008069;
 
-  --font-heading: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
-  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
-  --font-technical: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Inter Variable', 'Inter', 'Inter-Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-display);
+  --font-body: var(--font-display);
+  --font-technical: var(--font-display);
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --fluid-h1: clamp(2rem, 4.2vw, 3.125rem);
+  --fluid-h2: clamp(1.75rem, 3.2vw, 2.375rem);
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-card: 22px;
+  --radius-xl: 24px;
   --radius-pill: 9999px;
+
+  /* Liquid Glass Optical Tokens (explicit R-10 override: adaptive light/dark) */
+  --glass-light-bg: rgba(255, 255, 255, 0.72);
+  --glass-light-reading-bg: rgba(255, 255, 255, 0.86);
+  --glass-light-border: rgba(255, 255, 255, 0.86);
+  --glass-light-shadow:
+    0 12px 34px -8px rgba(13, 25, 43, 0.1),
+    0 2px 8px -2px rgba(34, 65, 109, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(34, 65, 109, 0.08);
+  --glass-light-shadow-hover:
+    0 24px 48px -12px rgba(34, 65, 109, 0.22),
+    0 8px 20px -4px rgba(13, 25, 43, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(52, 95, 153, 0.14);
+
+  --glass-dark-bg: rgba(11, 27, 51, 0.54);
+  --glass-dark-border: rgba(132, 172, 223, 0.28);
+  --glass-dark-shadow:
+    0 18px 44px -12px rgba(2, 8, 18, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(8, 20, 38, 0.42);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-wipe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --bina-cursor-meteran: url('/meteran-cursor.png?v=2') 7 2, pointer;
 }
 
-/* Base Setup */
-html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: var(--bina-slate-50);
+    color: var(--bina-slate-900);
+    text-rendering: optimizeSpeed;
+    overflow-x: hidden;
+  }
+
+  /* Consistent interactive cursor Affordance (R-39) */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* Keyboard focus visibility (R-32) */
+  :focus-visible {
+    outline: 2px solid var(--bina-navy);
+    outline-offset: 2px;
+  }
+
+  /* Font-weight ceiling matched to main site: semibold (600) max */
+  h1, h2, h3, h4, h5, h6,
+  b, strong, th {
+    font-weight: 600;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
-body {
-  font-family: var(--font-body);
-  background-color: var(--bina-slate-50);
-  color: var(--bina-slate-900);
-}
-
-/* Clamp maximum font weight to semibold (600) across career portal */
-h1, h2, h3, h4, h5, h6,
-b, strong, th,
-.font-bold, .font-extrabold, .font-black {
+/* Clamp Tailwind bold/extrabold/black utilities to semibold (600) like binaproject.id */
+.font-bold,
+.font-extrabold,
+.font-black,
+.th-btn,
+.shadcn-cta-btn {
   font-weight: 600 !important;
 }
 
+.font-heading { font-family: var(--font-heading); }
+.font-body { font-family: var(--font-body); }
+.font-technical { font-family: var(--font-technical); }
+
+/* Brand text selection */
 ::selection {
-  background-color: var(--bina-navy);
-  color: #FFFFFF;
+  background-color: rgba(34, 65, 109, 0.18);
+  color: #22416D;
 }
 
-/* Scrollbar */
+/* Minimalist architectural scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bina-slate-100);
+  background: var(--bina-slate-50);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--bina-slate-300);
+  background: #CBD5E1;
   border-radius: 9999px;
+  border: 2px solid var(--bina-slate-50);
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--bina-navy);
 }
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 var(--bina-slate-50);
+}
 
-/* Typography Utility Classes */
-.font-heading {
+/* Custom architectural meteran cursor (desktop fine pointer only) */
+@media (hover: hover) and (pointer: fine) {
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  input[type="submit"]:not(:disabled),
+  input[type="button"]:not(:disabled),
+  select:not(:disabled),
+  summary,
+  label[for],
+  .th-btn,
+  .nav-pill-item,
+  .shadcn-cta-btn,
+  .shadcn-ghost-btn,
+  .social-circle,
+  .top-bar-close-btn,
+  .drawer-cta-btn,
+  .footer-cta-btn {
+    cursor: var(--bina-cursor-meteran);
+  }
+}
+
+/* Unified Section Heading Style (matches binaproject.id SectionHeader.astro) */
+.bina-sec-title {
   font-family: var(--font-heading);
+  font-size: var(--fluid-h2);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--bina-slate-900);
 }
 
-.font-body {
+.bina-sec-accent {
+  color: var(--bina-navy);
+  background: linear-gradient(135deg, #22416D 0%, #345F99 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.bina-sec-desc {
   font-family: var(--font-body);
-}
-
-.font-technical {
-  font-family: var(--font-technical);
-}
-
-/* ==============================================================================
-   CLEAN & ARCHITECTURAL TYPOGRAPHY (ELIMINATING HEAVY BOLD)
-   All elements use clean Regular (400) or Medium (500) font weights.
-   ============================================================================== */
-
-body, p, span, a, input, label, select, textarea, div {
-  font-weight: 400;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-weight: 500 !important;
-  letter-spacing: -0.01em;
-}
-
-strong, b,
-.font-bold,
-.font-extrabold,
-.font-black,
-.font-semibold,
-[class*="font-bold"],
-[class*="font-extrabold"],
-[class*="font-semibold"] {
-  font-weight: 500 !important;
-}
-
-button,
-.th-btn,
-.shadcn-cta-btn,
-.shadcn-ghost-btn,
-.nav-pill-item,
-.portal-badge,
-.portal-badge-sm {
-  font-weight: 500 !important;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--bina-slate-500);
 }
 
 /* ==============================================================================
-   STANDARDIZED UI COMPONENTS (MATCHING MAIN WEBSITE)
+   LIQUID GLASS AMBIENT MESH BACKDROPS (Bina Navy only, static + scroll parallax)
+   Purpose (R-01): gives backdrop-filter optical glass authentic tonal refraction
    ============================================================================== */
+.bina-ambient-light {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  background-color: #F4F7FB;
+}
 
-/* 1. Official Primary & Outline Buttons (.th-btn) */
+.bina-ambient-light::before {
+  content: "";
+  position: absolute;
+  inset: -60px 0;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(0, var(--mesh-y, 0px), 0);
+  background:
+    radial-gradient(ellipse 52% 46% at 14% 18%, rgba(132, 172, 223, 0.34) 0%, rgba(132, 172, 223, 0.08) 48%, transparent 74%),
+    radial-gradient(ellipse 48% 42% at 88% 24%, rgba(52, 95, 153, 0.22) 0%, rgba(34, 65, 109, 0.05) 52%, transparent 76%),
+    radial-gradient(ellipse 56% 44% at 52% 84%, rgba(132, 172, 223, 0.28) 0%, rgba(52, 95, 153, 0.06) 50%, transparent 76%);
+}
+
+.bina-ambient-light > * {
+  position: relative;
+  z-index: 1;
+}
+
+.bina-ambient-dark {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  background-color: #081426;
+}
+
+.bina-ambient-dark::before {
+  content: "";
+  position: absolute;
+  inset: -48px 0;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(0, var(--mesh-y, 0px), 0);
+  background:
+    radial-gradient(ellipse 48% 52% at 22% 38%, rgba(52, 95, 153, 0.44) 0%, rgba(34, 65, 109, 0.14) 50%, transparent 74%),
+    radial-gradient(ellipse 44% 46% at 82% 28%, rgba(132, 172, 223, 0.24) 0%, rgba(34, 65, 109, 0.06) 54%, transparent 76%),
+    radial-gradient(ellipse 46% 38% at 64% 88%, rgba(34, 65, 109, 0.36) 0%, transparent 74%);
+}
+
+.bina-ambient-dark > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cursor-reactive optical glare (desktop fine-pointer, no idle loop) */
+.liquid-glare {
+  position: relative;
+  isolation: isolate;
+}
+
+.liquid-glare::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: var(--glare-opacity, 0);
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+    360px circle at var(--gx, 50%) var(--gy, -20%),
+    var(--glare-color, rgba(255, 255, 255, 0.52)) 0%,
+    transparent 62%
+  );
+}
+
+.liquid-glare-dark {
+  --glare-color: rgba(168, 208, 255, 0.22);
+}
+
+/* ==============================================================================
+   ADAPTIVE FROSTED GLASS CARD (86% high-opacity for crisp reading & forms)
+   ============================================================================== */
+.bina-surface-card {
+  background: var(--glass-light-reading-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--glass-light-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-light-shadow);
+}
+
+.bina-surface-card-interactive {
+  transition: transform 0.45s var(--ease-out), box-shadow 0.45s var(--ease-out), border-color 0.3s ease;
+}
+
+.bina-surface-card-interactive:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 255, 255, 1);
+  box-shadow: var(--glass-light-shadow-hover);
+}
+
+/* ==============================================================================
+   LIQUID GLASS CAPSULE BUTTONS (pill radius + specular bevel + sheen sweep)
+   ============================================================================== */
 .th-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--bina-navy);
+  background: linear-gradient(180deg, rgba(52, 95, 153, 0.94) 0%, rgba(34, 65, 109, 0.96) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(165%);
   color: #FFFFFF !important;
   font-family: var(--font-heading);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.02em;
-  padding: 12px 24px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--bina-navy);
+  padding: 12px 26px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(132, 172, 223, 0.45);
   text-decoration: none;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 14px rgba(34, 65, 109, 0.18);
-}
-
-.th-btn:hover {
-  background: var(--bina-navy-hover);
-  border-color: var(--bina-navy-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(34, 65, 109, 0.28);
+  box-shadow:
+    0 10px 24px -6px rgba(13, 25, 43, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(8, 20, 38, 0.28);
 }
 
 .th-btn-secondary {
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.72);
   color: var(--bina-navy) !important;
-  border: 1.5px solid var(--bina-slate-200);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 6px 18px -4px rgba(13, 25, 43, 0.1),
+    0 0 0 1px rgba(34, 65, 109, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
-.th-btn-secondary:hover {
-  background: var(--bina-blue-50);
-  border-color: var(--bina-blue-ice);
-  color: var(--bina-navy-dark) !important;
-  transform: translateY(-2px);
+.th-btn-hero-primary {
+  background: linear-gradient(180deg, rgba(72, 122, 188, 0.88) 0%, rgba(34, 65, 109, 0.9) 100%);
+  color: #FFFFFF !important;
+  border: 1px solid rgba(182, 214, 255, 0.56);
+  box-shadow:
+    0 14px 30px -6px rgba(4, 10, 20, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(8, 20, 38, 0.32);
+}
+
+.th-btn-hero-outline {
+  background: rgba(11, 27, 51, 0.48);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow:
+    0 10px 24px -6px rgba(4, 10, 20, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(8, 20, 38, 0.25);
+}
+
+.th-btn-wa {
+  background: linear-gradient(180deg, rgba(0, 148, 121, 0.94) 0%, rgba(0, 114, 93, 0.96) 100%);
+  color: #FFFFFF !important;
+  border: 1px solid rgba(110, 231, 183, 0.45);
+  box-shadow:
+    0 10px 24px -6px rgba(0, 128, 105, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
 }
 
 .th-btn-sm {
-  padding: 8px 16px;
+  padding: 9px 20px;
   font-size: 13px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
 }
 
-/* 2. Architectural White Card System (Clean Elevation & Soft Separation) */
-.bento-card {
-  background: #FFFFFF;
-  border: 1px solid rgba(226, 232, 240, 0.7);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 4px 20px -2px rgba(13, 25, 43, 0.04);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
-}
-
-.bento-card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 30px -4px rgba(13, 25, 43, 0.08);
-  border-color: rgba(203, 213, 225, 0.9);
-}
-
-/* 3. Editorial Architectural Navigation */
-.nav-link {
-  color: var(--bina-slate-500);
-  font-family: var(--font-heading);
-  font-size: 14px;
-  font-weight: 500;
-  padding: 6px 12px;
-  text-decoration: none;
-  transition: color 0.2s ease;
+:is(a, button):is(.th-btn, .shadcn-cta-btn, .drawer-cta-primary, .footer-cta-btn) {
+  --btn-wipe-bg: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.28) 48%,
+    rgba(132, 172, 223, 0.32) 56%,
+    rgba(255, 255, 255, 0) 82%
+  );
+  --btn-hover-border: rgba(182, 214, 255, 0.72);
+  --btn-hover-shadow: 0 16px 32px -6px rgba(13, 25, 43, 0.36);
   position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    transform 0.3s var(--ease-wipe),
+    box-shadow 0.3s var(--ease-wipe),
+    border-color 0.3s ease,
+    background-color 0.28s ease,
+    color 0.28s ease;
 }
 
-.nav-link:hover {
-  color: var(--bina-navy);
-}
-
-.nav-link.active {
-  color: var(--bina-navy);
-  font-weight: 500;
-}
-
-.nav-link.active::after {
-  content: '';
+:is(a, button):is(.th-btn, .shadcn-cta-btn, .drawer-cta-primary, .footer-cta-btn)::before {
+  content: "";
   position: absolute;
-  bottom: -4px;
-  left: 12px;
-  right: 12px;
-  height: 2px;
-  background-color: var(--bina-navy);
-  border-radius: 2px;
+  inset: -40% -60%;
+  background: var(--btn-wipe-bg);
+  z-index: 2;
+  pointer-events: none;
+  transform: translate3d(-75%, 0, 0) skewX(-18deg);
+  transition: transform 0.65s var(--ease-wipe);
 }
 
-/* 4. Architectural Blueprint Grid Pattern */
-.blueprint-grid {
-  background-image: 
-    linear-gradient(rgba(132, 172, 223, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(132, 172, 223, 0.07) 1px, transparent 1px);
-  background-size: 32px 32px;
+:is(a, button):is(.th-btn, .shadcn-cta-btn, .drawer-cta-primary, .footer-cta-btn):hover::before,
+:is(a, button):is(.th-btn, .shadcn-cta-btn, .drawer-cta-primary, .footer-cta-btn):focus-visible::before {
+  transform: translate3d(75%, 0, 0) skewX(-18deg);
 }
 
-.blueprint-grid-light {
-  background-image: 
-    linear-gradient(rgba(34, 65, 109, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 65, 109, 0.04) 1px, transparent 1px);
-  background-size: 28px 28px;
+:is(a, button):is(.th-btn, .shadcn-cta-btn, .drawer-cta-primary, .footer-cta-btn):hover {
+  transform: translateY(-2px);
+  border-color: var(--btn-hover-border);
+  box-shadow:
+    0 0 0 1px rgba(132, 172, 223, 0.44),
+    var(--btn-hover-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.56);
 }
 
-/* 5. Focus Ring Utility */
+:is(a, button):is(.th-btn, .shadcn-cta-btn, .drawer-cta-primary, .footer-cta-btn):active {
+  transform: scale(0.97) translateY(0);
+  transition-duration: 0.12s;
+}
+
+:is(a, button).th-btn-secondary:hover {
+  background: linear-gradient(180deg, rgba(52, 95, 153, 0.94) 0%, rgba(34, 65, 109, 0.96) 100%);
+  color: #FFFFFF !important;
+}
+
+:is(a, button).th-btn-hero-outline {
+  --btn-hover-border: rgba(182, 214, 255, 0.72);
+}
+
+:is(a, button).th-btn-hero-outline:hover {
+  background: rgba(34, 65, 109, 0.68);
+  color: #FFFFFF !important;
+}
+
+:is(a, button).th-btn-wa,
+:is(a, button).footer-cta-btn {
+  --btn-hover-border: rgba(110, 231, 183, 0.72);
+  --btn-hover-shadow: 0 14px 28px -6px rgba(6, 95, 70, 0.42);
+}
+
+:is(a, button):is(.th-btn, .shadcn-cta-btn):disabled {
+  opacity: 0.55;
+  transform: none;
+  box-shadow: none;
+}
+
+:is(a, button):is(.th-btn, .shadcn-cta-btn):disabled::before {
+  display: none;
+}
+
+/* Form Input Frosted Field (14px radius hierarchy) */
 .bina-input {
-  background-color: #FFFFFF;
-  border: 1.5px solid var(--bina-slate-200);
+  background-color: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(34, 65, 109, 0.16);
   border-radius: var(--radius-md);
   font-family: var(--font-body);
   color: var(--bina-slate-900);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.bina-input::placeholder {
+  color: #475569;
+  opacity: 1;
 }
 
 .bina-input:focus {
   outline: none;
+  background-color: rgba(255, 255, 255, 0.96);
   border-color: var(--bina-navy);
-  box-shadow: 0 0 0 3.5px rgba(34, 65, 109, 0.12);
+  box-shadow: 0 0 0 3px rgba(34, 65, 109, 0.16), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Mobile Touch Targets (WCAG 2.5.5 / R-03) */
+@media (max-width: 991px), (pointer: coarse) {
+  .th-btn,
+  .th-btn-sm,
+  .shadcn-cta-btn,
+  .drawer-cta-btn,
+  .social-circle,
+  .top-bar-close-btn,
+  .mobile-toggle-btn,
+  .drawer-close-btn {
+    min-height: 44px !important;
+  }
+
+  .social-circle,
+  .top-bar-close-btn,
+  .mobile-toggle-btn,
+  .drawer-close-btn {
+    min-width: 44px !important;
+  }
+}
+
+/* Reduced Motion Guard (R-39) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Lightweight hero entrance matching main site */
+@keyframes binaHeroFadeUp {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-stagger-1 { animation: binaHeroFadeUp 0.4s var(--ease-out) both; }
+.hero-stagger-2 { animation: binaHeroFadeUp 0.45s var(--ease-out) 0.06s both; }
+.hero-stagger-3 { animation: binaHeroFadeUp 0.45s var(--ease-out) 0.12s both; }
+.hero-stagger-4 { animation: binaHeroFadeUp 0.45s var(--ease-out) 0.18s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stagger-1,
+  .hero-stagger-2,
+  .hero-stagger-3,
+  .hero-stagger-4 {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Global scroll progress hairline */
+#scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, #345f99 0%, #84acdf 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 1200;
+  pointer-events: none;
+}
+
+/* ApplicationForm step transition & checkmark draw */
+@keyframes binaStepIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.bina-step-enter {
+  animation: binaStepIn 0.3s var(--ease-out) both;
+}
+
+@keyframes binaCheckDraw {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.bina-check-draw {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: binaCheckDraw 0.5s var(--ease-out) 0.12s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #scroll-progress-bar {
+    display: none;
+  }
+  .bina-step-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .bina-check-draw {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .liquid-glare::after {
+    display: none;
+  }
+  .bina-ambient-light::before,
+  .bina-ambient-dark::before {
+    transform: none !important;
+  }
 }

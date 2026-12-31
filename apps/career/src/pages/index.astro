@@ -3,11 +3,12 @@ import CareerLayout from '../layouts/CareerLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CultureSection from '../components/CultureSection.astro';
+import RecruitmentFlow from '../components/RecruitmentFlow.astro';
 import JobCard from '../components/JobCard.astro';
 import FaqSection from '../components/FaqSection.astro';
 import { supabase } from '../lib/supabase';
 
-// Fetch published and closed job postings (closed jobs remain visible with notification)
+// Fetch published and closed job postings (closed jobs remain visible at the bottom)
 let jobs: any[] = [];
 const mapDept = (dept: string) => {
   if (!dept) return '';
@@ -23,7 +24,6 @@ if (supabase) {
     .in('status', ['published', 'closed'])
     .order('created_at', { ascending: false });
   if (data) {
-    // Keep published (open) jobs first, closed jobs at the bottom
     jobs = data.sort((a, b) => {
       const aClosed = a.status === 'closed';
       const bClosed = b.status === 'closed';
@@ -34,9 +34,12 @@ if (supabase) {
   }
 }
 
-const openJobsCount = jobs.filter((j) => j.status === 'published' && (!j.application_deadline || new Date(j.application_deadline).getTime() >= Date.now())).length;
+const openJobsCount = jobs.filter(
+  (j) =>
+    j.status === 'published' &&
+    (!j.application_deadline || new Date(j.application_deadline).getTime() >= Date.now())
+).length;
 
-// Compute real job counts per department for quick candidate guidance
 const deptCounts: Record<string, number> = {
   Semua: jobs.length,
 };
@@ -47,110 +50,120 @@ departments.forEach((dept) => {
     ).length;
   }
 });
+
+const ctaLabel =
+  openJobsCount > 0
+    ? `Lihat Lowongan Terbuka (${openJobsCount})`
+    : `Lihat Posisi (${jobs.length})`;
 ---
 
 <CareerLayout title="Lowongan Kerja & Peluang Karir">
   <Header />
 
-  <!-- =========================================================================
-       HERO SECTION — 1672:941 Exact Image Ratio & Clean Left Gradient
-       ========================================================================= -->
-  <section class="relative w-full overflow-hidden bg-[#0A1320] text-white min-h-[calc(100vh-76px)] min-h-[calc(100dvh-76px)] flex items-center">
-    
-    <!-- Real Architectural Project Image (Natural Full Color, No Overlay) -->
-    <img
-      src="/assets/img/hero-career.webp"
-      alt="Proyek Bina Project Construction"
-      class="absolute inset-0 w-full h-full object-cover object-right md:object-center pointer-events-none"
-      width="1672"
-      height="941"
-      fetchpriority="high"
-      decoding="async"
-    />
+  <main class="flex-1">
+    <!-- Hero Section (mirrors binaproject.id HeroSection.astro) -->
+    <section class="relative w-full overflow-hidden bg-[#081426] text-white min-h-[clamp(560px,84dvh,820px)] flex items-center">
+      <img
+        src="/assets/img/hero-career.webp"
+        alt="Proyek konstruksi dan interior Bina Project"
+        class="absolute inset-0 w-full h-full object-cover object-right md:object-center pointer-events-none"
+        width="1672"
+        height="941"
+        fetchpriority="high"
+        decoding="async"
+      />
 
-    <!-- Ultra-Smooth Eased Cinematic Gradient (Extended further right with smooth non-linear feathering) -->
-    <div
-      class="absolute inset-0 pointer-events-none"
-      style="background: linear-gradient(to right, #0A1320 0%, #0A1320 22%, rgba(10, 19, 32, 0.98) 32%, rgba(10, 19, 32, 0.92) 42%, rgba(10, 19, 32, 0.78) 52%, rgba(10, 19, 32, 0.58) 62%, rgba(10, 19, 32, 0.36) 70%, rgba(10, 19, 32, 0.16) 78%, rgba(10, 19, 32, 0.04) 85%, rgba(10, 19, 32, 0) 90%);"
-    ></div>
+      <!-- Architectural Left Navy Vignette (stronger uniform scrim on mobile for WCAG AAA contrast) -->
+      <div
+        class="absolute inset-0 pointer-events-none bg-[#081426]/72 md:bg-transparent"
+        aria-hidden="true"
+      ></div>
+      <div
+        class="absolute inset-0 pointer-events-none hidden md:block"
+        aria-hidden="true"
+        style="background: linear-gradient(90deg, rgba(8, 20, 38, 0.96) 0%, rgba(8, 20, 38, 0.9) 34%, rgba(8, 20, 38, 0.68) 52%, rgba(8, 20, 38, 0.28) 70%, rgba(8, 20, 38, 0.04) 88%, rgba(8, 20, 38, 0) 100%);"
+      ></div>
 
-    <div class="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
-      <div class="text-left max-w-xl md:max-w-lg lg:max-w-xl xl:max-w-2xl">
-        
-        <!-- Clean Editorial Eyebrow -->
-        <div class="mb-3 sm:mb-4">
-          <span class="text-xs sm:text-sm font-technical font-medium uppercase tracking-widest text-[#84ACDF]">
-            Portal Rekrutmen Resmi &bull; Bina Project Construction
-          </span>
-        </div>
+      <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div class="max-w-2xl space-y-5">
+          <h1 class="hero-stagger-1 text-[clamp(2rem,4.2vw,3.125rem)] font-heading font-semibold tracking-[-0.025em] leading-[1.15] text-white">
+            Bangun Karya Konstruksi &amp; Karir Bersama <span class="text-[#84ACDF]">Bina Project</span>
+          </h1>
 
-        <!-- Solid Authoritative Headline -->
-        <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-heading font-medium tracking-tight leading-[1.18] mb-4 text-white">
-          Bangun Mahakarya Konstruksi &amp; Karir Masa Depan Anda
-        </h1>
+          <p class="hero-stagger-2 text-base sm:text-lg font-body text-slate-200 leading-relaxed max-w-xl">
+            Bergabung bersama tim rancang bangun, desain interior, estimator RAB, dan pelaksana lapangan kami di Malang dan Jawa Timur.
+          </p>
 
-        <!-- Hero Description -->
-        <p class="text-sm sm:text-base font-body text-slate-200 leading-relaxed max-w-lg mb-6 sm:mb-8">
-          Bergabunglah bersama tim profesional Bina Project Construction. Berkolaborasi dalam proyek rancang bangun, perencanaan teknis, dan konstruksi modern di Jawa Timur.
-        </p>
+          <div class="hero-stagger-3 flex flex-wrap items-center gap-3 pt-2">
+            <a href="#lowongan" class="th-btn th-btn-hero-primary">
+              <span>{ctaLabel}</span>
+            </a>
 
-        <!-- CTA Action Button -->
-        <div class="flex items-center justify-start">
-          <a
-            href="#lowongan"
-            class="th-btn gap-2.5 px-6 sm:px-8 py-3 sm:py-3.5 shadow-lg"
-          >
-            <span>Lihat Lowongan Kerja ({openJobsCount > 0 ? `${openJobsCount} Terbuka` : `${jobs.length} Posisi`})</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-            </svg>
-          </a>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       JOB LISTINGS SECTION — Crisp Light Architectural Theme (#F8FAFC)
-       ========================================================================= -->
-  <section id="lowongan" class="py-20 bg-[#F8FAFC] scroll-mt-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <!-- Section Header -->
-      <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-        <span class="text-xs font-technical font-bold uppercase tracking-widest text-[#22416D] block mb-2">
-          Peluang Karir
-        </span>
-        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-[#17202A] tracking-tight">
-          Temukan Posisi yang Sesuai Keahlian Anda
-        </h2>
-        <p class="text-[#475569] font-body text-sm sm:text-base mt-2">
-          Pilih departemen untuk menyaring posisi kerja aktif di studio desain dan proyek lapangan kami.
-        </p>
-      </div>
-
-      <!-- Filter Controls: Search & Category Tabs -->
-      <div class="max-w-4xl mx-auto mb-12 space-y-4">
-        
-        <!-- Live Keyword Search Bar -->
-        <div class="relative">
-          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <a
+              href="https://binaproject.id/about"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="th-btn th-btn-hero-outline"
+            >
+              <span>Kenali Bina Project</span>
+            </a>
           </div>
-          <input
-            type="text"
-            id="search-input"
-            placeholder="Cari judul posisi (contoh: Drafter, Estimator, Site Supervisor, Project Manager)..."
-            class="bina-input w-full pl-12 pr-4 py-3.5 text-sm shadow-xs placeholder:text-slate-400"
-          />
+        </div>
+      </div>
+
+      <!-- Bottom-Right Scroll Indicator (dark liquid glass pill over hero photo) -->
+      <a
+        href="#lowongan"
+        class="hidden lg:inline-flex items-center gap-2.5 absolute bottom-7 right-8 z-10 text-xs font-medium text-white bg-[#0B1B33]/52 hover:bg-[#162947]/72 backdrop-blur-lg px-4 py-2 rounded-full border border-white/28 shadow-[0_10px_24px_-6px_rgba(4,10,20,0.42),inset_0_1px_0_rgba(255,255,255,0.34)] transition-colors"
+        aria-label="Scroll ke daftar lowongan"
+      >
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0l-6-6m6 6l6-6" />
+        </svg>
+        <span>Scroll ke bawah</span>
+      </a>
+    </section>
+
+    <!-- Job Listings Section (Ambient Bina Navy mesh behind frosted white glass cards) -->
+    <section id="lowongan" class="bina-ambient-light py-20 sm:py-24 scroll-mt-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header (no uppercase eyebrow kicker, mirrors SectionHeader.astro) -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10" data-reveal>
+          <div class="max-w-2xl space-y-2.5">
+            <h2 class="bina-sec-title">
+              Posisi yang <span class="bina-sec-accent">Tersedia</span>
+            </h2>
+            <p class="bina-sec-desc">
+              Saring berdasarkan departemen atau judul posisi untuk menemukan lowongan di studio desain maupun proyek lapangan.
+            </p>
+          </div>
+
+          <div class="w-full lg:w-80 shrink-0">
+            <label for="search-input" class="sr-only">Cari judul posisi</label>
+            <div class="relative">
+              <svg
+                class="w-4 h-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
+              </svg>
+              <input
+                type="search"
+                id="search-input"
+                placeholder="Cari posisi (mis. Drafter, Pelaksana)"
+                class="bina-input w-full pl-10 pr-4 py-2.5 text-sm shadow-[0_2px_10px_rgba(34,65,109,0.04)]"
+              />
+            </div>
+          </div>
         </div>
 
-        <!-- Department Filter Chips -->
-        <div class="flex flex-wrap items-center justify-center gap-2 max-w-4xl mx-auto" id="dept-filters">
+        <!-- Department Filter Tabs -->
+        <div class="flex flex-wrap items-center gap-2 mb-10" id="dept-filters" role="group" aria-label="Filter departemen" data-reveal data-reveal-delay="0.06">
           {departments.map((dept, i) => {
             const count = deptCounts[dept] ?? 0;
             const isActive = i === 0;
@@ -158,101 +171,154 @@ departments.forEach((dept) => {
               <button
                 type="button"
                 data-dept={dept}
-                class={`group inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all duration-200 cursor-pointer border ${
-                  isActive
-                    ? 'active-filter bg-[#22416D] text-white border-[#1E3A5F] shadow-sm shadow-[#22416D]/20'
-                    : 'bg-white text-slate-600 border-slate-200 hover:border-[#22416D]/40 hover:text-[#22416D] hover:bg-slate-50/80 shadow-xs'
-                }`}
+                data-active={isActive ? 'true' : 'false'}
+                aria-pressed={isActive ? 'true' : 'false'}
+                class="dept-filter-btn"
               >
                 <span>{dept}</span>
-                <span
-                  class={`count-badge px-2 py-0.5 rounded-md text-[11px] font-technical transition-colors ${
-                    isActive
-                      ? 'bg-white/20 text-white'
-                      : 'bg-slate-100 text-slate-500 group-hover:bg-[#22416D]/10 group-hover:text-[#22416D]'
-                  }`}
-                >
-                  {count}
-                </span>
+                <span class="dept-count">{count}</span>
               </button>
             );
           })}
         </div>
 
-      </div>
-
-      <!-- Job Cards Grid -->
-      {jobs.length > 0 ? (
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="jobs-grid">
-          {jobs.map((job) => (
-            <div data-department={mapDept(job.department)} data-title={job.title.toLowerCase()} class="h-full flex flex-col">
-              <JobCard
-                slug={job.slug}
-                title={job.title}
-                department={mapDept(job.department)}
-                jobType={job.job_type}
-                workplaceType={job.workplace_type}
-                location={job.location}
-                experienceLevel={job.experience_level}
-                thumbnailUrl={job.thumbnail_url}
-                deadline={job.application_deadline}
-                salaryRange={job.salary_range}
-                showSalary={job.show_salary}
-                status={job.status}
-              />
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div class="bento-card p-12 text-center max-w-xl mx-auto bg-white border border-[#E2E8F0]">
-          <div class="w-14 h-14 rounded-2xl bg-[#EFF6FF] text-[#22416D] flex items-center justify-center mx-auto mb-4">
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-            </svg>
+        <!-- Job Cards Grid -->
+        {jobs.length > 0 ? (
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start" id="jobs-grid">
+            {jobs.map((job, idx) => (
+              <div
+                data-department={mapDept(job.department)}
+                data-title={job.title.toLowerCase()}
+                data-reveal
+                data-reveal-delay={String(Math.min(idx * 0.06, 0.24))}
+              >
+                <JobCard
+                  slug={job.slug}
+                  title={job.title}
+                  department={mapDept(job.department)}
+                  jobType={job.job_type}
+                  workplaceType={job.workplace_type}
+                  location={job.location}
+                  experienceLevel={job.experience_level}
+                  thumbnailUrl={job.thumbnail_url}
+                  deadline={job.application_deadline}
+                  salaryRange={job.salary_range}
+                  showSalary={job.show_salary}
+                  status={job.status}
+                  eager={idx < 2}
+                />
+              </div>
+            ))}
           </div>
-          <h3 class="text-lg font-heading font-bold text-[#17202A] mb-2">
-            Belum Ada Lowongan Aktif
-          </h3>
-          <p class="text-sm font-body text-[#475569] max-w-md mx-auto">
-            Saat ini belum ada lowongan kerja yang dibuka. Silakan pantau halaman ini dan media sosial resmi Bina Project secara berkala untuk pembaruan posisi.
+        ) : (
+          <div class="bina-surface-card p-10 sm:p-12 text-center max-w-xl mx-auto space-y-3">
+            <h3 class="text-xl font-heading font-semibold text-[#17202A]">
+              Belum Ada Lowongan Terbuka
+            </h3>
+            <p class="text-sm sm:text-base font-body text-[#475569] leading-relaxed">
+              Saat ini belum ada posisi yang dibuka. Pantau halaman ini atau Instagram resmi @binaproject.id untuk informasi pembukaan lowongan berikutnya.
+            </p>
+            <div class="pt-2">
+              <a
+                href="https://www.instagram.com/binaproject.id"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="th-btn th-btn-secondary th-btn-sm"
+              >
+                <span>Ikuti @binaproject.id</span>
+              </a>
+            </div>
+          </div>
+        )}
+
+        <!-- Filtered Empty State (R-27) -->
+        <div id="no-search-results" class="hidden bina-surface-card p-10 text-center max-w-md mx-auto mt-8 space-y-3">
+          <p class="text-base font-heading font-semibold text-[#17202A]">
+            Tidak ada posisi yang cocok
           </p>
+          <p class="text-sm font-body text-[#475569]">
+            Coba kata kunci lain atau kembalikan filter ke Semua departemen.
+          </p>
+          <div class="pt-1">
+            <button type="button" id="reset-job-filters" class="th-btn th-btn-secondary th-btn-sm">
+              Reset Filter
+            </button>
+          </div>
         </div>
-      )}
-
-      <!-- No Search Results Found Message (Hidden by default) -->
-      <div id="no-search-results" class="hidden bento-card p-10 text-center max-w-md mx-auto bg-white border border-[#E2E8F0] mt-8">
-        <p class="text-base font-heading font-bold text-[#17202A] mb-1">
-          Tidak ada posisi yang cocok
-        </p>
-        <p class="text-xs font-body text-[#64748B]">
-          Coba gunakan kata kunci pencarian lain atau pilih tab 'Semua'.
-        </p>
       </div>
+    </section>
 
+    <CultureSection />
+    <div class="bina-ambient-light">
+      <RecruitmentFlow />
+      <FaqSection />
     </div>
-  </section>
-
-  <!-- =========================================================================
-       CULTURE & LIFE AT BINA PROJECT
-       ========================================================================= -->
-  <CultureSection />
-
-
-
-  <!-- =========================================================================
-       FAQ SECTION
-       ========================================================================= -->
-  <FaqSection />
+  </main>
 
   <Footer />
 </CareerLayout>
 
+<style>
+  .dept-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    min-height: 44px;
+    border-radius: 9999px;
+    font-family: var(--font-heading);
+    font-size: 13.5px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(16px) saturate(165%);
+    backdrop-filter: blur(16px) saturate(165%);
+    color: #334155;
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 4px 14px -4px rgba(13, 25, 43, 0.08),
+      0 0 0 1px rgba(34, 65, 109, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .dept-filter-btn:hover {
+    border-color: rgba(132, 172, 223, 0.72);
+    color: #22416D;
+    background: rgba(239, 246, 255, 0.9);
+    transform: translateY(-1px);
+  }
+
+  .dept-filter-btn[data-active='true'] {
+    background: linear-gradient(180deg, rgba(52, 95, 153, 0.94) 0%, rgba(34, 65, 109, 0.96) 100%);
+    border-color: rgba(132, 172, 223, 0.5);
+    color: #FFFFFF;
+    box-shadow:
+      0 8px 20px -6px rgba(34, 65, 109, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  }
+
+  .dept-count {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 9999px;
+    background: rgba(34, 65, 109, 0.08);
+    color: #334155;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dept-filter-btn[data-active='true'] .dept-count {
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+  }
+</style>
+
 <script>
-  // Dynamic Live Filtering (Department + Keyword Search)
   const filters = document.getElementById('dept-filters');
   const grid = document.getElementById('jobs-grid');
   const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
   const noResults = document.getElementById('no-search-results');
+  const resetBtn = document.getElementById('reset-job-filters');
 
   if (grid) {
     let currentDept = 'Semua';
@@ -261,14 +327,12 @@ departments.forEach((dept) => {
     const applyFilters = () => {
       const cards = grid.querySelectorAll<HTMLElement>('[data-department]');
       let visibleCount = 0;
-
-      const normalizedCurrentDept = currentDept.trim().toLowerCase();
+      const targetDept = currentDept.trim().toLowerCase();
 
       cards.forEach((card) => {
         const cardDept = (card.getAttribute('data-department') || '').trim().toLowerCase();
         const cardTitle = (card.getAttribute('data-title') || '').trim().toLowerCase();
-
-        const matchesDept = normalizedCurrentDept === 'semua' || cardDept === normalizedCurrentDept;
+        const matchesDept = targetDept === 'semua' || cardDept === targetDept;
         const matchesSearch = currentSearch === '' || cardTitle.includes(currentSearch);
 
         if (matchesDept && matchesSearch) {
@@ -284,39 +348,31 @@ departments.forEach((dept) => {
       }
     };
 
-    if (filters) {
-      const buttons = filters.querySelectorAll<HTMLButtonElement>('button[data-dept]');
-      buttons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          currentDept = btn.getAttribute('data-dept') || 'Semua';
-
-          buttons.forEach((b) => {
-            const isTarget = b === btn;
-            const badge = b.querySelector('.count-badge');
-
-            if (isTarget) {
-              b.className = 'group inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all duration-200 cursor-pointer border active-filter bg-[#22416D] text-white border-[#1E3A5F] shadow-sm shadow-[#22416D]/20';
-              if (badge) {
-                badge.className = 'count-badge px-2 py-0.5 rounded-md text-[11px] font-technical transition-colors bg-white/20 text-white';
-              }
-            } else {
-              b.className = 'group inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all duration-200 cursor-pointer border bg-white text-slate-600 border-slate-200 hover:border-[#22416D]/40 hover:text-[#22416D] hover:bg-slate-50/80 shadow-xs';
-              if (badge) {
-                badge.className = 'count-badge px-2 py-0.5 rounded-md text-[11px] font-technical transition-colors bg-slate-100 text-slate-500 group-hover:bg-[#22416D]/10 group-hover:text-[#22416D]';
-              }
-            }
-          });
-
-          applyFilters();
-        });
+    const setActiveDept = (dept: string) => {
+      currentDept = dept;
+      filters?.querySelectorAll<HTMLButtonElement>('button[data-dept]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-dept') === dept;
+        btn.setAttribute('data-active', isActive ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
-    }
+      applyFilters();
+    };
 
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        currentSearch = (e.target as HTMLInputElement).value.trim().toLowerCase();
-        applyFilters();
+    filters?.querySelectorAll<HTMLButtonElement>('button[data-dept]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActiveDept(btn.getAttribute('data-dept') || 'Semua');
       });
-    }
+    });
+
+    searchInput?.addEventListener('input', (e) => {
+      currentSearch = (e.target as HTMLInputElement).value.trim().toLowerCase();
+      applyFilters();
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      currentSearch = '';
+      if (searchInput) searchInput.value = '';
+      setActiveDept('Semua');
+    });
   }
 </script>

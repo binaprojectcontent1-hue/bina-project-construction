@@ -15,18 +15,19 @@ const {
   title,
   description = 'Bergabunglah bersama Bina Project Construction. Temukan peluang karir dan lowongan kerja terbaru di bidang rancang bangun, desain interior, dan konstruksi di Malang, Jawa Timur.',
   canonicalURL = Astro.url.href,
-  ogImage = '/og-career.png',
+  ogImage = '/assets/img/hero-career.webp',
   jsonLd,
 } = Astro.props;
 
-const fullTitle = `${title} — Karir Bina Project`;
+const fullTitle = `${title} | Karir Bina Project`;
 ---
 
 <!doctype html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#22416D" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
@@ -48,16 +49,62 @@ const fullTitle = `${title} — Karir Bina Project`;
     <!-- Self-Hosted Inter Variable Font Preload -->
     <link rel="preload" as="font" type="font/woff2" href={interLatinWoff2} crossorigin="anonymous" />
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="https://binaproject.id/favicon.svg" />
-    <link rel="icon" type="image/png" href="https://binaproject.id/favicon.png" />
+    <!-- Local Favicons -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+
+    <!-- Respect dismissed top bar before paint (prevents layout shift) -->
+    <script is:inline>
+      (function () {
+        try {
+          if (localStorage.getItem('careerTopBarHidden') === 'true') {
+            document.documentElement.classList.add('bina-topbar-hidden');
+          }
+        } catch (_) {}
+      })();
+    </script>
+
+    <!-- Fallback metric-matched font face (matches binaproject.id) -->
+    <style is:inline>
+      @font-face {
+        font-family: 'Inter-Fallback';
+        src: local('Arial'), local('Helvetica');
+        ascent-override: 90%;
+        descent-override: 22.4%;
+        line-gap-override: 0%;
+        size-adjust: 107.4%;
+      }
+      html.bina-topbar-hidden #careerTopBar {
+        display: none !important;
+      }
+    </style>
 
     <!-- JSON-LD Structured Data -->
     {jsonLd && (
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
     )}
   </head>
-  <body class="min-h-screen bg-[#F8FAFC] text-[#17202A] font-body antialiased flex flex-col selection:bg-[#22416D] selection:text-white">
+  <body class="min-h-screen bg-[#F8FAFC] text-[#17202A] font-body antialiased flex flex-col">
+    <div id="scroll-progress-bar" aria-hidden="true"></div>
     <slot />
+    <script>
+      import { initCareerMotion } from '../lib/careerMotion';
+
+      let cleanupMotion: (() => void) | null = null;
+      const bootMotion = () => {
+        if (cleanupMotion) {
+          cleanupMotion();
+          cleanupMotion = null;
+        }
+        cleanupMotion = initCareerMotion();
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootMotion, { once: true });
+      } else {
+        bootMotion();
+      }
+      document.addEventListener('astro:page-load', bootMotion);
+    </script>
   </body>
 </html>

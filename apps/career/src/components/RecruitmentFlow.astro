@@ -1,0 +1,129 @@
+---
+const steps = [
+  {
+    number: '01',
+    title: 'Seleksi Administrasi',
+    detail: 'Tinjauan awal CV, pengalaman relevan, dan kelengkapan dokumen lamaran.',
+  },
+  {
+    number: '02',
+    title: 'Portofolio / Uji Teknis',
+    detail: 'Pemeriksaan karya gambar, RAB, atau studi kasus singkat sesuai posisi.',
+  },
+  {
+    number: '03',
+    title: 'Wawancara Tim',
+    detail: 'Diskusi langsung bersama manajemen dan penanggung jawab divisi.',
+  },
+  {
+    number: '04',
+    title: 'Penawaran Kerja',
+    detail: 'Penerbitan surat penawaran. Rata-rata keseluruhan 7 sampai 14 hari kerja.',
+  },
+];
+---
+
+<section id="alur-seleksi" class="py-20 sm:py-24 scroll-mt-20" aria-labelledby="alur-heading">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12" data-reveal>
+      <div class="max-w-2xl space-y-2.5">
+        <h2 id="alur-heading" class="bina-sec-title">
+          Alur <span class="bina-sec-accent">Seleksi</span>
+        </h2>
+        <p class="bina-sec-desc">
+          Empat tahapan seleksi terstruktur dari pengiriman berkas hingga surat penawaran kerja, rata-rata selesai dalam 7 sampai 14 hari kerja.
+        </p>
+      </div>
+      <p class="text-xs font-semibold text-[#22416D] tabular-nums shrink-0">
+        Estimasi review awal: 3 sampai 5 hari kerja
+      </p>
+    </div>
+
+    <div class="relative" id="recruitment-flow">
+      <!-- Desktop horizontal drafting path SVG (drawn on scroll by GSAP ScrollTrigger) -->
+      <svg
+        class="hidden lg:block absolute top-[22px] left-0 right-0 w-full h-3 pointer-events-none"
+        viewBox="0 0 1000 12"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <line x1="0" y1="6" x2="1000" y2="6" stroke="#E2E8F0" stroke-width="2" />
+        <line
+          data-flow-line="desktop"
+          x1="0"
+          y1="6"
+          x2="1000"
+          y2="6"
+          stroke="#22416D"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        />
+      </svg>
+
+      <!-- Mobile vertical drafting path SVG -->
+      <svg
+        class="lg:hidden absolute top-2 bottom-2 left-[16px] w-3 h-[calc(100%-16px)] pointer-events-none"
+        viewBox="0 0 12 400"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <line x1="6" y1="0" x2="6" y2="400" stroke="#E2E8F0" stroke-width="2" />
+        <line
+          data-flow-line="mobile"
+          x1="6"
+          y1="0"
+          x2="6"
+          y2="400"
+          stroke="#22416D"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        />
+      </svg>
+
+      <ol class="grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-6 m-0 p-0 list-none relative z-10">
+        {steps.map((step, idx) => (
+          <li
+            class="flow-step grid grid-cols-[46px_1fr] lg:grid-cols-1 gap-4 lg:gap-5 items-start"
+            data-flow-step={idx}
+            data-reached={idx === 0 ? 'true' : 'false'}
+          >
+            <div class="flow-node w-11 h-11 rounded-full flex items-center justify-center text-xs font-semibold tabular-nums transition-colors duration-300">
+              {step.number}
+            </div>
+            <div class="space-y-1.5 pt-1 lg:pt-0">
+              <h3 class="text-base sm:text-lg font-heading font-semibold text-[#17202A] leading-snug">
+                {step.title}
+              </h3>
+              <p class="text-sm font-body text-[#475569] leading-relaxed">
+                {step.detail}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .flow-node {
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(16px) saturate(165%);
+    backdrop-filter: blur(16px) saturate(165%);
+    color: #334155;
+    border: 1.5px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+      0 6px 16px -4px rgba(13, 25, 43, 0.1),
+      0 0 0 1px rgba(34, 65, 109, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  }
+
+  .flow-step[data-reached='true'] .flow-node {
+    background: linear-gradient(180deg, rgba(52, 95, 153, 0.95) 0%, rgba(34, 65, 109, 0.96) 100%);
+    border-color: rgba(132, 172, 223, 0.58);
+    box-shadow:
+      0 8px 20px -4px rgba(34, 65, 109, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    color: #FFFFFF;
+  }
+</style>
