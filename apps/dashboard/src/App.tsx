@@ -195,7 +195,7 @@ export function App() {
           if (data?.session) {
             setSession(data.session);
           } else if (import.meta.env.DEV && typeof window !== 'undefined' && localStorage.getItem('bina_dev_session') === 'true') {
-            setSession({ user: { email: 'admin@binaproject.id' } } as any);
+            setSession({ user: { id: 'dev-admin', email: 'admin@binaproject.id' } } as any);
           } else {
             setSession(null);
           }
@@ -204,7 +204,7 @@ export function App() {
             if (newSession) {
               setSession(newSession);
             } else if (import.meta.env.DEV && typeof window !== 'undefined' && localStorage.getItem('bina_dev_session') === 'true') {
-              setSession({ user: { email: 'admin@binaproject.id' } } as any);
+              setSession({ user: { id: 'dev-admin', email: 'admin@binaproject.id' } } as any);
             } else {
               setSession(null);
             }
@@ -214,7 +214,7 @@ export function App() {
           console.warn('Supabase auth session check warning:', e);
         }
       } else if (import.meta.env.DEV && typeof window !== 'undefined' && localStorage.getItem('bina_dev_session') === 'true') {
-        setSession({ user: { email: 'admin@binaproject.id' } } as any);
+        setSession({ user: { id: 'dev-admin', email: 'admin@binaproject.id' } } as any);
       }
       setAuthChecked(true);
     }

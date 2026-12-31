@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import {
   Eye,
@@ -13,7 +14,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 
 interface LoginProps {
-  onLoginSuccess: (user: any) => void;
+  onLoginSuccess: (session: Session | null) => void;
 }
 
 export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
@@ -49,8 +50,8 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
 
       if (authError) throw authError;
 
-      if (data.user) {
-        onLoginSuccess(data.user);
+      if (data.session) {
+        onLoginSuccess(data.session);
       }
     } catch (err: any) {
       setError(err?.message || 'Login gagal. Periksa kembali email dan kata sandi Anda.');
