@@ -3,6 +3,130 @@
   background-color: var(--bina-slate-50, #F8FAFC);
   overflow-x: clip;
   position: relative;
+  isolation: isolate;
+}
+
+/* Dynamic Portfolio Thumbnail Background Stage */
+#service-sec.has-dynamic-bg {
+  background-color: #081426;
+}
+
+.svc-bg-stack {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.svc-bg-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.svc-bg-layer.is-active {
+  opacity: 1;
+  transform: scale(1.0);
+}
+
+.svc-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100% !important;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Atmospheric Bina Navy scrim balances portfolio visibility with WCAG AAA text contrast */
+.svc-bg-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 82% 68% at 50% 52%, rgba(11, 27, 51, 0.14) 0%, rgba(8, 20, 38, 0.52) 100%),
+    linear-gradient(
+      180deg,
+      rgba(8, 20, 38, 0.72) 0%,
+      rgba(11, 27, 51, 0.44) 48%,
+      rgba(8, 20, 38, 0.7) 100%
+    );
+}
+
+.svc-foreground {
+  position: relative;
+  z-index: 2;
+}
+
+/* Light typography when dark dynamic portfolio background is active */
+#service-sec.has-dynamic-bg .section-header__title {
+  color: #FFFFFF !important;
+  text-shadow: 0 4px 20px rgba(4, 10, 20, 0.55);
+}
+
+#service-sec.has-dynamic-bg .section-header__title-accent {
+  color: #84ACDF !important;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  -webkit-text-fill-color: #84ACDF !important;
+}
+
+#service-sec.has-dynamic-bg .section-header__desc {
+  color: #E2E8F0 !important;
+  text-shadow: 0 2px 10px rgba(4, 10, 20, 0.5);
+}
+
+/* Dark smoked liquid glass controls over dynamic background */
+#service-sec.has-dynamic-bg .svc-nav-btn {
+  background: rgba(11, 27, 51, 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  backdrop-filter: blur(16px) saturate(175%);
+  color: #FFFFFF;
+  border-color: rgba(132, 172, 223, 0.36);
+  box-shadow:
+    0 10px 24px -8px rgba(2, 8, 18, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+#service-sec.has-dynamic-bg .svc-nav-btn:hover {
+  background: rgba(52, 95, 153, 0.85);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+#service-sec.has-dynamic-bg .svc-nav-btn:focus-visible {
+  outline-color: #84ACDF;
+}
+
+#service-sec.has-dynamic-bg .svc-counter {
+  color: #CBD5E1;
+}
+
+#service-sec.has-dynamic-bg .svc-counter strong {
+  color: #FFFFFF;
+}
+
+#service-sec.has-dynamic-bg .svc-track {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+#service-sec.has-dynamic-bg .svc-track__fill {
+  background: #84ACDF;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-bg-layer {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 .svc-coverflow {
@@ -935,29 +1059,6 @@
 .svc-nav-btn:focus-visible {
   outline: 3px solid #22416D;
   outline-offset: 3px;
-}
-
-.svc-motion-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.svc-motion-icon--play {
-  display: none;
-}
-
-#service-sec.is-motion-paused .svc-motion-icon--pause {
-  display: none;
-}
-
-#service-sec.is-motion-paused .svc-motion-icon--play {
-  display: inline-flex;
-}
-
-#service-sec.is-motion-paused .svc-motion-btn {
-  background: #EFF6FF;
-  border-color: #22416D;
 }
 
 .svc-progress {

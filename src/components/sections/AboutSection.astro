@@ -539,7 +539,7 @@ const t = useTranslations(currentLang);
     align-items: center;
     gap: 8px;
     background: #EFF6FF;
-    color: #22416D !important;
+    color: #22416D;
     font-size: 14px;
     font-weight: 600;
     padding: 13px 24px;
@@ -550,9 +550,10 @@ const t = useTranslations(currentLang);
     transition: all 0.25s ease;
   }
 
-  .about-secondary-btn:hover {
-    background: rgba(34, 65, 109, 0.12);
-    color: #22416D !important;
+  .about-secondary-btn:hover,
+  .about-secondary-btn:focus-visible {
+    background: #22416D;
+    color: #FFFFFF !important;
     transform: translateY(-2px);
   }
 

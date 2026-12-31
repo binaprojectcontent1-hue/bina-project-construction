@@ -3,8 +3,11 @@
  * @description Single Source of Truth untuk Visi, 9 Misi Strategis, dan Nilai Inti K-P-I Bina Project.
  */
 
+export type PillarKey = 'K' | 'P' | 'I';
+
 export interface MissionItem {
   readonly number: string;
+  readonly pillar: PillarKey;
   readonly keyword: string;
   readonly keywordEn: string;
   readonly text: string;
@@ -70,6 +73,7 @@ export const CORE_VALUES_DATA = {
 export const MISSIONS_DATA: readonly MissionItem[] = [
   {
     number: '01',
+    pillar: 'K',
     keyword: 'SDM Unggul',
     keywordEn: 'Superior Talent',
     text: 'Membangun tim yang kompeten melalui pelatihan berkelanjutan dan sertifikasi keahlian demi terwujudnya SDM Unggul.',
@@ -78,6 +82,7 @@ export const MISSIONS_DATA: readonly MissionItem[] = [
   },
   {
     number: '02',
+    pillar: 'P',
     keyword: 'Kepastian Jadwal',
     keywordEn: 'Timeline Certainty',
     text: 'Menjalankan setiap proyek dengan disiplin waktu dan prosedur yang tepat mulai dari perencanaan hingga serah terima sehingga klien mendapatkan kepastian jadwal.',
@@ -86,6 +91,7 @@ export const MISSIONS_DATA: readonly MissionItem[] = [
   },
   {
     number: '03',
+    pillar: 'K',
     keyword: 'Digitalisasi Proyek',
     keywordEn: 'Digital Management',
     text: 'Memanfaatkan teknologi dan sistem manajemen proyek digital untuk memastikan setiap pekerjaan tergambar jelas sejak awal, terpantau selama proses, dan diselesaikan sesuai standar yang disepakati.',
@@ -94,6 +100,7 @@ export const MISSIONS_DATA: readonly MissionItem[] = [
   },
   {
     number: '04',
+    pillar: 'I',
     keyword: 'Etika & Amanah',
     keywordEn: 'Ethics & Trust',
     text: 'Menjalankan setiap layanan dengan mengedepankan etika dan prinsip amanah.',
@@ -102,6 +109,7 @@ export const MISSIONS_DATA: readonly MissionItem[] = [
   },
   {
     number: '05',
+    pillar: 'P',
     keyword: 'Komunikasi Terbuka',
     keywordEn: 'Transparent Communication',
     text: 'Membangun hubungan saling percaya dengan klien dan mitra melalui komunikasi yang terbuka.',
@@ -110,6 +118,7 @@ export const MISSIONS_DATA: readonly MissionItem[] = [
   },
   {
     number: '06',
+    pillar: 'I',
     keyword: 'Akuntabilitas Finansial',
     keywordEn: 'Financial Accountability',
     text: 'Mengelola anggaran setiap proyek secara akuntabel dan transparan.',
@@ -118,6 +127,7 @@ export const MISSIONS_DATA: readonly MissionItem[] = [
   },
   {
     number: '07',
+    pillar: 'K',
     keyword: 'Standar Mutu SOP',
     keywordEn: 'SOP Quality Assurance',
     text: 'Menjamin kualitas setiap pekerjaan melalui Standar Operasional Prosedur (SOP) yang jelas dan terukur.',
@@ -126,6 +136,7 @@ export const MISSIONS_DATA: readonly MissionItem[] = [
   },
   {
     number: '08',
+    pillar: 'P',
     keyword: 'Ekosistem Sejahtera',
     keywordEn: 'Worker Welfare',
     text: 'Membangun ekosistem kerja yang sejahtera melalui perlindungan kerja serta sistem penghargaan yang jelas dan terukur bagi seluruh tim yang terlibat.',
@@ -134,6 +145,7 @@ export const MISSIONS_DATA: readonly MissionItem[] = [
   },
   {
     number: '09',
+    pillar: 'I',
     keyword: 'Kemitraan Berkelanjutan',
     keywordEn: 'Sustainable Partnership',
     text: 'Menumbuhkan kemitraan yang saling menguntungkan, transparan, dan berkelanjutan bagi seluruh pemangku kepentingan.',

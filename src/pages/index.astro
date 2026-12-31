@@ -15,7 +15,8 @@ import FaqSection from '@components/sections/FaqSection.astro';
 import { getAllProjects } from '@lib/portfolioService';
 import heroImage1 from '@assets/images/hero/hero-image1.webp';
 
-const projects = (await getAllProjects()).slice(0, 8);
+const allProjects = await getAllProjects();
+const projects = allProjects.slice(0, 8);
 ---
 
 <BaseLayout preloadImage={heroImage1.src} showAnnouncement={true}>
@@ -23,7 +24,7 @@ const projects = (await getAllProjects()).slice(0, 8);
   <HeroSection />
   <TextTickerRibbon variant="dark" speed={36} />
   <AboutSection />
-  <ServicesSection />
+  <ServicesSection projects={allProjects} />
   <ProjectSliderSection projects={projects} />
   <CounterSection />
   <WhyChooseBinaSection />

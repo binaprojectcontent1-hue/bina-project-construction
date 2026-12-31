@@ -64,7 +64,7 @@ const supportingStats: SupportingStat[] = [
 ];
 ---
 
-<section class="milestones-ledger-sec space" id="milestones-sec" aria-labelledby="milestones-heading">
+<section class="milestones-ledger-sec bina-ambient-dark space" id="milestones-sec" aria-labelledby="milestones-heading">
   <div class="container">
     <div class="milestones-split">
       <!-- Left Editorial Column -->
@@ -752,11 +752,30 @@ const supportingStats: SupportingStat[] = [
 
       const counters = Array.from(section.querySelectorAll<HTMLElement>('.counter-number'));
       const motionBtn = section.querySelector<HTMLButtonElement>('[data-milestones-motion-toggle]');
+      const bpStage = section.querySelector<HTMLElement>('.milestones-bp-stage');
+      const webglMount = section.querySelector<HTMLElement>('[data-milestones-webgl-mount]');
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isDesktop = window.matchMedia('(min-width: 992px)').matches;
       const isBot = /Lighthouse|Googlebot|HeadlessChrome|bot|crawl/i.test(navigator.userAgent);
+
+      let sceneController: { setProgress: (p: number) => void; setPaused: (p: boolean) => void; destroy: () => void } | null = null;
+      let loadingScene = false;
+
+      const computeScrollProgress = () => {
+        const rect = section.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        const total = vh * 0.9 + rect.height * 0.6;
+        return Math.max(0.12, Math.min(1, (vh - rect.top) / Math.max(total, 1)));
+      };
+
+      const onSceneScroll = () => {
+        if (!sceneController) return;
+        sceneController.setProgress(computeScrollProgress());
+      };
 
       const setMotionPaused = (paused: boolean) => {
         section.classList.toggle('is-motion-paused', paused);
+        sceneController?.setPaused(paused);
         if (motionBtn) {
           motionBtn.setAttribute('aria-pressed', String(paused));
           const label = paused
@@ -765,6 +784,40 @@ const supportingStats: SupportingStat[] = [
           motionBtn.setAttribute('aria-label', label);
         }
       };
+
+      // Lazy-mount panoramic Three.js wireframe complex on desktop non-reduced motion
+      if (isDesktop && !prefersReduced && bpStage && webglMount && 'IntersectionObserver' in window) {
+        const sceneIO = new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((e) => e.isIntersecting) || loadingScene || sceneController) return;
+            loadingScene = true;
+            sceneIO.disconnect();
+
+            import('@lib/milestonesScene')
+              .then(({ mountMilestonesScene }) => {
+                const mounted = mountMilestonesScene(webglMount, {
+                  initialProgress: computeScrollProgress(),
+                  onFallback: () => {
+                    bpStage.setAttribute('data-bp-mode', 'svg');
+                    sceneController?.destroy();
+                    sceneController = null;
+                  },
+                });
+                if (mounted) {
+                  sceneController = mounted;
+                  sceneController.setPaused(section.classList.contains('is-motion-paused'));
+                  bpStage.setAttribute('data-bp-mode', 'webgl');
+                  window.addEventListener('scroll', onSceneScroll, { passive: true });
+                }
+              })
+              .catch(() => {
+                bpStage.setAttribute('data-bp-mode', 'svg');
+              });
+          },
+          { rootMargin: '450px 0px' }
+        );
+        sceneIO.observe(section);
+      }
 
       setMotionPaused(prefersReduced);
 

@@ -19,30 +19,36 @@ const pauseLabel = isEn
 const playLabel = isEn
   ? 'Play architectural diagram animation'
   : 'Putar animasi diagram arsitektur';
+
+const dragHint = isEn ? 'Drag to rotate 3D' : 'Geser untuk memutar 3D';
 ---
 
-<div class="milestones-bp-stage">
+<div class="milestones-bp-stage" data-bp-mode="svg">
   <div class="milestones-bp-bar">
     <span class="milestones-bp-caption">{caption}</span>
-    <button
-      type="button"
-      class="milestones-bp-toggle"
-      data-milestones-motion-toggle
-      aria-pressed="false"
-      aria-label={pauseLabel}
-      data-label-pause={pauseLabel}
-      data-label-play={playLabel}
-    >
-      <span class="bp-toggle-icon bp-toggle-icon--pause" aria-hidden="true">
-        <Icon name="solar:pause-linear" width="16" height="16" />
-      </span>
-      <span class="bp-toggle-icon bp-toggle-icon--play" aria-hidden="true">
-        <Icon name="solar:play-linear" width="16" height="16" />
-      </span>
-    </button>
+    <div class="milestones-bp-controls">
+      <span class="milestones-bp-hint" data-bp-drag-hint>{dragHint}</span>
+      <button
+        type="button"
+        class="milestones-bp-toggle"
+        data-milestones-motion-toggle
+        aria-pressed="false"
+        aria-label={pauseLabel}
+        data-label-pause={pauseLabel}
+        data-label-play={playLabel}
+      >
+        <span class="bp-toggle-icon bp-toggle-icon--pause" aria-hidden="true">
+          <Icon name="solar:pause-linear" width="16" height="16" />
+        </span>
+        <span class="bp-toggle-icon bp-toggle-icon--play" aria-hidden="true">
+          <Icon name="solar:play-linear" width="16" height="16" />
+        </span>
+      </button>
+    </div>
   </div>
 
   <div class="milestones-bp-canvas">
+    <div class="milestones-bp-webgl" data-milestones-webgl-mount></div>
     <svg
       class="milestones-bp-svg"
       viewBox="0 0 1040 118"
@@ -233,8 +239,70 @@ const playLabel = isEn
   }
 
   .milestones-bp-canvas {
+    position: relative;
     width: 100%;
     overflow: hidden;
+    border-radius: 22px;
+    background: rgba(11, 27, 51, 0.56);
+    -webkit-backdrop-filter: blur(22px) saturate(175%);
+    backdrop-filter: blur(22px) saturate(175%);
+    border: 1px solid rgba(132, 172, 223, 0.28);
+    box-shadow:
+      0 20px 46px -14px rgba(2, 8, 18, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 rgba(8, 20, 38, 0.42);
+    padding: 8px;
+  }
+
+  .milestones-bp-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .milestones-bp-hint {
+    display: none;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #CBD5E1;
+    background: rgba(8, 20, 38, 0.62);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .milestones-bp-webgl {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: none;
+  }
+
+  .milestones-bp-stage[data-bp-mode='webgl'] .milestones-bp-canvas {
+    height: clamp(240px, 24vw, 320px);
+    padding: 0;
+  }
+
+  .milestones-bp-stage[data-bp-mode='webgl'] .milestones-bp-webgl {
+    display: block;
+  }
+
+  .milestones-bp-stage[data-bp-mode='webgl'] .milestones-bp-svg {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .milestones-bp-stage[data-bp-mode='webgl'] .milestones-bp-hint {
+    display: inline-flex;
+  }
+
+  @media (max-width: 991px) {
+    .milestones-bp-webgl,
+    .milestones-bp-hint {
+      display: none !important;
+    }
   }
 
   .milestones-bp-svg {

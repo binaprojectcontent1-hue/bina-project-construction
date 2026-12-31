@@ -1,14 +1,29 @@
 ---
-// Services Section: Bina Project 3D Architectural Coverflow
+// Services Section: Bina Project 3D Architectural Coverflow with Dynamic Portfolio Backgrounds
 import SectionHeader from '@components/SectionHeader.astro';
 import ServiceBlueprintIcon, { type ServiceBlueprintKey } from '@components/ServiceBlueprintIcon.astro';
 import { Icon } from 'astro-icon/components';
 import { getLangFromUrl, useTranslations } from '@i18n/utils';
+import { getAllProjects } from '@lib/portfolioService';
+import { getMediaUrl } from '@lib/cdn';
+import type { Project } from '@types';
 import '@styles/services-coverflow.css';
+
+interface Props {
+  projects?: Project[];
+}
 
 const currentLang = getLangFromUrl(Astro.url);
 const isEn = currentLang === 'en';
 const t = useTranslations(currentLang);
+
+const rawProjects = Astro.props.projects ?? (await getAllProjects());
+const validProjects = rawProjects
+  .map((p) => ({
+    slug: p.slug,
+    coverUrl: getMediaUrl(p.cover_image) || '',
+  }))
+  .filter((p) => Boolean(p.slug && p.coverUrl));
 
 type ToneKey = 'navy' | 'steel' | 'midnight' | 'prussian' | 'slate';
 
@@ -126,6 +141,48 @@ const services: ServiceCardItem[] = [
 
 const totalServices = services.length;
 
+// Map each service card to a real published portfolio thumbnail (avoids repeating the previous slide)
+const servicePreferredSlugs: Record<ServiceBlueprintKey, string[]> = {
+  planning: ['pembangunan-gedung-sekolah-tahap-1-di-pasuruan', 'renovasi-rumah-bpk-mrd-di-surabaya'],
+  siteplan: ['renovasi-fasad-gedung-universitas-malang', 'pembangunan-gedung-sekolah-tahap-1-di-pasuruan'],
+  rab: ['renovasi-rumah-bpk-mrd-di-surabaya', 'interior-kitchen-set-bpk-irf-di-surabaya'],
+  geoelectric: ['renovasi-rumah-tinggal-bpk-an-di-batu', 'maintenance-rumah-villa-di-pandaan'],
+  structure: ['renovasi-aula-kantor-bea-cukai-di-pasuruan', 'pembangunan-gedung-sekolah-tahap-1-di-pasuruan'],
+  renovation: ['renovasi-kantor-software-house-di-malang', 'renovasi-rumah-tinggal-bpk-an-di-batu'],
+  development: ['pembangunan-gedung-sekolah-tahap-1-di-pasuruan', 'renovasi-rumah-bpk-mrd-di-surabaya'],
+  leakage: ['maintenance-rumah-villa-di-pandaan', 'renovasi-rumah-tinggal-bpk-an-di-batu'],
+  waterproofing: ['renovasi-rumah-bpk-mrd-di-surabaya', 'maintenance-rumah-villa-di-pandaan'],
+  permitting: ['interior-kantor-bea-cukai-di-labuan-bajo', 'renovasi-aula-kantor-bea-cukai-di-pasuruan'],
+  maket: ['interior-boutique-store-di-pasuruan', 'interior-rumah-bpk-hnn-di-sidoarjo'],
+};
+
+const serviceBgList: typeof validProjects = [];
+if (validProjects.length > 0) {
+  services.forEach((svc, idx) => {
+    const prevSlug = serviceBgList[idx - 1]?.slug;
+    const preferred = servicePreferredSlugs[svc.blueprint] || [];
+    let picked = preferred
+      .map((slug) => validProjects.find((p) => p.slug === slug))
+      .find((p) => p && p.slug !== prevSlug);
+
+    if (!picked) {
+      for (let stepOffset = 0; stepOffset < validProjects.length; stepOffset++) {
+        const candidate = validProjects[(idx + stepOffset) % validProjects.length];
+        if (candidate && (candidate.slug !== prevSlug || validProjects.length === 1)) {
+          picked = candidate;
+          break;
+        }
+      }
+    }
+    serviceBgList.push(picked || validProjects[0]);
+  });
+}
+
+// Deduplicate background DOM layers while preserving slug lookup
+const uniqueBgLayers = Array.from(new Map(serviceBgList.map((p) => [p.slug, p])).values());
+const hasDynamicBg = uniqueBgLayers.length > 0;
+const initialBg = serviceBgList[0] ?? null;
+
 function getSignedOffset(index: number, active: number, total: number): number {
   let diff = index - active;
   const half = Math.floor(total / 2);
@@ -144,12 +201,34 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
 ---
 
 <section
-  class="service-area space"
+  class={`service-area space ${hasDynamicBg ? 'has-dynamic-bg' : ''}`}
   id="service-sec"
   aria-roledescription="carousel"
   aria-label={t('servicesSection.title')}
 >
-  <div class="container">
+  {hasDynamicBg && (
+    <div class="svc-bg-stack" aria-hidden="true">
+      {uniqueBgLayers.map((proj, i) => (
+        <div
+          class={`svc-bg-layer ${proj.slug === initialBg?.slug ? 'is-active' : ''}`}
+          data-bg-layer={proj.slug}
+        >
+          <img
+            src={proj.coverUrl}
+            alt=""
+            width="1600"
+            height="900"
+            loading={i === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+            class="svc-bg-img"
+          />
+        </div>
+      ))}
+      <div class="svc-bg-scrim"></div>
+    </div>
+  )}
+
+  <div class="container svc-foreground">
     <div class="row">
       <div class="col-lg-8 offset-lg-2">
         <SectionHeader
@@ -158,6 +237,7 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
           title={t('servicesSection.title')}
           description={t('servicesSection.desc')}
           align="center"
+          variant={hasDynamicBg ? 'dark' : 'light'}
         />
       </div>
     </div>
@@ -182,6 +262,7 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
               data-index={idx}
               data-offset={slot}
               data-signed={signed}
+              data-bg-slug={serviceBgList[idx]?.slug || ''}
               role="group"
               aria-roledescription="slide"
               aria-label={`${item.num} / ${totalServices}: ${item.title}`}
@@ -251,23 +332,6 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
         >
           <Icon name="solar:alt-arrow-right-linear" width="20" height="20" aria-hidden="true" />
         </button>
-
-        <button
-          type="button"
-          class="svc-nav-btn svc-motion-btn"
-          data-svc-motion-toggle
-          aria-pressed="false"
-          aria-label={isEn ? 'Pause icon animations' : 'Jeda animasi ikon'}
-          data-label-pause={isEn ? 'Pause icon animations' : 'Jeda animasi ikon'}
-          data-label-play={isEn ? 'Play icon animations' : 'Putar animasi ikon'}
-        >
-          <span class="svc-motion-icon svc-motion-icon--pause" aria-hidden="true">
-            <Icon name="solar:pause-linear" width="18" height="18" />
-          </span>
-          <span class="svc-motion-icon svc-motion-icon--play" aria-hidden="true">
-            <Icon name="solar:play-linear" width="18" height="18" />
-          </span>
-        </button>
       </div>
     </div>
   </div>
@@ -285,9 +349,34 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
       const cards = Array.from(section.querySelectorAll<HTMLElement>('.svc-card'));
       const prevBtn = section.querySelector<HTMLButtonElement>('[data-svc-prev]');
       const nextBtn = section.querySelector<HTMLButtonElement>('[data-svc-next]');
-      const motionBtn = section.querySelector<HTMLButtonElement>('[data-svc-motion-toggle]');
       const currentEl = section.querySelector<HTMLElement>('[data-svc-current]');
       const fillEl = section.querySelector<HTMLElement>('[data-svc-fill]');
+      const bgLayers = Array.from(section.querySelectorAll<HTMLElement>('[data-bg-layer]'));
+
+      const syncDynamicBackground = () => {
+        if (bgLayers.length === 0) return;
+        const activeCard = cards[activeIndex];
+        const targetSlug = activeCard?.getAttribute('data-bg-slug') || '';
+        const targetLayer = bgLayers.find((layer) => layer.dataset.bgLayer === targetSlug) || bgLayers[0];
+
+        // Eagerly warm immediate neighbor slide backgrounds for instant crossfade
+        const neighborIndices = [
+          (activeIndex + 1) % cards.length,
+          (activeIndex - 1 + cards.length) % cards.length,
+        ];
+        const warmSlugs = new Set(
+          [targetSlug, ...neighborIndices.map((i) => cards[i]?.getAttribute('data-bg-slug') || '')].filter(Boolean)
+        );
+
+        bgLayers.forEach((layer) => {
+          const isMatch = layer === targetLayer;
+          layer.classList.toggle('is-active', isMatch);
+          if (warmSlugs.has(layer.dataset.bgLayer || '')) {
+            const img = layer.querySelector<HTMLImageElement>('img');
+            if (img && img.loading === 'lazy') img.loading = 'eager';
+          }
+        });
+      };
 
       if (!coverflow || !stage || cards.length === 0) return;
 
@@ -314,27 +403,9 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
         cards.forEach(resetCardTilt);
       };
 
-      const setMotionPaused = (paused: boolean) => {
-        section.classList.toggle('is-motion-paused', paused);
-        if (motionBtn) {
-          motionBtn.setAttribute('aria-pressed', String(paused));
-          const label = paused
-            ? motionBtn.getAttribute('data-label-play') || 'Play icon animations'
-            : motionBtn.getAttribute('data-label-pause') || 'Pause icon animations';
-          motionBtn.setAttribute('aria-label', label);
-        }
-        if (paused) {
-          resetAllTilts();
-        }
-      };
-
       const prefersReducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
-      setMotionPaused(prefersReducedQuery.matches);
-
-      motionBtn?.addEventListener('click', () => {
-        setMotionPaused(!section.classList.contains('is-motion-paused'));
-      });
+      section.classList.toggle('is-motion-paused', prefersReducedQuery.matches);
 
       let hasFannedOut = false;
       const syncInitialViewport = () => {
@@ -450,6 +521,7 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
           const ratio = (activeIndex + 1) / total;
           fillEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
         }
+        syncDynamicBackground();
       };
 
       const goTo = (targetIndex: number) => {

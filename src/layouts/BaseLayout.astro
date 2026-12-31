@@ -13,6 +13,7 @@ import '@fontsource-variable/inter/wght.css';
 import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '@styles/global.css';
 import '@styles/buttons-hover.css';
+import '@styles/liquid-glass.css';
 
 const siteConfig = await getSiteSettings();
 const announcement = await getAnnouncement();
@@ -883,5 +884,25 @@ const connectedSchemaGraph = {
         color: #FFFFFF;
       }
     </style>
+
+    <script>
+      import { initLiquidGlassEngine } from '@lib/liquidGlassEngine';
+
+      let cleanupGlass: (() => void) | null = null;
+      const bootGlass = () => {
+        if (cleanupGlass) {
+          cleanupGlass();
+          cleanupGlass = null;
+        }
+        cleanupGlass = initLiquidGlassEngine();
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootGlass, { once: true });
+      } else {
+        bootGlass();
+      }
+      document.addEventListener('astro:page-load', bootGlass);
+    </script>
   </body>
 </html>

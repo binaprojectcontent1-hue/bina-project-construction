@@ -1,443 +1,720 @@
 ---
 /**
  * @file VisionMissionSection.astro
- * @description Bulletproof, strictly borderless architectural layout for Visi, 9 Misi, and Nilai K-P-I.
- * Strictly uses #22416D (Bina Navy), Bootstrap grid resilience, zero strokes/outlines,
- * and complete elimination of inline styles in compliance with PageSpeed and SEO best practices.
+ * @description Swiss Broadsheet editorial layout for Visi, Nilai Inti K-P-I, and 9 Misi.
+ * Zero cards, zero filter pills, zero vanity counters, zero blueprint grid gimmicks.
+ * Uses 100% real Bina Project photography with a sticky crossfading preview plate.
  */
 
-import SectionHeader from '@components/SectionHeader.astro';
-import { Icon } from 'astro-icon/components';
+import { Image } from 'astro:assets';
 import { getLangFromUrl } from '@i18n/utils';
 import { VISION_DATA, CORE_VALUES_DATA, MISSIONS_DATA } from '@data/visionMission';
 
+import photoIdentity from '@assets/images/normal/about_3.jpg';
+import photoResidential from '@assets/images/hero/hero-image2.webp';
+import photoSchool from '@assets/images/hero/hero-image1.webp';
+import photoClinic from '@assets/images/normal/about_1.jpg';
+import photoKitchen from '@assets/images/hero/hero-image4.webp';
+
 const currentLang = getLangFromUrl(Astro.url);
 const isEn = currentLang === 'en';
+
+const plates = [
+  {
+    id: 'identity',
+    index: '01 / 05',
+    src: photoIdentity,
+    alt: isEn ? 'Official Bina Project Interior & Construction signage' : 'Plang identitas resmi Bina Project Interior & Construction',
+    caption: isEn ? 'Bina Project Studio Identity' : 'Identitas Resmi Bina Project',
+    sub: isEn ? 'Official contract & integrity standard' : 'Komitmen layanan resmi & transparan',
+    pos: 'center center',
+  },
+  {
+    id: 'residential',
+    index: '02 / 05',
+    src: photoResidential,
+    alt: isEn ? 'Modern two-story residential facade by Bina Project' : 'Fasad hunian modern 2 lantai karya Bina Project',
+    caption: isEn ? 'Modern Residential Facade' : 'Fasad Hunian Modern',
+    sub: isEn ? 'Architectural planning & house build' : 'Perencanaan & konstruksi rumah tinggal',
+    pos: 'right center',
+  },
+  {
+    id: 'school',
+    index: '03 / 05',
+    src: photoSchool,
+    alt: isEn ? 'SD Islam Nur Multazam school building project by Bina Project' : 'Proyek gedung sekolah SD Islam Nur Multazam oleh Bina Project',
+    caption: 'SD Islam Nur Multazam',
+    sub: isEn ? 'Educational building construction' : 'Konstruksi bangunan pendidikan',
+    pos: 'center center',
+  },
+  {
+    id: 'clinic',
+    index: '04 / 05',
+    src: photoClinic,
+    alt: isEn ? 'Klinik Multazam interior reception by Bina Project' : 'Interior resepsionis Klinik Multazam oleh Bina Project',
+    caption: 'Interior Klinik Multazam',
+    sub: isEn ? 'Commercial reception & wood slat finish' : 'Interior komersial & panel kayu',
+    pos: 'center center',
+  },
+  {
+    id: 'kitchen',
+    index: '05 / 05',
+    src: photoKitchen,
+    alt: isEn ? 'Custom kitchen set interior with fluted panels by Bina Project' : 'Interior kitchen set custom dengan panel kayu fluted karya Bina Project',
+    caption: isEn ? 'Custom Kitchen Set Interior' : 'Interior Kitchen Set Custom',
+    sub: isEn ? 'Custom cabinetry & fluted wood finish' : 'Fabrikasi kabinet & panel fluted',
+    pos: 'center center',
+  },
+] as const;
+
+const pillarPlateMap: Record<string, string> = {
+  K: 'residential',
+  P: 'school',
+  I: 'identity',
+};
+
+const missionPlateMap: Record<string, string> = {
+  '01': 'residential',
+  '02': 'school',
+  '03': 'kitchen',
+  '04': 'identity',
+  '05': 'clinic',
+  '06': 'kitchen',
+  '07': 'school',
+  '08': 'clinic',
+  '09': 'identity',
+};
+
+const pillarTitles: Record<string, string> = Object.fromEntries(
+  CORE_VALUES_DATA.items.map((item) => [item.letter, isEn ? item.titleEn : item.title])
+);
+
+const mobilePlates = [plates[0], plates[1], plates[2]];
 ---
 
-<section class="vm-section space" id="visi-misi">
-  <div class="container vm-container">
-    
-    <!-- Section Header -->
-    <div class="row justify-content-center">
-      <div class="col-xl-8 col-lg-9 text-center mb-40">
-        <SectionHeader
-          badge={isEn ? "Vision, Mission & Core Values" : "Visi, Misi & Nilai Inti"}
-          badgeIcon="solar:compass-bold"
-          title={isEn ? "Our Principles &" : "Fondasi Prinsip &"}
-          titleAccent={isEn ? "Commitment" : "Komitmen Kami"}
-          description={isEn 
-            ? "Defining our direction, standards of work, and dedication to building spaces that ensure safety and client satisfaction."
-            : "Arah langkah, standar kerja terukur, dan dedikasi kami dalam membangun ruang yang aman dan memuaskan bagi setiap klien."}
-          align="center"
-        />
-      </div>
-    </div>
-
-    <!-- 1. Visi Perusahaan (Full-Width Architectural Focus Banner - Solid Bina Navy, Zero Borders) -->
-    <div class="vm-visi-card mb-40">
-      <div class="d-flex align-items-center justify-content-between">
-        <span class="vm-visi-eyebrow">
-          {isEn ? "Company Vision" : "Visi Perusahaan"}
-        </span>
-        <span class="vm-visi-icon-badge">
-          <Icon name="solar:flag-2-bold" width="18" height="18" />
-        </span>
-      </div>
-
-      <!-- Native paragraph to eliminate global blockquote borders -->
-      <p class="vm-visi-text">
-        “{isEn ? VISION_DATA.textEn : VISION_DATA.text}”
+<section class="bs-section space" id="visi-misi" aria-labelledby="bs-heading">
+  <div class="container bs-container">
+    <!-- Top Masthead Datum (plain typographic metadata, zero pill badges) -->
+    <div class="bs-masthead">
+      <h2 id="bs-heading" class="bs-heading">
+        {isEn ? 'Our Principles & Commitment' : 'Fondasi Prinsip & Komitmen Kami'}
+      </h2>
+      <p class="bs-masthead-meta">
+        {isEn ? 'Vision, K-P-I & Operational Standard' : 'Visi, Nilai K-P-I & Standar Kerja'}
       </p>
-
-      <div class="vm-visi-footer">
-        <span class="vm-visi-tagline">
-          {isEn ? VISION_DATA.taglineEn : VISION_DATA.tagline}
-        </span>
-      </div>
     </div>
 
-    <!-- 2. 9 Misi Strategis (Bootstrap 3-Column Grid, Borderless Cards) -->
-    <div class="vm-mission-block mb-50">
-      <div class="mb-25">
-        <h3 class="vm-mission-title mb-1">
-          {isEn ? "9 Strategic Missions" : "9 Misi Strategis"}
-        </h3>
-        <p class="vm-mission-subtitle mb-0">
-          {isEn 
-            ? "Our actionable operational roadmap to deliver consistent quality, schedule discipline, and transparency."
-            : "Langkah operasional nyata yang kami jalankan demi menjamin mutu, disiplin waktu, dan transparansi."}
-        </p>
-      </div>
+    <!-- 1. Open Monumental Visi Statement (no box, no card, no dark banner) -->
+    <div class="bs-vision-band">
+      <p class="bs-vision-kicker">
+        {isEn ? 'Company Vision' : 'Visi Perusahaan'}
+      </p>
+      <p class="bs-vision-statement">
+        "{isEn ? VISION_DATA.textEn : VISION_DATA.text}"
+      </p>
+      <p class="bs-vision-tagline">
+        {isEn ? VISION_DATA.taglineEn : VISION_DATA.tagline}
+      </p>
+    </div>
 
-      <!-- Bootstrap Row for guaranteed 3x3 layout -->
-      <div class="row g-3">
-        {MISSIONS_DATA.map((item) => (
-          <div class="col-lg-4 col-md-6 col-12">
-            <div class="vm-mission-card">
-              <div class="d-flex align-items-center justify-content-between mb-10">
-                <span class="vm-mission-num">
-                  {item.number}
-                </span>
-                <span class="vm-mission-icon">
-                  <Icon name={item.icon} width="18" height="18" />
-                </span>
-              </div>
-              <h4 class="vm-mission-keyword mb-1">
-                {isEn ? item.keywordEn : item.keyword}
-              </h4>
-              <p class="vm-mission-desc mb-0">
-                {isEn ? item.textEn : item.text}
-              </p>
-            </div>
+    <!-- Mobile Horizontal Scroll-Snap Real Photography Strip (< 992px) -->
+    <div class="bs-mobile-strip d-lg-none" aria-label={isEn ? 'Selected Bina Project works' : 'Dokumentasi karya Bina Project'}>
+      {mobilePlates.map((plate) => (
+        <figure class="bs-mobile-figure">
+          <div class="bs-mobile-img-wrap">
+            <Image
+              src={plate.src}
+              alt={plate.alt}
+              width={640}
+              height={480}
+              loading="lazy"
+              decoding="async"
+              class="bs-plate-img"
+              style={`object-position: ${plate.pos};`}
+            />
           </div>
-        ))}
-      </div>
+          <figcaption class="bs-plate-caption">
+            <span class="bs-caption-title">{plate.caption}</span>
+            <span class="bs-caption-sub">{plate.sub}</span>
+          </figcaption>
+        </figure>
+      ))}
     </div>
 
-    <!-- 3. Nilai Inti "K-P-I" (3 Bootstrap Columns, Borderless Cards - Placed below Misi) -->
-    <div class="vm-kpi-block">
-      <div class="d-flex flex-column mb-25">
-        <h3 class="vm-kpi-title mb-1">
-          {isEn ? "Our Work Culture: K-P-I" : "Nilai Perusahaan"}
-        </h3>
-        <p class="vm-kpi-quote mb-0 text-start">
-          {isEn ? CORE_VALUES_DATA.quoteEn : CORE_VALUES_DATA.quote}
-        </p>
-      </div>
+    <!-- 2. Open 3-Column K-P-I Band (hairline vertical dividers, zero cards) -->
+    <div class="bs-kpi-band" role="group" aria-label={isEn ? 'K-P-I Core Values' : 'Nilai Perusahaan K-P-I'}>
+      {CORE_VALUES_DATA.items.map((val) => (
+        <button
+          type="button"
+          class="bs-kpi-col"
+          data-bs-trigger={pillarPlateMap[val.letter]}
+        >
+          <span class="bs-kpi-monogram" aria-hidden="true">{val.letter}</span>
+          <span class="bs-kpi-title">{isEn ? val.titleEn : val.title}</span>
+          <span class="bs-kpi-desc">{isEn ? val.descEn : val.desc}</span>
+        </button>
+      ))}
+    </div>
 
-      <!-- Bootstrap Row for guaranteed responsive column layout -->
-      <div class="row g-4">
-        {CORE_VALUES_DATA.items.map((val) => (
-          <div class="col-lg-4 col-md-6 col-12">
-            <div class="vm-kpi-card">
-              <!-- Architectural Blueprint Drafting Grid Pattern Overlay -->
-              <div class="vm-kpi-grid-pattern" aria-hidden="true"></div>
+    <!-- Quote Divider -->
+    <p class="bs-kpi-quote">
+      {isEn ? CORE_VALUES_DATA.quoteEn : CORE_VALUES_DATA.quote}
+    </p>
 
-              <!-- CAD Precision Corner Crosshairs -->
-              <div class="vm-kpi-corner-tl" aria-hidden="true"></div>
-              <div class="vm-kpi-corner-br" aria-hidden="true"></div>
+    <!-- 3. Broadsheet 9 Missions Table (8 cols) + Sticky Photo Preview Plate (4 cols) -->
+    <div class="row g-4 g-lg-5 align-items-start bs-ledger-grid">
+      <div class="col-lg-8">
+        <div class="bs-ledger-head">
+          <h3 class="bs-ledger-heading">
+            {isEn ? '9 Strategic Missions' : '9 Misi Strategis'}
+          </h3>
+          <span class="bs-ledger-hint d-none d-lg-inline">
+            {isEn ? 'Hover a row to preview project photo' : 'Arahkan kursor untuk melihat foto proyek'}
+          </span>
+        </div>
 
-              <!-- Card Header (Letter Badge on Left of Title + Decorative Icon on Right) -->
-              <div class="vm-kpi-header mb-3">
-                <div class="d-flex align-items-center gap-3">
-                  <span class="vm-kpi-char">
-                    {val.letter}
-                  </span>
-                  <h4 class="vm-kpi-card-title m-0">
-                    {isEn ? val.titleEn : val.title}
-                  </h4>
-                </div>
-                <span class="vm-kpi-icon-wrap">
-                  <Icon name={val.icon} width="20" height="20" />
+        <ol class="bs-ledger-list">
+          {MISSIONS_DATA.map((item) => (
+            <li class="bs-row-item">
+              <button
+                type="button"
+                class="bs-mission-row"
+                data-bs-trigger={missionPlateMap[item.number] || 'identity'}
+              >
+                <span class="bs-col-num">{item.number}</span>
+                <span class="bs-col-title">{isEn ? item.keywordEn : item.keyword}</span>
+                <span class="bs-col-pillar">
+                  {item.pillar} / {pillarTitles[item.pillar]}
                 </span>
-              </div>
-
-              <!-- Card Description -->
-              <div class="vm-kpi-content">
-                <p class="vm-kpi-card-desc">
-                  {isEn ? val.descEn : val.desc}
-                </p>
-              </div>
-            </div>
-          </div>
-        ))}
+                <span class="bs-col-desc">{isEn ? item.textEn : item.text}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
-    </div>
 
+      <!-- Sticky Photographic Preview Plate (Desktop >= 992px) -->
+      <aside class="col-lg-4 d-none d-lg-block bs-preview-col" aria-label={isEn ? 'Project photography preview' : 'Pratinjau foto proyek'}>
+        <figure class="bs-sticky-plate" data-bs-plate-root>
+          <div class="bs-plate-frame">
+            {plates.map((plate, idx) => (
+              <div
+                class={`bs-plate-layer ${idx === 0 ? 'is-active' : ''}`}
+                data-bs-layer={plate.id}
+                data-index={plate.index}
+                data-caption={plate.caption}
+                data-sub={plate.sub}
+              >
+                <Image
+                  src={plate.src}
+                  alt={plate.alt}
+                  width={720}
+                  height={540}
+                  loading="lazy"
+                  decoding="async"
+                  class="bs-plate-img"
+                  style={`object-position: ${plate.pos};`}
+                />
+              </div>
+            ))}
+          </div>
+
+          <figcaption class="bs-plate-caption">
+            <div class="bs-caption-top">
+              <span class="bs-caption-title" data-bs-caption>{plates[0].caption}</span>
+              <span class="bs-caption-index" data-bs-index>{plates[0].index}</span>
+            </div>
+            <span class="bs-caption-sub" data-bs-sub>{plates[0].sub}</span>
+          </figcaption>
+        </figure>
+      </aside>
+    </div>
   </div>
 </section>
 
 <style>
-  /* ========================================================
-     Strictly Borderless Architectural Design
-     Zero stroke/outline. Pure, purposeful typography.
-     ======================================================== */
-  .vm-section {
-    background: var(--bina-slate-50, #F8FAFC);
+  .bs-section {
+    background-color: #FFFFFF;
+    color: #17202A;
     position: relative;
+    overflow: clip;
+    scroll-margin-top: 88px;
   }
 
-  .vm-container {
-    max-width: 1200px;
+  .bs-container {
+    max-width: 1280px;
     margin: 0 auto;
     padding: 0 20px;
   }
 
-  .vm-visi-card {
-    background: #22416D !important;
-    border-radius: 20px;
-    border: none !important;
-    outline: none !important;
-    padding: clamp(28px, 4vw, 42px) clamp(24px, 4.5vw, 48px);
-    box-shadow: 0 10px 30px rgba(34, 65, 109, 0.12);
+  /* Masthead */
+  .bs-masthead {
     display: flex;
-    flex-direction: column;
-    gap: 14px;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px 24px;
+    padding-bottom: 16px;
+    border-bottom: 1.5px solid #22416D;
   }
 
-  .vm-visi-eyebrow {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #84ACDF;
-  }
-
-  .vm-visi-icon-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.1);
-    color: #84ACDF;
-  }
-
-  .vm-visi-text {
+  .bs-heading {
     font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
-    font-size: clamp(18px, 1.8vw, 23px);
+    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
     font-weight: 600;
-    line-height: 1.6;
-    color: #FFFFFF !important;
+    letter-spacing: -0.025em;
+    color: #17202A;
     margin: 0;
-    padding: 0;
-    border: none !important;
-    outline: none !important;
-    font-style: normal;
   }
 
-  .vm-visi-footer {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 4px;
+  .bs-masthead-meta {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: #475569;
+    margin: 0;
   }
 
-  .vm-visi-tagline {
-    font-size: 13px;
+  /* 1. Monumental Open Vision Band (Zero Box / Card) */
+  .bs-vision-band {
+    padding: clamp(32px, 4.8vw, 60px) 0;
+    border-bottom: 1px solid rgba(34, 65, 109, 0.22);
+  }
+
+  .bs-vision-kicker {
+    font-size: 0.8rem;
     font-weight: 600;
-    color: #CBD5E1;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #22416D;
+    margin: 0 0 18px;
   }
 
-  .vm-mission-title {
+  .bs-vision-statement {
     font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
-    font-size: clamp(18px, 1.6vw, 22px);
+    font-size: clamp(1.45rem, 2.7vw, 2.35rem);
     font-weight: 600;
-    color: #17202A;
+    line-height: 1.3;
+    letter-spacing: -0.028em;
+    color: #0D192B;
+    margin: 0 0 22px;
+    max-width: 34ch;
   }
 
-  .vm-mission-subtitle {
-    font-size: 14px;
-    color: #64748B;
+  .bs-vision-tagline {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #475569;
+    margin: 0;
   }
 
-  .vm-mission-card {
-    background: #FFFFFF !important;
-    border-radius: 16px;
-    border: none !important;
-    outline: none !important;
-    padding: 22px 22px;
-    box-shadow: 0 4px 16px rgba(34, 65, 109, 0.04);
-    height: 100%;
+  /* Mobile Horizontal Scroll-Snap Strip */
+  .bs-mobile-strip {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 28px 0 8px;
+    scrollbar-width: none;
+  }
+
+  .bs-mobile-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bs-mobile-figure {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+    margin: 0;
+  }
+
+  .bs-mobile-img-wrap {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #E2E8F0;
+    border-radius: 4px;
+  }
+
+  /* 2. Open 3-Column K-P-I Band */
+  .bs-kpi-band {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid rgba(34, 65, 109, 0.22);
+  }
+
+  .bs-kpi-col {
+    position: relative;
     display: flex;
     flex-direction: column;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    align-items: flex-start;
+    text-align: left;
+    gap: 8px;
+    padding: 32px 28px 34px;
+    background: transparent;
+    border: none;
+    border-right: 1px solid rgba(34, 65, 109, 0.16);
+    cursor: pointer;
+    color: inherit;
+    transition: background-color 0.25s ease;
   }
 
-  .vm-mission-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(34, 65, 109, 0.08) !important;
+  .bs-kpi-col:first-child {
+    padding-left: 0;
   }
 
-  .vm-mission-num {
+  .bs-kpi-col:last-child {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .bs-kpi-col::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #22416D;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bs-kpi-col:hover::before,
+  .bs-kpi-col:focus-visible::before,
+  .bs-kpi-col.is-active::before {
+    transform: scaleX(1);
+  }
+
+  .bs-kpi-col:hover {
+    background-color: rgba(239, 246, 255, 0.55);
+  }
+
+  .bs-kpi-col:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: -2px;
+  }
+
+  .bs-kpi-monogram {
     font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
-    font-size: 13px;
+    font-size: clamp(2.8rem, 4.4vw, 3.85rem);
     font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
     color: #22416D;
+    margin-bottom: 6px;
   }
 
-  .vm-mission-icon {
-    color: #22416D;
-    opacity: 0.7;
-  }
-
-  .vm-mission-keyword {
+  .bs-kpi-title {
     font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
-    font-size: 15px;
+    font-size: 1.15rem;
     font-weight: 600;
-    color: #17202A;
+    color: #0D192B;
   }
 
-  .vm-mission-desc {
-    font-size: 13px;
-    line-height: 1.55;
+  .bs-kpi-desc {
+    font-size: 0.92rem;
+    line-height: 1.62;
+    color: #334155;
+    max-width: 34ch;
+  }
+
+  .bs-kpi-quote {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #22416D;
+    margin: 18px 0 clamp(32px, 4.2vw, 52px);
+  }
+
+  /* 3. Broadsheet 9 Missions Table + Sticky Photo Preview */
+  .bs-ledger-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid #22416D;
+  }
+
+  .bs-ledger-heading {
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #0D192B;
+    margin: 0;
+  }
+
+  .bs-ledger-hint {
+    font-size: 0.8rem;
     color: #475569;
   }
 
-  .vm-kpi-title {
-    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
-    font-size: clamp(18px, 1.6vw, 22px);
-    font-weight: 600;
-    color: #17202A;
+  .bs-ledger-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
-  .vm-kpi-quote {
-    font-size: 14px;
-    font-weight: 600;
-    color: #22416D;
-    font-style: italic;
+  .bs-row-item {
+    border-bottom: 1px solid rgba(34, 65, 109, 0.16);
   }
 
-  /* --------------------------------------------------------
-     ARCHITECTURAL BLUEPRINT CARD (NILAI K-P-I)
-     -------------------------------------------------------- */
-  .vm-kpi-card {
+  .bs-mission-row {
     position: relative;
-    background: linear-gradient(145deg, #152742 0%, #1A3459 55%, #22416D 100%) !important;
-    border-radius: 18px;
-    border: 1px solid rgba(132, 172, 223, 0.25) !important;
-    box-shadow: 0 10px 30px rgba(18, 44, 73, 0.16);
-    padding: 26px 24px;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 42px minmax(145px, 190px) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 4px 18px;
+    padding: 20px 6px;
+    background: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease;
   }
 
-  /* Blueprint Grid Pattern */
-  .vm-kpi-grid-pattern {
+  .bs-mission-row::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: #22416D;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .bs-mission-row:hover,
+  .bs-mission-row:focus-visible,
+  .bs-mission-row.is-active {
+    transform: translateX(6px);
+    background: rgba(239, 246, 255, 0.55);
+  }
+
+  .bs-mission-row:hover::after,
+  .bs-mission-row:focus-visible::after,
+  .bs-mission-row.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .bs-mission-row:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: -2px;
+  }
+
+  .bs-col-num {
+    grid-row: 1 / span 2;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #475569;
+    font-variant-numeric: tabular-nums;
+    padding-top: 2px;
+    transition: color 0.2s ease;
+  }
+
+  .bs-mission-row:hover .bs-col-num,
+  .bs-mission-row.is-active .bs-col-num {
+    color: #22416D;
+  }
+
+  .bs-col-title {
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
+    font-size: 1rem;
+    font-weight: 600;
+    color: #0D192B;
+    line-height: 1.3;
+  }
+
+  .bs-col-pillar {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #22416D;
+  }
+
+  .bs-col-desc {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: #334155;
+  }
+
+  /* Sticky Photographic Preview Plate */
+  .bs-preview-col {
+    position: sticky;
+    top: 108px;
+  }
+
+  .bs-sticky-plate {
+    margin: 0;
+  }
+
+  .bs-plate-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #E2E8F0;
+    border-radius: 4px;
+  }
+
+  .bs-plate-layer {
     position: absolute;
     inset: 0;
+    opacity: 0;
+    transform: scale(1.03);
+    transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
     pointer-events: none;
-    z-index: 1;
-    background-image: 
-      linear-gradient(to right, rgba(132, 172, 223, 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(132, 172, 223, 0.08) 1px, transparent 1px);
-    background-size: 22px 22px;
-    opacity: 0.65;
-    mask-image: radial-gradient(circle at 50% 35%, black 45%, transparent 88%);
-    -webkit-mask-image: radial-gradient(circle at 50% 35%, black 45%, transparent 88%);
-    transition: opacity 0.3s ease;
   }
 
-  /* CAD Precision Corner Crosshairs */
-  .vm-kpi-corner-tl {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    width: 12px;
-    height: 12px;
-    border-top: 1.5px solid rgba(132, 172, 223, 0.45);
-    border-left: 1.5px solid rgba(132, 172, 223, 0.45);
-    pointer-events: none;
-    z-index: 2;
-    transition: border-color 0.3s ease, transform 0.3s ease;
+  .bs-plate-layer.is-active {
+    opacity: 1;
+    transform: scale(1);
   }
 
-  .vm-kpi-corner-br {
-    position: absolute;
-    bottom: 12px;
-    right: 12px;
-    width: 12px;
-    height: 12px;
-    border-bottom: 1.5px solid rgba(132, 172, 223, 0.45);
-    border-right: 1.5px solid rgba(132, 172, 223, 0.45);
-    pointer-events: none;
-    z-index: 2;
-    transition: border-color 0.3s ease, transform 0.3s ease;
+  .bs-plate-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
-  /* Header inside Card */
-  .vm-kpi-header {
-    position: relative;
-    z-index: 2;
+  .bs-plate-caption {
+    padding-top: 12px;
+    border-top: 1px solid rgba(34, 65, 109, 0.22);
+    margin-top: 12px;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .bs-caption-top {
+    display: flex;
+    align-items: baseline;
     justify-content: space-between;
+    gap: 12px;
   }
 
-  .vm-kpi-char {
-    width: 42px;
-    height: 42px;
-    border-radius: 11px;
-    background: #FFFFFF;
-    color: #152742;
+  .bs-caption-title {
     font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
-    font-size: 22px;
+    font-size: 0.92rem;
     font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    color: #0D192B;
+  }
+
+  .bs-caption-index {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #475569;
+    font-variant-numeric: tabular-nums;
     flex-shrink: 0;
   }
 
-  .vm-kpi-icon-wrap {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.08);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #84ACDF;
-    transition: all 0.3s ease;
-    flex-shrink: 0;
+  .bs-caption-sub {
+    font-size: 0.8rem;
+    color: #475569;
   }
 
-  /* Content inside Card */
-  .vm-kpi-content {
-    position: relative;
-    z-index: 2;
+  /* Responsive */
+  @media (max-width: 991px) {
+    .bs-kpi-band {
+      grid-template-columns: 1fr;
+    }
+
+    .bs-kpi-col {
+      padding: 22px 0;
+      border-right: none;
+      border-bottom: 1px solid rgba(34, 65, 109, 0.16);
+    }
+
+    .bs-kpi-col:last-child {
+      border-bottom: none;
+    }
   }
 
-  .vm-kpi-card-title {
-    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
-    font-size: 20px;
-    font-weight: 600;
-    color: #FFFFFF !important;
-    margin: 0;
-    letter-spacing: -0.01em;
+  @media (max-width: 767px) {
+    .bs-mission-row {
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 4px 12px;
+      padding: 18px 2px;
+    }
+
+    .bs-col-num {
+      grid-row: 1 / span 3;
+    }
+
+    .bs-col-title {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .bs-col-pillar {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .bs-col-desc {
+      grid-column: 2;
+      grid-row: 3;
+      margin-top: 4px;
+    }
   }
 
-  .vm-kpi-card-desc {
-    font-size: 13.5px;
-    line-height: 1.68;
-    color: #CBD5E1 !important;
-    margin: 0;
-  }
-
-  /* Hover Interaction */
-  .vm-kpi-card:hover {
-    transform: translateY(-5px);
-    border-color: rgba(56, 189, 248, 0.5) !important;
-    box-shadow: 0 16px 38px rgba(15, 36, 64, 0.32) !important;
-  }
-
-  .vm-kpi-card:hover .vm-kpi-grid-pattern {
-    opacity: 0.95;
-  }
-
-  .vm-kpi-card:hover .vm-kpi-corner-tl,
-  .vm-kpi-card:hover .vm-kpi-corner-br {
-    border-color: #38BDF8;
-    transform: scale(1.15);
-  }
-
-  .vm-kpi-card:hover .vm-kpi-icon-wrap {
-    background: rgba(56, 189, 248, 0.16);
-    color: #38BDF8;
-  }
-
-  /* Defend against any global theme blockquote or text borders */
-  .vm-section blockquote,
-  .vm-section p,
-  .vm-section div {
-    outline: none !important;
+  @media (prefers-reduced-motion: reduce) {
+    .bs-kpi-col::before,
+    .bs-mission-row,
+    .bs-mission-row::after,
+    .bs-plate-layer {
+      transition: none !important;
+      transform: none !important;
+    }
   }
 </style>
+
+<script>
+  function initBroadsheetPreview() {
+    const sections = document.querySelectorAll<HTMLElement>('#visi-misi');
+    sections.forEach((section) => {
+      if (section.dataset.bsInit === '1') return;
+      section.dataset.bsInit = '1';
+
+      const triggers = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-bs-trigger]'));
+      const layers = Array.from(section.querySelectorAll<HTMLElement>('[data-bs-layer]'));
+      const captionEl = section.querySelector<HTMLElement>('[data-bs-caption]');
+      const subEl = section.querySelector<HTMLElement>('[data-bs-sub]');
+      const indexEl = section.querySelector<HTMLElement>('[data-bs-index]');
+
+      const activatePlate = (id: string, activeTrigger?: HTMLButtonElement) => {
+        const target = layers.find((layer) => layer.dataset.bsLayer === id) || layers[0];
+        if (!target) return;
+
+        layers.forEach((layer) => layer.classList.toggle('is-active', layer === target));
+        if (captionEl) captionEl.textContent = target.dataset.caption || '';
+        if (subEl) subEl.textContent = target.dataset.sub || '';
+        if (indexEl) indexEl.textContent = target.dataset.index || '';
+
+        triggers.forEach((t) => t.classList.toggle('is-active', t === activeTrigger));
+      };
+
+      triggers.forEach((btn) => {
+        const plateId = btn.dataset.bsTrigger || 'identity';
+        btn.addEventListener('pointerenter', () => activatePlate(plateId, btn));
+        btn.addEventListener('focus', () => activatePlate(plateId, btn));
+        btn.addEventListener('click', () => activatePlate(plateId, btn));
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBroadsheetPreview);
+  } else {
+    initBroadsheetPreview();
+  }
+  document.addEventListener('astro:page-load', initBroadsheetPreview);
+</script>
