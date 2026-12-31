@@ -469,6 +469,7 @@ export function App() {
       case 'recruitment-jobs':
         return (
           <JobManager
+            userId={session?.user?.id}
             onNew={() => {
               setEditingJobId(undefined);
               setActiveTab('recruitment-job-edit');
@@ -484,6 +485,7 @@ export function App() {
           <JobEditor
             key={editingJobId || 'new-job'}
             jobId={editingJobId}
+            userId={session?.user?.id}
             onBack={() => {
               setEditingJobId(undefined);
               setActiveTab('recruitment-jobs');

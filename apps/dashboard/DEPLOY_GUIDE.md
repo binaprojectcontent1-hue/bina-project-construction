@@ -26,7 +26,8 @@ Di halaman pengaturan build Cloudflare Pages (atau via **Settings → Environmen
 | :--- | :--- | :--- |
 | `VITE_SUPABASE_URL` | `https://xxxx.supabase.co` | URL Project Supabase Anda |
 | `VITE_SUPABASE_ANON_KEY` | `eyJhbGci...` | Anon/Public API Key Supabase |
-| `VITE_CLOUDFLARE_DEPLOY_HOOK_URL` | `https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/...` | Hook dari project website utama |
+| `VITE_CLOUDFLARE_DEPLOY_HOOK_URL` | `https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/...` | Hook dari project website utama (`binaproject`) |
+| `VITE_CLOUDFLARE_CAREER_DEPLOY_HOOK_URL` | `https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/...` | Hook dari project portal karir (`binaproject-career`) |
 
 Klik **Save and Deploy**.
 
@@ -41,17 +42,21 @@ Klik **Save and Deploy**.
 
 ---
 
-## 4. Cara Membuat Deploy Hook untuk Website Utama
+## 4. Cara Membuat Deploy Hook untuk Website Utama & Portal Karir
 
-Agar tombol *"Publish & Deploy"* di dashboard dapat me-rebuild website utama (`binaproject.id`):
+Agar tombol *"Publish & Deploy"* dan penyimpanan lowongan kerja di dashboard dapat me-rebuild **`binaproject.id`** dan **`karir.binaproject.id`** secara terpisah:
 
-1. Masuk ke Cloudflare Dashboard → **Workers & Pages** → Pilih project website utama (`binaproject`).
-2. Masuk ke **Settings** → **Builds & deployments** → Scroll ke bawah ke bagian **Deploy hooks**.
-3. Klik **Add deploy hook**:
-   - **Hook name:** `Dashboard Publish Hook`
-   - **Branch:** `main`
-4. Copy URL yang dihasilkan (berawalan `https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/...`).
-5. Masukkan URL tersebut ke menu **Pengaturan** di `dash.binaproject.id` (atau tambahkan ke variable `VITE_CLOUDFLARE_DEPLOY_HOOK_URL`).
+1. **Website Utama (`binaproject.id`):**
+   - Masuk ke Cloudflare Dashboard → **Workers & Pages** → Pilih project website utama (`binaproject`).
+   - Masuk ke **Settings** → **Builds & deployments** → Scroll ke bagian **Deploy hooks**.
+   - Klik **Add deploy hook**:
+     - **Hook name:** `Dashboard Publish Hook`
+     - **Branch:** `main`
+   - Copy URL yang dihasilkan (berawalan `https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/...`).
+   - Masukkan URL ke menu **Pengaturan → Integrasi Teknis** di `dash.binaproject.id` (atau env `VITE_CLOUDFLARE_DEPLOY_HOOK_URL`).
+2. **Portal Karir (`karir.binaproject.id`):**
+   - Ulangi langkah yang sama pada project **`binaproject-career`** (branch `main`, nama hook mis. `Dashboard Career Publish Hook`).
+   - Masukkan URL ke kolom **Deploy Hook — Portal Karir** di menu **Pengaturan → Integrasi Teknis** di `dash.binaproject.id` (atau env `VITE_CLOUDFLARE_CAREER_DEPLOY_HOOK_URL`).
 
 ---
 

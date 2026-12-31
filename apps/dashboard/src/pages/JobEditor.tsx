@@ -5,6 +5,7 @@ import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Skeleton } from '../components/ui/skeleton';
 import { triggerCloudflareDeploy } from '../lib/cloudflare';
+import { useToast } from '../components/ui/Toast';
 
 interface CustomQuestion {
   id: string;
@@ -17,6 +18,7 @@ interface CustomQuestion {
 
 interface JobEditorProps {
   jobId?: string;
+  userId?: string;
   onBack: () => void;
   onSave: () => void;
 }
@@ -35,7 +37,8 @@ function generateSlug(title: string): string {
     .trim();
 }
 
-export function JobEditor({ jobId, onBack, onSave }: JobEditorProps) {
+export function JobEditor({ jobId, userId, onBack, onSave }: JobEditorProps) {
+  const toast = useToast();
   const isEdit = Boolean(jobId);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(isEdit);
@@ -70,7 +73,12 @@ export function JobEditor({ jobId, onBack, onSave }: JobEditorProps) {
   useEffect(() => {
     if (!isEdit || !supabase || !jobId) return;
     (async () => {
-      const { data } = await supabase.from('job_postings').select('*').eq('id', jobId).single();
+      const { data, error } = await supabase.from('job_postings').select('*').eq('id', jobId).single();
+      if (error) {
+        toast.error('Gagal Memuat Lowongan', error.message);
+        setLoading(false);
+        return;
+      }
       if (data) {
         setTitle(data.title);
         setSlug(data.slug);
@@ -148,15 +156,25 @@ export function JobEditor({ jobId, onBack, onSave }: JobEditorProps) {
     };
 
     try {
-      if (isEdit && jobId) {
-        await supabase.from('job_postings').update(payload).eq('id', jobId);
-      } else {
-        await supabase.from('job_postings').insert(payload);
+      const { error } = isEdit && jobId
+        ? await supabase.from('job_postings').update(payload).eq('id', jobId)
+        : await supabase.from('job_postings').insert(payload);
+
+      if (error) {
+        toast.error('Gagal Menyimpan Lowongan', error.message);
+        return;
       }
-      triggerCloudflareDeploy().catch(() => {});
+
+      const deployRes = await triggerCloudflareDeploy(undefined, userId, 'career');
+      if (deployRes.success) {
+        toast.success('Lowongan Tersimpan & Publikasi Dimulai', deployRes.message);
+      } else {
+        toast.error('Tersimpan di Database, Deploy Karir Gagal', deployRes.message);
+      }
       onSave();
-    } catch (err) {
+    } catch (err: any) {
       console.error('Save error:', err);
+      toast.error('Gagal Menyimpan Lowongan', err?.message || 'Terjadi kendala jaringan atau server.');
     } finally {
       setSaving(false);
     }

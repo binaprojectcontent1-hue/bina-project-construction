@@ -13,11 +13,12 @@ import {
   ExternalLink,
   RefreshCw,
   Copy,
-  Link as LinkIcon,
+  Rocket,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Skeleton } from '../components/ui/skeleton';
+import { useToast } from '../components/ui/Toast';
 import { triggerCloudflareDeploy } from '../lib/cloudflare';
 
 interface JobPosting {
@@ -35,13 +36,16 @@ interface JobPosting {
 }
 
 interface JobManagerProps {
+  userId?: string;
   onNew: () => void;
   onEdit: (id: string) => void;
 }
 
-export function JobManager({ onNew, onEdit }: JobManagerProps) {
+export function JobManager({ userId, onNew, onEdit }: JobManagerProps) {
+  const toast = useToast();
   const [jobs, setJobs] = useState<JobPosting[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deploying, setDeploying] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -58,15 +62,24 @@ export function JobManager({ onNew, onEdit }: JobManagerProps) {
     if (!supabase) return;
     if (!silent) setLoading(true);
     try {
-      const { data: jobsData } = await supabase
+      const { data: jobsData, error: jobsError } = await supabase
         .from('job_postings')
         .select('*')
         .order('created_at', { ascending: false });
 
+      if (jobsError) {
+        toast.error('Gagal Memuat Lowongan', jobsError.message);
+        return;
+      }
+
       if (jobsData) {
-        const { data: counts } = await supabase
+        const { data: counts, error: countsError } = await supabase
           .from('job_applications')
           .select('job_id');
+
+        if (countsError) {
+          console.warn('Failed to fetch applicant counts:', countsError);
+        }
 
         const countMap: Record<string, number> = {};
         counts?.forEach((c) => {
@@ -75,8 +88,9 @@ export function JobManager({ onNew, onEdit }: JobManagerProps) {
 
         setJobs(jobsData.map((j) => ({ ...j, applicant_count: countMap[j.id] || 0 })));
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to fetch jobs:', err);
+      toast.error('Gagal Memuat Lowongan', err?.message || 'Terjadi kendala saat menghubungi database.');
     } finally {
       if (!silent) setLoading(false);
     }
@@ -86,33 +100,71 @@ export function JobManager({ onNew, onEdit }: JobManagerProps) {
     fetchJobs();
   }, []);
 
+  const handleManualDeploy = async () => {
+    setDeploying(true);
+    try {
+      const res = await triggerCloudflareDeploy(undefined, userId, 'career');
+      if (res.success) {
+        toast.success('Publikasi Portal Karir Dimulai', res.message);
+      } else {
+        toast.error('Publikasi Portal Karir Gagal', res.message);
+      }
+    } finally {
+      setDeploying(false);
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (!supabase) return;
+    const prevJobs = jobs;
     // Optimistic UI update
     setJobs((prev) => prev.filter((j) => j.id !== id));
     setDeleteConfirm(null);
     try {
-      await supabase.from('job_postings').delete().eq('id', id);
-      triggerCloudflareDeploy().catch(() => {});
+      const { error } = await supabase.from('job_postings').delete().eq('id', id);
+      if (error) {
+        setJobs(prevJobs);
+        toast.error('Gagal Menghapus Lowongan', error.message);
+        return;
+      }
+      const deployRes = await triggerCloudflareDeploy(undefined, userId, 'career');
+      if (deployRes.success) {
+        toast.success('Lowongan Dihapus & Publikasi Dimulai', deployRes.message);
+      } else {
+        toast.error('Terhapus di Database, Deploy Karir Gagal', deployRes.message);
+      }
       fetchJobs(true);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to delete job:', err);
-      fetchJobs(true);
+      setJobs(prevJobs);
+      toast.error('Gagal Menghapus Lowongan', err?.message || 'Terjadi kendala saat menghapus data.');
     }
   };
 
   const handleToggleStatus = async (id: string, currentStatus: string) => {
     if (!supabase) return;
     const newStatus = currentStatus === 'published' ? 'closed' : 'published';
+    const prevJobs = jobs;
     // Optimistic instant UI update (zero layout shift or flicker)
     setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, status: newStatus } : j)));
     try {
-      await supabase.from('job_postings').update({ status: newStatus }).eq('id', id);
-      triggerCloudflareDeploy().catch(() => {});
+      const { error } = await supabase.from('job_postings').update({ status: newStatus }).eq('id', id);
+      if (error) {
+        setJobs(prevJobs);
+        toast.error('Gagal Mengubah Status', error.message);
+        return;
+      }
+      const deployRes = await triggerCloudflareDeploy(undefined, userId, 'career');
+      if (deployRes.success) {
+        toast.success('Status Diperbarui & Publikasi Dimulai', deployRes.message);
+      } else {
+        toast.error('Status Tersimpan, Deploy Karir Gagal', deployRes.message);
+      }
       fetchJobs(true);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to toggle status:', err);
-      fetchJobs(true);
+      setJobs(prevJobs);
+      toast.error('Gagal Mengubah Status', err?.message || 'Terjadi kendala saat memperbarui status.');
     }
   };
 
@@ -169,7 +221,7 @@ export function JobManager({ onNew, onEdit }: JobManagerProps) {
             Kelola lowongan pekerjaan yang tampil di karir.binaproject.id
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Button
             variant="outline"
             size="icon"
@@ -178,6 +230,21 @@ export function JobManager({ onNew, onEdit }: JobManagerProps) {
             title="Segarkan Data"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleManualDeploy}
+            disabled={deploying}
+            className="gap-1.5 font-medium text-[#1B365D] border-[#1B365D]/30 hover:bg-slate-50"
+            title="Rebuild karir.binaproject.id agar perubahan lowongan segera tampil"
+          >
+            {deploying ? (
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Rocket className="w-3.5 h-3.5" />
+            )}
+            <span>{deploying ? 'Mempublikasikan...' : 'Publikasi Karir'}</span>
           </Button>
           <Button
             size="sm"

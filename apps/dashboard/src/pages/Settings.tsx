@@ -20,6 +20,7 @@ import {
   Zap,
   Lock,
   Activity,
+  Briefcase,
 } from 'lucide-react';
 import { getStoredDeployHookUrl, setStoredDeployHookUrl, triggerCloudflareDeploy } from '../lib/cloudflare';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -45,18 +46,36 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
   // Advanced toggle
   const [showAdvanced, setShowAdvanced] = useState(false);
 
-  // Cloudflare State
+  // Cloudflare State (Main Site)
   const [hookUrl, setHookUrl] = useState('');
   const [cfSaved, setCfSaved] = useState(false);
   const [cfTesting, setCfTesting] = useState(false);
   const [cfTestResult, setCfTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [cfRateLimited, setCfRateLimited] = useState(false);
-  const [, setCfRemainingAttempts] = useState(10);
+
+  // Cloudflare State (Career Portal)
+  const [careerHookUrl, setCareerHookUrl] = useState('');
+  const [careerCfSaved, setCareerCfSaved] = useState(false);
+  const [careerCfTesting, setCareerCfTesting] = useState(false);
+  const [careerCfTestResult, setCareerCfTestResult] = useState<{ success: boolean; message: string } | null>(null);
 
   // One-click quick deploy state
   const [quickDeploying, setQuickDeploying] = useState(false);
   const [quickDeployResult, setQuickDeployResult] = useState<{ success: boolean; message: string } | null>(null);
-  const [deployRateInfo, setDeployRateInfo] = useState({ attempts: 0, remainingAttempts: 10, isBlocked: false });
+  const [quickDeployingCareer, setQuickDeployingCareer] = useState(false);
+  const [quickDeployCareerResult, setQuickDeployCareerResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [deployRateInfo, setDeployRateInfo] = useState({
+    attempts: 0,
+    maxAttempts: 60,
+    remainingAttempts: 60,
+    isBlocked: false,
+  });
+  const [careerRateInfo, setCareerRateInfo] = useState({
+    attempts: 0,
+    maxAttempts: 60,
+    remainingAttempts: 60,
+    isBlocked: false,
+  });
 
   // IndexNow & Search Engine Indexing State
   const [indexingRunning, setIndexingRunning] = useState(false);
@@ -65,24 +84,26 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
   const [indexingResult, setIndexingResult] = useState<IndexingResult | null>(null);
 
   useEffect(() => {
-    setHookUrl(getStoredDeployHookUrl());
+    setHookUrl(getStoredDeployHookUrl('main'));
+    setCareerHookUrl(getStoredDeployHookUrl('career'));
     updateUserStatus();
-  }, []);
+  }, [user?.id]);
 
-  const updateUserStatus = async () => {
-    if (!user?.id) return;
-    const status = await deployRateLimiter.getStatus(`deploy_${user.id}`);
-    setDeployRateInfo(status);
-    setCfRemainingAttempts(status.remainingAttempts);
-    setCfRateLimited(status.isBlocked);
+  const updateUserStatus = () => {
+    const userIdentifier = user?.id || 'anonymous';
+    const mainStatus = deployRateLimiter.getStatus(`deploy_main_${userIdentifier}`);
+    const careerStatus = deployRateLimiter.getStatus(`deploy_career_${userIdentifier}`);
+    setDeployRateInfo(mainStatus);
+    setCareerRateInfo(careerStatus);
+    setCfRateLimited(mainStatus.isBlocked);
   };
 
   const handleSaveCf = (e: React.FormEvent) => {
     e.preventDefault();
     const validation = validateInput(
       cloudflareDeployHookSchema,
-      { url: hookUrl },
-      'CloudflareHook'
+      { url: hookUrl.trim() },
+      'CloudflareHookMain'
     );
     
     if (!validation.success) {
@@ -90,10 +111,29 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
       return;
     }
     
-    setStoredDeployHookUrl(hookUrl);
+    setStoredDeployHookUrl(hookUrl, 'main');
     setCfSaved(true);
-    toast.success('Pengaturan Tersimpan', 'Jalur pembaruan website otomatis telah diperbarui.');
+    toast.success('Pengaturan Tersimpan', 'Jalur pembaruan Website Utama (binaproject.id) telah diperbarui.');
     setTimeout(() => setCfSaved(false), 3000);
+  };
+
+  const handleSaveCareerCf = (e: React.FormEvent) => {
+    e.preventDefault();
+    const validation = validateInput(
+      cloudflareDeployHookSchema,
+      { url: careerHookUrl.trim() },
+      'CloudflareHookCareer'
+    );
+
+    if (!validation.success) {
+      toast.error('Validasi Gagal', validation.error);
+      return;
+    }
+
+    setStoredDeployHookUrl(careerHookUrl, 'career');
+    setCareerCfSaved(true);
+    toast.success('Pengaturan Tersimpan', 'Jalur pembaruan Portal Karir (karir.binaproject.id) telah diperbarui.');
+    setTimeout(() => setCareerCfSaved(false), 3000);
   };
 
   const handleQuickDeploy = async () => {
@@ -102,29 +142,19 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
       return;
     }
 
-    const rateStatus = await deployRateLimiter.isAllowed(`deploy_${user.id}`);
-    if (!rateStatus.allowed) {
-      const resetTime = new Date(rateStatus.blockedUntil!).toLocaleString('id-ID');
-      setQuickDeployResult({ 
-        success: false, 
-        message: `Terlalu banyak permintaan pembaruan website. Silakan coba lagi setelah ${resetTime}.` 
-      });
-      return;
-    }
-
     setQuickDeploying(true);
     setQuickDeployResult(null);
     
     try {
-      const res = await triggerCloudflareDeploy(hookUrl, user.id);
+      const res = await triggerCloudflareDeploy(hookUrl, user.id, 'main');
+      updateUserStatus();
       if (res.success) {
-        const updatedStatus = await deployRateLimiter.getStatus(`deploy_${user.id}`);
-        setDeployRateInfo(updatedStatus);
-        setCfRemainingAttempts(updatedStatus.remainingAttempts);
         toast.success(
           'Permintaan Update Terkirim',
-          'Website publik sedang diperbarui dan akan aktif dalam beberapa saat.'
+          res.message
         );
+      } else {
+        toast.error('Gagal Memperbarui Website Utama', res.message);
       }
       setQuickDeployResult(res);
     } finally {
@@ -132,19 +162,63 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
     }
   };
 
+  const handleQuickDeployCareer = async () => {
+    if (!user?.id) {
+      setQuickDeployCareerResult({ success: false, message: 'User tidak terautentikasi.' });
+      return;
+    }
+
+    setQuickDeployingCareer(true);
+    setQuickDeployCareerResult(null);
+
+    try {
+      const res = await triggerCloudflareDeploy(careerHookUrl, user.id, 'career');
+      updateUserStatus();
+      if (res.success) {
+        toast.success(
+          'Permintaan Update Karir Terkirim',
+          res.message
+        );
+      } else {
+        toast.error('Gagal Memperbarui Portal Karir', res.message);
+      }
+      setQuickDeployCareerResult(res);
+    } finally {
+      setQuickDeployingCareer(false);
+    }
+  };
+
   const handleTestDeploy = async () => {
     setCfTesting(true);
     setCfTestResult(null);
     try {
-      const res = await triggerCloudflareDeploy(hookUrl);
+      const res = await triggerCloudflareDeploy(hookUrl, user?.id, 'main');
+      updateUserStatus();
       setCfTestResult(res);
       if (res.success) {
-        toast.success('Trigger Berhasil', res.message);
+        toast.success('Trigger Website Utama Terkirim', res.message);
       } else {
-        toast.error('Trigger Gagal', res.message);
+        toast.error('Trigger Website Utama Gagal', res.message);
       }
     } finally {
       setCfTesting(false);
+    }
+  };
+
+  const handleTestCareerDeploy = async () => {
+    setCareerCfTesting(true);
+    setCareerCfTestResult(null);
+    try {
+      const res = await triggerCloudflareDeploy(careerHookUrl, user?.id, 'career');
+      updateUserStatus();
+      setCareerCfTestResult(res);
+      if (res.success) {
+        toast.success('Trigger Portal Karir Terkirim', res.message);
+      } else {
+        toast.error('Trigger Portal Karir Gagal', res.message);
+      }
+    } finally {
+      setCareerCfTesting(false);
     }
   };
 
@@ -285,22 +359,40 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
                   ) : (
                     <Rocket className="w-3.5 h-3.5" />
                   )}
-                  <span>{quickDeploying ? 'Sedang Memperbarui Website...' : 'Perbarui Website Sekarang'}</span>
+                  <span>{quickDeploying ? 'Memperbarui Web Utama...' : 'Perbarui Website Utama'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleQuickDeployCareer}
+                  disabled={quickDeployingCareer || careerRateInfo.isBlocked}
+                  className={`inline-flex items-center justify-center gap-2 px-5 h-9 rounded-lg font-semibold text-xs transition-all shadow-xs cursor-pointer active:scale-95 border ${
+                    careerRateInfo.isBlocked
+                      ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed shadow-none'
+                      : 'bg-white hover:bg-slate-50 text-[#1B365D] border-[#1B365D]/30'
+                  }`}
+                >
+                  {quickDeployingCareer ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Briefcase className="w-3.5 h-3.5" />
+                  )}
+                  <span>{quickDeployingCareer ? 'Memperbarui Karir...' : 'Perbarui Portal Karir'}</span>
                 </button>
               </div>
 
               {/* Rate Limit Warning */}
-              {cfRateLimited && (
+              {(cfRateLimited || careerRateInfo.isBlocked) && (
                 <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
                   <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
                   <div>
                     <strong className="font-semibold block mb-0.5">Batas Pembaruan Sementara Tercapai</strong>
-                    Silakan tunggu beberapa saat sebelum memperbarui website kembali.
+                    Silakan tunggu beberapa saat sebelum memperbarui target yang terkunci kembali.
                   </div>
                 </div>
               )}
 
-              {/* Feedback Alert */}
+              {/* Feedback Alert (Main) */}
               {quickDeployResult && (
                 <div
                   className={`p-3 rounded-lg text-xs flex items-center gap-2.5 border animate-in fade-in-50 ${
@@ -314,11 +406,25 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
                   ) : (
                     <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
                   )}
-                  <span>
-                    {quickDeployResult.success
-                      ? 'Permintaan pembaruan terkirim! Website publik akan diperbarui dalam 30–60 detik.'
-                      : quickDeployResult.message}
-                  </span>
+                  <span>{quickDeployResult.message}</span>
+                </div>
+              )}
+
+              {/* Feedback Alert (Career) */}
+              {quickDeployCareerResult && (
+                <div
+                  className={`p-3 rounded-lg text-xs flex items-center gap-2.5 border animate-in fade-in-50 ${
+                    quickDeployCareerResult.success
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                      : 'bg-rose-50 border-rose-200 text-rose-800'
+                  }`}
+                >
+                  {quickDeployCareerResult.success ? (
+                    <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                  )}
+                  <span>{quickDeployCareerResult.message}</span>
                 </div>
               )}
             </CardContent>
@@ -491,7 +597,7 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
                   <form onSubmit={handleSaveCf} className="space-y-3">
                     <div className="space-y-1">
                       <label className="text-xs font-semibold text-slate-700">
-                        Tautan Integrasi Pembaruan Website
+                        Deploy Hook — Website Utama (binaproject.id)
                       </label>
                       <Input
                         type="url"
@@ -514,7 +620,7 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
                       <button
                         type="button"
                         onClick={handleTestDeploy}
-                        disabled={cfTesting || !hookUrl}
+                        disabled={cfTesting || !hookUrl.trim()}
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                       >
                         {cfTesting ? (
@@ -541,6 +647,67 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
                         <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
                       )}
                       <span>{cfTestResult.message}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-3.5 rounded-lg bg-white border border-slate-200 shadow-2xs space-y-3">
+                  <form onSubmit={handleSaveCareerCf} className="space-y-3">
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-slate-700">
+                        Deploy Hook — Portal Karir (karir.binaproject.id)
+                      </label>
+                      <Input
+                        type="url"
+                        value={careerHookUrl}
+                        onChange={(e) => setCareerHookUrl(e.target.value)}
+                        placeholder="https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/..."
+                        className="font-mono text-xs h-9 rounded-lg"
+                      />
+                      <p className="text-[11px] text-slate-500">
+                        Salin dari project Cloudflare Pages <strong>binaproject-career</strong> → Settings → Builds &amp; deployments → Deploy hooks.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <button
+                        type="submit"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1B365D] hover:bg-[#132845] text-white text-xs font-semibold transition-all shadow-xs cursor-pointer"
+                      >
+                        {careerCfSaved && <Check className="w-3.5 h-3.5 text-emerald-400" />}
+                        <span>{careerCfSaved ? 'Tersimpan' : 'Simpan Hook Karir'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleTestCareerDeploy}
+                        disabled={careerCfTesting || !careerHookUrl.trim()}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {careerCfTesting ? (
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Briefcase className="w-3.5 h-3.5 text-slate-600" />
+                        )}
+                        <span>{careerCfTesting ? 'Menguji...' : 'Uji Hook Karir'}</span>
+                      </button>
+                    </div>
+                  </form>
+
+                  {careerCfTestResult && (
+                    <div
+                      className={`p-3 rounded-lg text-xs flex items-center gap-2 border ${
+                        careerCfTestResult.success
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                          : 'bg-rose-50 border-rose-200 text-rose-800'
+                      }`}
+                    >
+                      {careerCfTestResult.success ? (
+                        <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                      )}
+                      <span>{careerCfTestResult.message}</span>
                     </div>
                   )}
                 </div>
@@ -579,21 +746,45 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
               </span>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between text-xs">
-                <span className="text-slate-300">Sisa Kuota Hari Ini:</span>
-                <span className="font-mono font-semibold text-emerald-400 text-base">
-                  {deployRateInfo.remainingAttempts} <span className="text-xs text-slate-400">/ 10</span>
-                </span>
+            <div className="space-y-2.5">
+              <div className="space-y-1">
+                <div className="flex items-baseline justify-between text-xs">
+                  <span className="text-slate-300">Web Utama (per jam):</span>
+                  <span className="font-mono font-semibold text-emerald-400 text-sm">
+                    {deployRateInfo.remainingAttempts}{' '}
+                    <span className="text-xs text-slate-400">/ {deployRateInfo.maxAttempts}</span>
+                  </span>
+                </div>
+                <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                  <div
+                    className="bg-emerald-500 h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${Math.min(100, Math.max(0, (deployRateInfo.remainingAttempts / Math.max(1, deployRateInfo.maxAttempts)) * 100))}%`,
+                    }}
+                  />
+                </div>
               </div>
-              <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                <div
-                  className="bg-emerald-500 h-full rounded-full transition-all duration-300"
-                  style={{ width: `${(deployRateInfo.remainingAttempts / 10) * 100}%` }}
-                />
+
+              <div className="space-y-1">
+                <div className="flex items-baseline justify-between text-xs">
+                  <span className="text-slate-300">Portal Karir (per jam):</span>
+                  <span className="font-mono font-semibold text-emerald-400 text-sm">
+                    {careerRateInfo.remainingAttempts}{' '}
+                    <span className="text-xs text-slate-400">/ {careerRateInfo.maxAttempts}</span>
+                  </span>
+                </div>
+                <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                  <div
+                    className="bg-emerald-500 h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${Math.min(100, Math.max(0, (careerRateInfo.remainingAttempts / Math.max(1, careerRateInfo.maxAttempts)) * 100))}%`,
+                    }}
+                  />
+                </div>
               </div>
+
               <p className="text-[11px] text-slate-300 leading-relaxed pt-0.5">
-                Batasan ini untuk menjaga proses pembaruan website tetap teratur dan lancar.
+                Batasan ini dipisah per domain agar pembaruan website utama tidak menghambat pembaruan lowongan karir.
               </p>
             </div>
           </Card>
@@ -679,7 +870,7 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
                 </span>
               </div>
 
-              {/* Row 3: Cloudflare Pages */}
+              {/* Row 3: Cloudflare Pages (Main Site) */}
               <div className="p-2.5 rounded-lg bg-slate-50 flex items-center justify-between border border-slate-100">
                 <div className="flex items-center gap-2.5">
                   <div className="p-1.5 rounded-md bg-white shadow-2xs text-slate-700">
@@ -687,12 +878,59 @@ export const Settings: React.FC<{ user?: User }> = ({ user }) => {
                   </div>
                   <div>
                     <p className="font-semibold text-slate-900 text-xs">Server Website Utama</p>
-                    <p className="text-[11px] text-slate-500">Server Publikasi</p>
+                    <p className="text-[11px] text-slate-500">binaproject.id</p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  Aktif
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                    hookUrl.trim()
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-amber-50 text-amber-700'
+                  }`}
+                >
+                  {hookUrl.trim() ? (
+                    <>
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                      Siap
+                    </>
+                  ) : (
+                    <>
+                      <AlertCircle className="w-3 h-3 text-amber-600" />
+                      Belum Diatur
+                    </>
+                  )}
+                </span>
+              </div>
+
+              {/* Row 4: Cloudflare Pages (Career Portal) */}
+              <div className="p-2.5 rounded-lg bg-slate-50 flex items-center justify-between border border-slate-100">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-1.5 rounded-md bg-white shadow-2xs text-slate-700">
+                    <Briefcase className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-slate-900 text-xs">Server Portal Karir</p>
+                    <p className="text-[11px] text-slate-500">karir.binaproject.id</p>
+                  </div>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                    careerHookUrl.trim()
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-amber-50 text-amber-700'
+                  }`}
+                >
+                  {careerHookUrl.trim() ? (
+                    <>
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                      Siap
+                    </>
+                  ) : (
+                    <>
+                      <AlertCircle className="w-3 h-3 text-amber-600" />
+                      Belum Diatur
+                    </>
+                  )}
                 </span>
               </div>
             </div>

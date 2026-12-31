@@ -1,0 +1,42 @@
+---
+import CareerLayout from '../layouts/CareerLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<CareerLayout
+  title="Halaman Tidak Ditemukan"
+  description="Halaman atau tautan lowongan kerja yang Anda cari tidak tersedia atau telah dipindahkan."
+>
+  <Header />
+
+  <main class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-24 bg-[#F8FAFC]">
+    <div class="max-w-lg w-full text-center bg-white border border-slate-200/80 rounded-2xl p-8 sm:p-12 shadow-[0_2px_14px_rgba(13,25,43,0.04)] space-y-5">
+      <span class="inline-flex items-center px-3 py-1 rounded-lg bg-[#EFF6FF] text-[#22416D] border border-blue-100 text-xs font-technical font-semibold uppercase tracking-widest">
+        Error 404
+      </span>
+
+      <h1 class="text-2xl sm:text-3xl font-heading font-semibold text-[#17202A] tracking-tight">
+        Lowongan atau Halaman Tidak Ditemukan
+      </h1>
+
+      <p class="text-sm font-body text-slate-600 leading-relaxed">
+        Tautan yang Anda buka mungkin salah ketik, sudah dihapus, atau belum selesai dipublikasikan. Silakan lihat daftar lowongan kerja yang tersedia di halaman utama karir kami.
+      </p>
+
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <a href="/#lowongan" class="th-btn w-full sm:w-auto px-6 py-3 text-sm justify-center">
+          <span>Lihat Semua Lowongan</span>
+        </a>
+        <a
+          href="https://binaproject.id"
+          class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading font-semibold text-sm transition-colors"
+        >
+          <span>Kembali ke binaproject.id</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</CareerLayout>

@@ -35,7 +35,7 @@ export const cloudflareDeployHookSchema = z.object({
   url: z.string()
     .url('URL harus berformat valid')
     .min(1, 'Cloudflare Deploy Hook URL wajib diisi')
-    .regex(/^https:\/\/api\.cloudflare\.com\/client\/v4\/pages\/webhooks\/deploy_hooks\/[a-f0-9]+$/i,
+    .regex(/^https:\/\/api\.cloudflare\.com\/client\/v4\/pages\/webhooks\/deploy_hooks\/[a-f0-9](?:[a-f0-9-]*[a-f0-9])?$/i,
       'URL Deploy Hook tidak valid. Format harus dari Cloudflare dashboard.')
 });
 
@@ -222,8 +222,8 @@ export function validateInput<T extends z.ZodType<any>>(
     const result = schema.parse(data);
     return { success: true, data: result };
   } catch (error: any) {
-    // Get first validation error message
-    const errorMessage = error.errors?.[0]?.message || 'Validasi gagal';
+    // Zod v4 exposes validation failures on error.issues (error.errors was removed)
+    const errorMessage = error?.issues?.[0]?.message || error?.errors?.[0]?.message || 'Validasi gagal';
     
     console.warn(`[${context || 'Validation'}] Invalid input: ${errorMessage}`);
     return { 
