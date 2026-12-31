@@ -1,0 +1,1082 @@
+---
+/**
+ * @file ContactPageView.astro
+ * @description Shared Studio Poster + Liquid Glass contact experience for ID & EN.
+ * Uses real Bina Project photography (hero-image2.webp, about_3.jpg), hairline
+ * editorial directory rows with copy actions, live WIB operational status, and
+ * a split studio map frame. Zero pill badges, zero generic 3-card bento grids.
+ */
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import ContactForm from '@components/ContactForm.astro';
+import { getSiteSettings } from '@lib/siteSettingsService';
+import heroBg from '@assets/images/hero/hero-image2.webp';
+import signagePhoto from '@assets/images/normal/about_3.jpg';
+
+interface Props {
+  lang?: 'id' | 'en';
+}
+
+const lang = Astro.props.lang || 'id';
+const isEn = lang === 'en';
+const siteConfig = await getSiteSettings();
+const homeHref = isEn ? '/en/' : '/';
+const fullAddress = `${siteConfig.contact.address}, ${siteConfig.contact.province} ${siteConfig.contact.postalCode}`;
+
+const copy = isEn
+  ? {
+      breadcrumbHome: 'Home',
+      breadcrumbCurrent: 'Contact Us',
+      headline: 'Start a Conversation About Your Space',
+      subheadline:
+        'Share your site location, renovation plan, or interior scope directly with the Bina Project team in Malang and across East Java.',
+      hoursLabel: 'Mon - Sat, 08:00 - 16:00 WIB',
+      statusOpen: 'Open now',
+      statusClosed: 'Closed right now',
+      jumpMap: 'Office Location',
+      jumpDirectory: 'Official Channels',
+      formHeading: 'Consultation Brief',
+      formSub: 'Saved to our inquiry queue and continued directly on official WhatsApp.',
+      dirHeading: 'Direct Channels',
+      dirSub: 'Reach our team directly via WhatsApp, email, or verified social profiles.',
+      rowWaTitle: 'Official WhatsApp',
+      rowWaNote: 'Free consultation and B2B partnership (Chat Only)',
+      rowEmailTitle: 'Project Email',
+      rowEmailNote: 'Send site plans, drawings, or tender documents',
+      rowHoursTitle: 'Business Hours',
+      rowHoursMain: 'Monday - Saturday: 08:00 - 16:00 WIB',
+      rowHoursClosed: 'Sunday & Public Holidays: Closed',
+      rowSocialTitle: 'Verified Profiles',
+      rowSocialNote: 'Follow completed builds and site updates',
+      copyLabel: 'Copy',
+      copiedLabel: 'Copied',
+      copyErrorLabel: 'Copy failed',
+      mapHeading: 'Studio & Office',
+      mapAction: 'Get Directions',
+      copyAddress: 'Copy Address',
+      signageCaption: 'Bina Project Construction & Interior studio signage, Kota Malang.',
+    }
+  : {
+      breadcrumbHome: 'Beranda',
+      breadcrumbCurrent: 'Kontak Kami',
+      headline: 'Mulai Diskusi Untuk Ruang Impian Anda',
+      subheadline:
+        'Sampaikan rencana pembangunan, renovasi, atau interior bersama tim Bina Project untuk layanan di Kota Malang dan seluruh Jawa Timur.',
+      hoursLabel: 'Senin - Sabtu, 08:00 - 16:00 WIB',
+      statusOpen: 'Sedang buka',
+      statusClosed: 'Sedang tutup',
+      jumpMap: 'Lokasi Kantor',
+      jumpDirectory: 'Saluran Resmi',
+      formHeading: 'Formulir Konsultasi',
+      formSub: 'Tersimpan di antrean tim kami dan langsung diteruskan ke WhatsApp resmi.',
+      dirHeading: 'Saluran Langsung',
+      dirSub: 'Hubungi tim kami lewat WhatsApp, email, atau kanal sosial resmi yang terverifikasi.',
+      rowWaTitle: 'WhatsApp Resmi',
+      rowWaNote: 'Konsultasi proyek dan kerja sama B2B (Chat Only)',
+      rowEmailTitle: 'Email Proyek',
+      rowEmailNote: 'Kirimkan denah, gambar kerja, atau dokumen penawaran',
+      rowHoursTitle: 'Jam Operasional',
+      rowHoursMain: 'Senin - Sabtu: 08:00 - 16:00 WIB',
+      rowHoursClosed: 'Minggu & Tanggal Merah: Libur',
+      rowSocialTitle: 'Kanal Resmi',
+      rowSocialNote: 'Lihat dokumentasi proyek dan pembaruan lapangan',
+      copyLabel: 'Salin',
+      copiedLabel: 'Tersalin',
+      copyErrorLabel: 'Gagal menyalin',
+      mapHeading: 'Lokasi Kantor',
+      mapAction: 'Petunjuk Arah',
+      copyAddress: 'Salin Alamat',
+      signageCaption: 'Plang studio Bina Project Construction & Interior, Kota Malang.',
+    };
+---
+
+<!-- Studio Poster Hero with Floating Dark Smoked Liquid Glass Form -->
+<section class="cp-hero" id="contact-hero" data-lang={lang}>
+  <div class="cp-hero__media" aria-hidden="true">
+    <Image
+      src={heroBg}
+      alt=""
+      width={1920}
+      height={1080}
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+      format="webp"
+      quality={70}
+      class="cp-hero__img"
+      data-cp-parallax
+    />
+    <div class="cp-hero__scrim"></div>
+  </div>
+
+  <div class="container cp-hero__inner">
+    <div class="cp-hero__grid">
+      <!-- Editorial Left Column -->
+      <div class="cp-hero__editorial">
+        <nav class="cp-breadcrumb" aria-label="Breadcrumb">
+          <a href={homeHref}>{copy.breadcrumbHome}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{copy.breadcrumbCurrent}</span>
+        </nav>
+
+        <h1 class="cp-hero__title">{copy.headline}</h1>
+        <p class="cp-hero__lead">{copy.subheadline}</p>
+
+        <div class="cp-hero__status" data-op-status-wrap>
+          <span class="cp-status-dot" aria-hidden="true"></span>
+          <span class="cp-status-text" data-op-status-text data-open-label={copy.statusOpen} data-closed-label={copy.statusClosed}>
+            {copy.statusOpen}
+          </span>
+          <span class="cp-status-sep" aria-hidden="true">/</span>
+          <span class="cp-status-hours">{copy.hoursLabel}</span>
+        </div>
+
+        <div class="cp-hero__anchors">
+          <a href="#direktori-kontak" class="cp-anchor-link">
+            <span>{copy.jumpDirectory}</span>
+            <Icon name="solar:arrow-down-linear" width="16" height="16" aria-hidden="true" />
+          </a>
+          <a href="#lokasi-kantor" class="cp-anchor-link">
+            <span>{copy.jumpMap}</span>
+            <Icon name="solar:map-point-linear" width="16" height="16" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <!-- Floating Dark Smoked Liquid Glass Panel -->
+      <div class="cp-glass-panel liquid-glare liquid-glare-dark">
+        <div class="cp-glass-panel__head">
+          <h2 class="cp-glass-panel__title">{copy.formHeading}</h2>
+          <p class="cp-glass-panel__sub">{copy.formSub}</p>
+        </div>
+        <ContactForm lang={lang} variant="dark-glass" showLocation={true} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Hairline Editorial Horizontal Directory (zero cards, zero pill badges) -->
+<section class="cp-directory" id="direktori-kontak">
+  <div class="container">
+    <div class="cp-dir-head">
+      <h2 class="cp-section-title">{copy.dirHeading}</h2>
+      <p class="cp-section-sub">{copy.dirSub}</p>
+    </div>
+
+    <div class="cp-dir-list">
+      <!-- Row 01: WhatsApp -->
+      <div class="cp-dir-row">
+        <div class="cp-dir-meta">
+          <span class="cp-dir-num">01</span>
+          <div>
+            <h3 class="cp-dir-label">{copy.rowWaTitle}</h3>
+            <p class="cp-dir-note">{copy.rowWaNote}</p>
+          </div>
+        </div>
+        <div class="cp-dir-value-group">
+          <a
+            href={siteConfig.contact.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cp-dir-link"
+          >
+            {siteConfig.contact.phoneDisplay}
+            <Icon name="solar:arrow-right-up-linear" width="18" height="18" aria-hidden="true" />
+          </a>
+          <button
+            type="button"
+            class="cp-copy-btn"
+            data-copy-value={siteConfig.contact.phoneDisplay}
+            data-label-default={copy.copyLabel}
+            data-label-done={copy.copiedLabel}
+            data-label-fail={copy.copyErrorLabel}
+            aria-label={`${copy.copyLabel} ${copy.rowWaTitle}`}
+          >
+            <Icon name="solar:copy-linear" width="15" height="15" aria-hidden="true" />
+            <span>{copy.copyLabel}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 02: Email -->
+      <div class="cp-dir-row">
+        <div class="cp-dir-meta">
+          <span class="cp-dir-num">02</span>
+          <div>
+            <h3 class="cp-dir-label">{copy.rowEmailTitle}</h3>
+            <p class="cp-dir-note">{copy.rowEmailNote}</p>
+          </div>
+        </div>
+        <div class="cp-dir-value-group">
+          <a href={`mailto:${siteConfig.contact.email}`} class="cp-dir-link">
+            {siteConfig.contact.email}
+            <Icon name="solar:arrow-right-up-linear" width="18" height="18" aria-hidden="true" />
+          </a>
+          <button
+            type="button"
+            class="cp-copy-btn"
+            data-copy-value={siteConfig.contact.email}
+            data-label-default={copy.copyLabel}
+            data-label-done={copy.copiedLabel}
+            data-label-fail={copy.copyErrorLabel}
+            aria-label={`${copy.copyLabel} ${copy.rowEmailTitle}`}
+          >
+            <Icon name="solar:copy-linear" width="15" height="15" aria-hidden="true" />
+            <span>{copy.copyLabel}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 03: Business Hours -->
+      <div class="cp-dir-row">
+        <div class="cp-dir-meta">
+          <span class="cp-dir-num">03</span>
+          <div>
+            <h3 class="cp-dir-label">{copy.rowHoursTitle}</h3>
+            <p class="cp-dir-note" data-op-status-wrap>
+              <span class="cp-status-dot cp-status-dot--dark" aria-hidden="true"></span>
+              <span class="cp-status-inline" data-op-status-text data-open-label={copy.statusOpen} data-closed-label={copy.statusClosed}>
+                {copy.statusOpen}
+              </span>
+            </p>
+          </div>
+        </div>
+        <div class="cp-dir-hours">
+          <span class="cp-hours-primary">{copy.rowHoursMain}</span>
+          <span class="cp-hours-closed">{copy.rowHoursClosed}</span>
+        </div>
+      </div>
+
+      <!-- Row 04: Verified Official Socials -->
+      <div class="cp-dir-row">
+        <div class="cp-dir-meta">
+          <span class="cp-dir-num">04</span>
+          <div>
+            <h3 class="cp-dir-label">{copy.rowSocialTitle}</h3>
+            <p class="cp-dir-note">{copy.rowSocialNote}</p>
+          </div>
+        </div>
+        <ul class="cp-social-list">
+          {siteConfig.socials.map((social) => (
+            <li>
+              <a
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cp-social-link"
+                aria-label={social.label}
+              >
+                <Icon name={social.icon} width="16" height="16" aria-hidden="true" />
+                <span>{social.platform}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Split Office Map & Real Studio Signage Plate -->
+<section class="cp-office" id="lokasi-kantor">
+  <div class="container">
+    <div class="cp-office-grid">
+      <div class="cp-map-column">
+        <div class="cp-map-header">
+          <div>
+            <h2 class="cp-section-title">{copy.mapHeading}</h2>
+            <p class="cp-office-address">{fullAddress}</p>
+          </div>
+          <div class="cp-map-actions">
+            <button
+              type="button"
+              class="cp-copy-btn"
+              data-copy-value={fullAddress}
+              data-label-default={copy.copyAddress}
+              data-label-done={copy.copiedLabel}
+              data-label-fail={copy.copyErrorLabel}
+            >
+              <Icon name="solar:copy-linear" width="15" height="15" aria-hidden="true" />
+              <span>{copy.copyAddress}</span>
+            </button>
+            <a
+              href={siteConfig.contact.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="th-btn style1 cp-direction-btn"
+            >
+              <span>{copy.mapAction}</span>
+              <Icon name="solar:arrow-right-up-linear" width="15" height="15" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        <div class="cp-map-frame">
+          <iframe
+            src={siteConfig.contact.googleMapsEmbedUrl}
+            width="100%"
+            height="460"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title={`Google Maps ${siteConfig.legalName}`}
+          ></iframe>
+        </div>
+      </div>
+
+      <figure class="cp-signage-figure">
+        <div class="cp-signage-frame">
+          <Image
+            src={signagePhoto}
+            alt={copy.signageCaption}
+            width={900}
+            height={780}
+            loading="lazy"
+            decoding="async"
+            format="webp"
+            quality={84}
+            class="cp-signage-img"
+          />
+        </div>
+        <figcaption class="cp-signage-caption">{copy.signageCaption}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* --------------------------------------------------------------------------
+     1. Full-bleed Studio Poster Hero + Dark Smoked Liquid Glass Panel
+     -------------------------------------------------------------------------- */
+  .cp-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: #081426;
+    color: #FFFFFF;
+    padding: clamp(88px, 8vw, 112px) 0 clamp(48px, 5vw, 72px);
+  }
+
+  .cp-hero__media {
+    position: absolute;
+    inset: -24px 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .cp-hero__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100% !important;
+    max-width: none;
+    object-fit: cover;
+    object-position: center 42%;
+    display: block;
+    transform: translate3d(0, var(--cp-parallax-y, 0px), 0) scale(1.04);
+    will-change: transform;
+  }
+
+  .cp-hero__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        104deg,
+        rgba(8, 20, 38, 0.9) 0%,
+        rgba(11, 27, 51, 0.72) 48%,
+        rgba(8, 20, 38, 0.84) 100%
+      ),
+      linear-gradient(180deg, rgba(8, 20, 38, 0.55) 0%, rgba(8, 20, 38, 0.15) 45%, rgba(8, 20, 38, 0.92) 100%);
+  }
+
+  .cp-hero__inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  .cp-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+    gap: clamp(32px, 5vw, 64px);
+    align-items: center;
+  }
+
+  .cp-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.84rem;
+    color: #CBD5E1;
+    margin-bottom: 20px;
+  }
+
+  .cp-breadcrumb a {
+    color: #E2E8F0;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .cp-breadcrumb a:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .cp-breadcrumb a:focus-visible {
+    outline: 2px solid #84ACDF;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  .cp-hero__title {
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
+    font-size: clamp(2.15rem, 4.4vw, 3.6rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: #FFFFFF;
+    margin: 0 0 20px;
+    max-width: 15ch;
+    text-wrap: balance;
+  }
+
+  .cp-hero__lead {
+    font-size: clamp(1rem, 1.2vw, 1.125rem);
+    line-height: 1.65;
+    color: #E2E8F0;
+    max-width: 46ch;
+    margin: 0 0 28px;
+  }
+
+  /* Plain live WIB operational status (no pill badge, no glow, no endless pulse) */
+  .cp-hero__status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #F1F5F9;
+    padding: 14px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    max-width: 460px;
+    margin-bottom: 24px;
+  }
+
+  .cp-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10B981;
+    flex-shrink: 0;
+  }
+
+  [data-op-status-wrap].is-closed .cp-status-dot {
+    background: #EF4444;
+  }
+
+  .cp-status-text {
+    font-weight: 600;
+    color: #FFFFFF;
+  }
+
+  .cp-status-inline {
+    font-weight: 600;
+    color: #0F172A;
+  }
+
+  .cp-status-sep {
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .cp-status-hours {
+    color: #CBD5E1;
+  }
+
+  .cp-hero__anchors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .cp-anchor-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .cp-anchor-link:hover {
+    color: #B6D6FF;
+    border-color: #B6D6FF;
+  }
+
+  .cp-anchor-link:focus-visible {
+    outline: 2px solid #84ACDF;
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
+
+  /* Dark Smoked Liquid Glass Panel */
+  .cp-glass-panel {
+    position: relative;
+    background: rgba(11, 27, 51, 0.72);
+    -webkit-backdrop-filter: blur(24px) saturate(165%);
+    backdrop-filter: blur(24px) saturate(165%);
+    border: 1px solid rgba(168, 208, 255, 0.28);
+    border-radius: 22px;
+    padding: clamp(20px, 2.2vw, 26px);
+    box-shadow:
+      0 26px 56px -14px rgba(2, 8, 18, 0.68),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 rgba(8, 20, 38, 0.42);
+  }
+
+  .cp-glass-panel__head {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 14px;
+  }
+
+  .cp-glass-panel__title {
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
+    font-size: 1.375rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin: 0 0 6px;
+  }
+
+  .cp-glass-panel__sub {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #CBD5E1;
+    margin: 0;
+  }
+
+  .cp-glass-panel :global(form) {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* --------------------------------------------------------------------------
+     2. Hairline Editorial Directory (zero cards, zero pill badges)
+     -------------------------------------------------------------------------- */
+  .cp-directory {
+    background: #FFFFFF;
+    padding: clamp(64px, 7vw, 100px) 0;
+    scroll-margin-top: 84px;
+  }
+
+  .cp-dir-head {
+    max-width: 640px;
+    margin-bottom: clamp(32px, 4vw, 48px);
+  }
+
+  .cp-section-title {
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
+    font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #0F172A;
+    margin: 0 0 10px;
+    line-height: 1.18;
+  }
+
+  .cp-section-sub {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #475569;
+    margin: 0;
+  }
+
+  .cp-dir-list {
+    border-top: 1px solid rgba(13, 25, 43, 0.14);
+  }
+
+  .cp-dir-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 24px 40px;
+    align-items: center;
+    padding: clamp(24px, 3vw, 34px) 0;
+    border-bottom: 1px solid rgba(13, 25, 43, 0.14);
+  }
+
+  .cp-dir-meta {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+  }
+
+  .cp-dir-num {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #22416D;
+  }
+
+  .cp-dir-label {
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #0F172A;
+    margin: 0 0 4px;
+  }
+
+  .cp-dir-note {
+    font-size: 0.9rem;
+    color: #475569;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cp-dir-value-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .cp-dir-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-family: var(--font-heading, 'Inter Variable', 'Inter', sans-serif);
+    font-size: clamp(1.1rem, 1.9vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: #17202A;
+    text-decoration: none;
+    transition: color 0.2s ease;
+    word-break: break-word;
+  }
+
+  .cp-dir-link:hover {
+    color: #22416D;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .cp-dir-link:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .cp-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: transparent;
+    border: 1px solid rgba(34, 65, 109, 0.24);
+    color: #22416D;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .cp-copy-btn:hover {
+    background: #22416D;
+    border-color: #22416D;
+    color: #FFFFFF;
+  }
+
+  .cp-copy-btn.is-copied {
+    background: #0F5132;
+    border-color: #0F5132;
+    color: #FFFFFF;
+  }
+
+  .cp-copy-btn:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: 3px;
+  }
+
+  .cp-dir-hours {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cp-hours-primary {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #0F172A;
+  }
+
+  .cp-hours-closed {
+    font-size: 0.9rem;
+    color: #991B1B;
+    font-weight: 500;
+  }
+
+  .cp-social-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 18px;
+  }
+
+  .cp-social-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #1E293B;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .cp-social-link:hover {
+    color: #22416D;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .cp-social-link:focus-visible {
+    outline: 2px solid #22416D;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* --------------------------------------------------------------------------
+     3. Split Office Map & Real Signage Photo
+     -------------------------------------------------------------------------- */
+  .cp-office {
+    background: #F4F7FB;
+    padding: clamp(64px, 7vw, 96px) 0 clamp(76px, 8vw, 112px);
+    scroll-margin-top: 84px;
+  }
+
+  .cp-office-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.95fr);
+    gap: clamp(28px, 4vw, 48px);
+    align-items: stretch;
+  }
+
+  .cp-map-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .cp-map-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .cp-office-address {
+    font-size: 0.98rem;
+    color: #334155;
+    margin: 0;
+  }
+
+  .cp-map-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .cp-direction-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: none;
+    border-radius: 12px;
+  }
+
+  .cp-map-frame {
+    flex: 1 1 auto;
+    min-height: 420px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(34, 65, 109, 0.14);
+    background: #E2E8F0;
+    box-shadow: 0 16px 38px -14px rgba(13, 25, 43, 0.14);
+  }
+
+  .cp-map-frame iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    display: block;
+    border: 0;
+  }
+
+  .cp-signage-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cp-signage-frame {
+    flex: 1 1 auto;
+    min-height: 360px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(34, 65, 109, 0.12);
+    background: #CBD5E1;
+    box-shadow: 0 16px 38px -14px rgba(13, 25, 43, 0.14);
+  }
+
+  .cp-signage-img {
+    width: 100%;
+    height: 100% !important;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  .cp-signage-caption {
+    font-size: 0.84rem;
+    color: #475569;
+    line-height: 1.5;
+  }
+
+  /* --------------------------------------------------------------------------
+     4. Responsive Breakpoints & Reduced Motion
+     -------------------------------------------------------------------------- */
+  @media (max-width: 1199px) {
+    .cp-hero__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    }
+
+    .cp-social-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 991px) {
+    .cp-hero__grid,
+    .cp-dir-row,
+    .cp-office-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cp-hero__title {
+      max-width: 18ch;
+    }
+
+    .cp-hero__status {
+      max-width: none;
+    }
+
+    .cp-map-frame,
+    .cp-map-frame iframe {
+      min-height: 360px;
+    }
+
+    .cp-signage-frame {
+      min-height: 0;
+      aspect-ratio: 9 / 7.8;
+    }
+  }
+
+  @media (max-width: 575px) {
+    .cp-hero {
+      padding: 102px 0 56px;
+    }
+
+    .cp-glass-panel {
+      padding: 20px;
+      border-radius: 18px;
+    }
+
+    .cp-dir-meta {
+      grid-template-columns: 28px minmax(0, 1fr);
+    }
+
+    .cp-dir-value-group {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .cp-social-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+    }
+
+    .cp-map-actions {
+      width: 100%;
+    }
+
+    .cp-map-actions > * {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .cp-map-frame,
+    .cp-map-frame iframe {
+      min-height: 300px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cp-hero__img {
+      transform: none !important;
+      will-change: auto;
+    }
+  }
+</style>
+
+<script>
+  function initContactPage() {
+    // 1. Live WIB Operational Status across hero & directory
+    const updateStatus = () => {
+      const wraps = document.querySelectorAll<HTMLElement>('[data-op-status-wrap]');
+      if (wraps.length === 0) return;
+
+      let isSunday = false;
+      let totalMinutes = 0;
+
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Jakarta',
+          hour12: false,
+          weekday: 'short',
+          hour: 'numeric',
+          minute: 'numeric',
+        }).formatToParts(new Date());
+        let weekday = '';
+        let hour = 0;
+        let minute = 0;
+        for (const p of parts) {
+          if (p.type === 'weekday') weekday = p.value;
+          if (p.type === 'hour') hour = parseInt(p.value, 10);
+          if (p.type === 'minute') minute = parseInt(p.value, 10);
+        }
+        if (hour === 24) hour = 0;
+        isSunday = weekday === 'Sun';
+        totalMinutes = hour * 60 + minute;
+      } catch {
+        const now = new Date();
+        const wib = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 7 * 3600000);
+        isSunday = wib.getDay() === 0;
+        totalMinutes = wib.getHours() * 60 + wib.getMinutes();
+      }
+
+      const isOpen = !isSunday && totalMinutes >= 8 * 60 && totalMinutes < 16 * 60;
+      wraps.forEach((wrap) => {
+        wrap.classList.toggle('is-closed', !isOpen);
+        const textEl = wrap.querySelector<HTMLElement>('[data-op-status-text]');
+        if (textEl) {
+          textEl.textContent = isOpen
+            ? textEl.dataset.openLabel || 'Buka'
+            : textEl.dataset.closedLabel || 'Tutup';
+        }
+      });
+    };
+
+    updateStatus();
+    if (!(window as any).__binaOpTimer) {
+      (window as any).__binaOpTimer = window.setInterval(updateStatus, 30000);
+    }
+
+    // 2. Copy buttons with Clipboard API + legacy fallback
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-value]').forEach((btn) => {
+      if (btn.dataset.copyInit === '1') return;
+      btn.dataset.copyInit = '1';
+
+      btn.addEventListener('click', async () => {
+        const value = btn.dataset.copyValue || '';
+        const span = btn.querySelector('span');
+        const defaultText = btn.dataset.labelDefault || 'Copy';
+        const doneText = btn.dataset.labelDone || 'Copied';
+        const failText = btn.dataset.labelFail || 'Copy failed';
+
+        let ok = false;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(value);
+            ok = true;
+          }
+        } catch {
+          ok = false;
+        }
+
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = value;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch {
+            ok = false;
+          }
+        }
+
+        if (span) span.textContent = ok ? doneText : failText;
+        btn.classList.toggle('is-copied', ok);
+        window.setTimeout(() => {
+          if (span) span.textContent = defaultText;
+          btn.classList.remove('is-copied');
+        }, 1800);
+      });
+    });
+
+    // 3. Subtle native scroll parallax on hero photo (zero idle loop, reduced-motion safe)
+    const heroImg = document.querySelector<HTMLElement>('[data-cp-parallax]');
+    const heroSec = document.getElementById('contact-hero');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (heroImg && heroSec && !prefersReduced && heroSec.dataset.parallaxInit !== '1') {
+      heroSec.dataset.parallaxInit = '1';
+      let rafId = 0;
+      const onScroll = () => {
+        if (rafId) return;
+        rafId = window.requestAnimationFrame(() => {
+          rafId = 0;
+          const rect = heroSec.getBoundingClientRect();
+          if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+          const shift = Math.max(-24, Math.min(28, -rect.top * 0.08));
+          heroImg.style.setProperty('--cp-parallax-y', `${shift.toFixed(1)}px`);
+        });
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initContactPage);
+  } else {
+    initContactPage();
+  }
+  document.addEventListener('astro:page-load', initContactPage);
+</script>

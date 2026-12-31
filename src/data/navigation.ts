@@ -11,7 +11,7 @@ export const MAIN_NAV: readonly NavItem[] = [
   { name: 'Portfolio', href: '/portfolio', icon: 'solar:city-linear' },
   { name: 'Proyek Berjalan', href: '/about#proyek-berjalan', icon: 'solar:map-point-linear' },
   { name: 'Artikel', href: '/blog', icon: 'solar:document-text-linear' },
-  { name: 'Kontak Kami', href: '/contact', icon: 'solar:headphones-round-sound-linear' },
+  { name: 'Kontak', href: '/contact', icon: 'solar:headphones-round-sound-linear' },
 ] as const;
 
 export const FOOTER_QUICK_LINKS: readonly NavItem[] = [

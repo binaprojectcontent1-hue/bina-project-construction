@@ -21,7 +21,7 @@ export const ui = {
     'nav.liveProjects': 'Proyek Berjalan',
     'nav.articles': 'Artikel',
     'nav.careers': 'Karir',
-    'nav.contact': 'Kontak Kami',
+    'nav.contact': 'Kontak',
 
     // Top Bar
     'topbar.chatOnly': '(Chat Only)',
@@ -369,7 +369,7 @@ export const ui = {
     'nav.liveProjects': 'Live Projects',
     'nav.articles': 'Articles',
     'nav.careers': 'Careers',
-    'nav.contact': 'Contact Us',
+    'nav.contact': 'Contact',
 
     // Top Bar
     'topbar.chatOnly': '(Chat Only)',

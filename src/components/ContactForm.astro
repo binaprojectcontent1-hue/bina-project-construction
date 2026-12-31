@@ -8,17 +8,23 @@ const siteConfig = await getSiteSettings();
 
 interface Props {
   lang?: 'id' | 'en';
+  variant?: 'light' | 'dark-glass';
+  showLocation?: boolean;
 }
 
 const currentLang = Astro.props.lang || getLangFromUrl(Astro.url);
+const variant = Astro.props.variant || 'light';
+const isDarkGlass = variant === 'dark-glass';
+const showLocation = Astro.props.showLocation ?? false;
+const isEn = currentLang === 'en';
 
-const projectTypes = currentLang === 'en'
+const projectTypes = isEn
   ? ['New Construction', 'Home Renovation', 'Interior & Kitchen Set', 'Waterproofing & Roof', 'Architecture & BOQ', 'Commercial Building', 'Other Consultations']
   : [...SERVICE_OPTIONS, 'Konsultasi Lainnya'];
 ---
 
 <form
-  class="contact-form2"
+  class:list={['contact-form2', { 'contact-form--dark-glass': isDarkGlass }]}
   id="contactForm"
   data-wa-number={siteConfig.contact.whatsappNumber}
   data-lang={currentLang}
@@ -30,37 +36,165 @@ const projectTypes = currentLang === 'en'
 
   <div class="row g-3">
     <div class="form-group col-md-6 position-relative">
-      <label for="name" class="visually-hidden">{currentLang === 'en' ? 'Full Name' : 'Nama Lengkap'}</label>
-      <input type="text" class="form-control" name="name" id="name" placeholder={currentLang === 'en' ? 'Full Name *' : 'Nama Lengkap *'} aria-label={currentLang === 'en' ? 'Full Name' : 'Nama Lengkap'} maxlength="100" required />
-      <Icon name="solar:user-linear" width="18" height="18" class="form-icon" />
+      <label for="name" class={isDarkGlass ? 'cf-label' : 'visually-hidden'}>
+        {isEn ? 'Full Name *' : 'Nama Lengkap *'}
+      </label>
+      <div class="cf-input-wrap">
+        <input
+          type="text"
+          class="form-control cf-control"
+          name="name"
+          id="name"
+          placeholder={isEn ? 'Your Name' : 'Nama Anda'}
+          maxlength="100"
+          autocomplete="name"
+          required
+        />
+        <Icon name="solar:user-linear" width="18" height="18" class="form-icon" aria-hidden="true" />
+      </div>
     </div>
+
     <div class="form-group col-md-6 position-relative">
-      <label for="email" class="visually-hidden">{currentLang === 'en' ? 'Email Address' : 'Alamat Email'}</label>
-      <input type="email" class="form-control" name="email" id="email" placeholder={currentLang === 'en' ? 'Email Address *' : 'Alamat Email *'} aria-label={currentLang === 'en' ? 'Email Address' : 'Alamat Email'} maxlength="254" required />
-      <Icon name="solar:letter-linear" width="18" height="18" class="form-icon" />
+      <label for="email" class={isDarkGlass ? 'cf-label' : 'visually-hidden'}>
+        {isEn ? 'Email Address *' : 'Alamat Email *'}
+      </label>
+      <div class="cf-input-wrap">
+        <input
+          type="email"
+          class="form-control cf-control"
+          name="email"
+          id="email"
+          placeholder="email@domain.com"
+          maxlength="254"
+          autocomplete="email"
+          required
+        />
+        <Icon name="solar:letter-linear" width="18" height="18" class="form-icon" aria-hidden="true" />
+      </div>
     </div>
+
     <div class="form-group col-md-6 position-relative">
-      <label for="number" class="visually-hidden">{currentLang === 'en' ? 'Phone or WhatsApp Number' : 'Nomor Telepon atau WhatsApp'}</label>
-      <input type="tel" class="form-control" name="number" id="number" placeholder={currentLang === 'en' ? 'Phone / WhatsApp *' : 'Nomor Telepon / WhatsApp *'} aria-label={currentLang === 'en' ? 'Phone or WhatsApp Number' : 'Nomor Telepon atau WhatsApp'} maxlength="20" required />
-      <Icon name="solar:phone-linear" width="18" height="18" class="form-icon" />
+      <label for="number" class={isDarkGlass ? 'cf-label' : 'visually-hidden'}>
+        {isEn ? 'Phone / WhatsApp *' : 'Nomor WhatsApp *'}
+      </label>
+      <div class="cf-input-wrap">
+        <input
+          type="tel"
+          class="form-control cf-control"
+          name="number"
+          id="number"
+          placeholder="0813xxxxxxx"
+          maxlength="20"
+          autocomplete="tel"
+          required
+        />
+        <Icon name="solar:phone-linear" width="18" height="18" class="form-icon" aria-hidden="true" />
+      </div>
     </div>
-    <div class="form-group col-md-6">
-      <label for="subject" class="visually-hidden">{currentLang === 'en' ? 'Project Service Type' : 'Jenis Layanan Proyek'}</label>
-      <select name="subject" id="subject" class="form-select" aria-label={currentLang === 'en' ? 'Select Project Type' : 'Pilih Jenis Proyek'} required style="height: 56px; border-radius: 12px; border: 1.5px solid #E2E8F0; padding-left: 18px; color: #17202A; font-size: 16px;">
-        <option value="" disabled selected hidden>{currentLang === 'en' ? 'Select Project Type *' : 'Pilih Jenis Proyek *'}</option>
-        {projectTypes.map((type) => (
-          <option value={type}>{type}</option>
-        ))}
-      </select>
+
+    {showLocation && (
+      <div class="form-group col-md-6 position-relative">
+        <label for="location" class={isDarkGlass ? 'cf-label' : 'visually-hidden'}>
+          {isEn ? 'City / Project Location (optional)' : 'Kota / Lokasi Proyek (opsional)'}
+        </label>
+        <div class="cf-input-wrap">
+          <input
+            type="text"
+            class="form-control cf-control"
+            name="location"
+            id="location"
+            placeholder={isEn ? 'Malang, Surabaya' : 'Malang, Surabaya'}
+            maxlength="100"
+          />
+          <Icon name="solar:map-point-linear" width="18" height="18" class="form-icon" aria-hidden="true" />
+        </div>
+      </div>
+    )}
+
+    <div class={showLocation ? 'form-group col-12' : 'form-group col-md-6'}>
+      {isDarkGlass ? (
+        <div class="cf-dropdown" data-cf-dropdown>
+          <label for="subjectTrigger" id="subjectLabel" class="cf-label">
+            {isEn ? 'Project Service Type *' : 'Jenis Layanan *'}
+          </label>
+          <input type="hidden" name="subject" id="subject" value="" />
+          <button
+            type="button"
+            id="subjectTrigger"
+            class="cf-select-trigger is-placeholder"
+            role="combobox"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-controls="subjectListbox"
+            aria-labelledby="subjectLabel subjectTrigger"
+            data-placeholder={isEn ? 'Select project service' : 'Pilih jenis layanan'}
+          >
+            <span class="cf-select-value" data-cf-value>
+              {isEn ? 'Select project service' : 'Pilih jenis layanan'}
+            </span>
+            <Icon name="solar:alt-arrow-down-linear" width="18" height="18" class="cf-select-chevron" aria-hidden="true" />
+          </button>
+          <ul
+            id="subjectListbox"
+            class="cf-listbox"
+            role="listbox"
+            aria-labelledby="subjectLabel"
+            hidden
+          >
+            {projectTypes.map((type, idx) => (
+              <li
+                id={`subject-opt-${idx}`}
+                role="option"
+                aria-selected="false"
+                data-value={type}
+                class="cf-option"
+              >
+                <span>{type}</span>
+                <Icon name="solar:check-circle-bold" width="16" height="16" class="cf-option-check" aria-hidden="true" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <>
+          <label for="subject" class="visually-hidden">
+            {isEn ? 'Project Service Type *' : 'Jenis Layanan *'}
+          </label>
+          <select name="subject" id="subject" class="form-select cf-select" required>
+            <option value="" disabled selected hidden>
+              {isEn ? 'Select project service' : 'Pilih jenis layanan'}
+            </option>
+            {projectTypes.map((type) => (
+              <option value={type}>{type}</option>
+            ))}
+          </select>
+        </>
+      )}
     </div>
+
     <div class="form-group col-12 position-relative">
-      <label for="message" class="visually-hidden">{currentLang === 'en' ? 'Project Brief & Details' : 'Detail Rencana Proyek'}</label>
-      <textarea name="message" id="message" cols="30" rows="4" class="form-control" placeholder={currentLang === 'en' ? 'Describe your project plans, estimated location, or questions...' : 'Tuliskan detail rencana proyek, lokasi, atau pertanyaan Anda...'} aria-label={currentLang === 'en' ? 'Project Brief & Details' : 'Detail Rencana Proyek'} maxlength="1000" required style="border-radius: 12px; font-size: 16px;"></textarea>
-      <Icon name="solar:pen-linear" width="18" height="18" class="form-icon" />
+      <label for="message" class={isDarkGlass ? 'cf-label' : 'visually-hidden'}>
+        {isEn ? 'Project Details *' : 'Detail Rencana Proyek *'}
+      </label>
+      <div class="cf-input-wrap">
+        <textarea
+          name="message"
+          id="message"
+          cols="30"
+          rows={isDarkGlass ? 3 : 4}
+          class="form-control cf-textarea"
+          placeholder={isEn ? 'Briefly describe your plan, estimated area, or questions...' : 'Ceritakan singkat rencana proyek, perkiraan luas, atau pertanyaan Anda...'}
+          maxlength="1000"
+          required
+        ></textarea>
+        <Icon name="solar:pen-linear" width="18" height="18" class="form-icon form-icon--textarea" aria-hidden="true" />
+      </div>
     </div>
+
     <div class="form-btn col-12">
-      <button type="submit" class="th-btn w-100 d-flex align-items-center justify-content-center" id="sendButton" style="padding: 16px 28px; font-size: 15px; font-weight: 600; letter-spacing: 0.5px; border-radius: 12px;">
-        <Icon name="simple-icons:whatsapp" width="18" height="18" class="me-2" /> {currentLang === 'en' ? 'SEND INQUIRY TO WHATSAPP' : 'KIRIM PESAN KE WHATSAPP KONSULTASI'}
+      <button type="submit" class="th-btn w-100 d-flex align-items-center justify-content-center cf-submit-btn" id="sendButton">
+        <Icon name="simple-icons:whatsapp" width="18" height="18" class="me-2" aria-hidden="true" />
+        <span>{isEn ? 'Send Consultation via WhatsApp' : 'Kirim Konsultasi via WhatsApp'}</span>
       </button>
     </div>
   </div>
@@ -79,48 +213,268 @@ const projectTypes = currentLang === 'en'
     white-space: nowrap !important;
     border: 0 !important;
   }
-  .contact-form2 .form-control,
-  .contact-form2 .form-select,
-  .form-control,
-  .form-select {
-    font-size: 16px;
+  .cf-input-wrap {
+    position: relative;
+  }
+  .cf-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #E2E8F0;
+    margin-bottom: 4px;
+    letter-spacing: 0.01em;
+  }
+  .contact-form2 .cf-control,
+  .contact-form2 .cf-select,
+  .contact-form2 .cf-textarea {
+    font-size: 15px;
     border-radius: 12px;
     border: 1.5px solid #CBD5E1;
-    transition: all 0.3s ease;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
     background-color: #FFFFFF !important;
     color: #0F172A !important;
   }
-  .contact-form2 .form-control:focus,
-  .contact-form2 .form-select:focus,
-  .form-control:focus,
-  .form-select:focus {
+  .contact-form2 .cf-control {
+    min-height: 50px;
+    padding: 12px 44px 12px 16px;
+  }
+  .contact-form2 .cf-select {
+    height: 52px;
+    padding: 10px 38px 10px 16px;
+  }
+  .contact-form2 .cf-textarea {
+    padding: 12px 44px 12px 16px;
+    resize: vertical;
+    min-height: 104px;
+  }
+  .contact-form2 .cf-submit-btn {
+    padding: 15px 24px;
+    min-height: 52px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    border-radius: 12px;
+  }
+  .contact-form2 .cf-control:focus,
+  .contact-form2 .cf-select:focus,
+  .contact-form2 .cf-textarea:focus {
     background-color: #FFFFFF !important;
     border-color: #22416D !important;
-    box-shadow: 0 0 0 4px rgba(34, 65, 109, 0.12) !important;
+    box-shadow: 0 0 0 4px rgba(34, 65, 109, 0.14) !important;
     outline: none !important;
     color: #0F172A !important;
   }
-  /* High-Contrast Form Placeholders (WCAG AAA Compliant: > 7:1) */
-  .contact-form2 .form-control::placeholder,
-  .contact-form2 textarea::placeholder,
-  .contact-form2 input::placeholder,
-  .form-control::placeholder,
-  .form-select::placeholder,
-  textarea::placeholder,
-  input::placeholder {
-    color: #334155 !important;
+  .contact-form2 .cf-control::placeholder,
+  .contact-form2 .cf-textarea::placeholder {
+    color: #475569 !important;
     opacity: 1 !important;
   }
   .form-icon {
     position: absolute;
-    right: 20px;
+    right: 16px;
     top: 50%;
     transform: translateY(-50%);
-    color: #334155;
+    color: #475569;
     pointer-events: none;
+    z-index: 2;
   }
-  textarea ~ .form-icon {
-    top: 25px;
+  .form-icon--textarea {
+    top: 18px;
+    transform: none;
+  }
+
+  /* Dark Smoked Liquid Glass variant for Contact Studio Poster hero */
+  :global(html body) .contact-form--dark-glass .row {
+    --bs-gutter-y: 0.7rem;
+    --bs-gutter-x: 0.75rem;
+  }
+  :global(html body) .contact-form--dark-glass .cf-control {
+    min-height: 44px;
+    padding: 9px 40px 9px 14px;
+    font-size: 0.9rem;
+  }
+  :global(html body) .contact-form--dark-glass .cf-select {
+    height: 44px;
+    padding: 8px 36px 8px 14px;
+    font-size: 0.9rem;
+  }
+  :global(html body) .contact-form--dark-glass .cf-textarea {
+    min-height: 76px;
+    padding: 9px 40px 9px 14px;
+    font-size: 0.9rem;
+  }
+  :global(html body) .contact-form--dark-glass .cf-submit-btn {
+    min-height: 46px;
+    padding: 11px 20px;
+    font-size: 0.9rem;
+    text-transform: none;
+  }
+  :global(html body) .contact-form--dark-glass .cf-control,
+  :global(html body) .contact-form--dark-glass .cf-select,
+  :global(html body) .contact-form--dark-glass .cf-textarea {
+    background-color: rgba(8, 20, 38, 0.54) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(168, 208, 255, 0.28) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+  }
+  :global(html body) .contact-form--dark-glass .cf-select option {
+    background-color: #0B1B33;
+    color: #FFFFFF;
+  }
+  :global(html body) .contact-form--dark-glass .cf-control::placeholder,
+  :global(html body) .contact-form--dark-glass .cf-textarea::placeholder {
+    color: #CBD5E1 !important;
+    opacity: 0.9 !important;
+  }
+  :global(html body) .contact-form--dark-glass .cf-control:focus,
+  :global(html body) .contact-form--dark-glass .cf-select:focus,
+  :global(html body) .contact-form--dark-glass .cf-textarea:focus {
+    background-color: rgba(11, 27, 51, 0.78) !important;
+    border-color: #84ACDF !important;
+    box-shadow: 0 0 0 3px rgba(132, 172, 223, 0.24) !important;
+    color: #FFFFFF !important;
+  }
+  .contact-form--dark-glass .form-icon {
+    color: #CBD5E1;
+  }
+  .contact-form--dark-glass .form-messages {
+    color: #E2E8F0;
+    font-size: 0.875rem;
+  }
+  .contact-form--dark-glass :global(.text-danger) {
+    color: #FCA5A5 !important;
+  }
+  .contact-form--dark-glass :global(.text-success) {
+    color: #86EFAC !important;
+  }
+  .contact-form--dark-glass .cf-submit-btn {
+    background: #FFFFFF;
+    color: #0D192B;
+    border: 1px solid #FFFFFF;
+  }
+  .contact-form--dark-glass .cf-submit-btn:hover {
+    background: #E6EFFA;
+    color: #0D192B;
+    border-color: #E6EFFA;
+  }
+  .contact-form--dark-glass .cf-submit-btn:focus-visible {
+    outline: 3px solid #84ACDF;
+    outline-offset: 3px;
+  }
+
+  /* Custom Dark Smoked Glass Dropdown (replaces native OS select menu) */
+  .cf-dropdown {
+    position: relative;
+    z-index: 30;
+  }
+  .cf-select-trigger {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-radius: 14px;
+    background-color: rgba(8, 20, 38, 0.54);
+    border: 1px solid rgba(168, 208, 255, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cf-select-trigger.is-placeholder {
+    color: #CBD5E1;
+    font-weight: 400;
+  }
+  .cf-select-trigger:hover {
+    border-color: rgba(168, 208, 255, 0.5);
+    background-color: rgba(11, 27, 51, 0.68);
+  }
+  .cf-select-trigger[aria-expanded="true"],
+  .cf-select-trigger:focus-visible {
+    outline: none;
+    background-color: rgba(11, 27, 51, 0.8);
+    border-color: #84ACDF;
+    box-shadow: 0 0 0 3px rgba(132, 172, 223, 0.24);
+  }
+  .cf-select-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cf-select-chevron {
+    flex-shrink: 0;
+    color: #E2E8F0;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cf-select-trigger[aria-expanded="true"] .cf-select-chevron {
+    transform: rotate(180deg);
+  }
+  .cf-listbox {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    max-height: 268px;
+    overflow-y: auto;
+    border-radius: 16px;
+    background: rgba(10, 23, 44, 0.96);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    backdrop-filter: blur(24px) saturate(175%);
+    border: 1px solid rgba(168, 208, 255, 0.34);
+    box-shadow:
+      0 24px 52px -10px rgba(2, 8, 18, 0.82),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .cf-listbox[hidden] {
+    display: none;
+  }
+  .cf-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #E2E8F0;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .cf-option:hover,
+  .cf-option.is-active {
+    background: rgba(132, 172, 223, 0.2);
+    color: #FFFFFF;
+  }
+  .cf-option[aria-selected="true"] {
+    background: rgba(52, 95, 153, 0.42);
+    color: #FFFFFF;
+  }
+  .cf-option-check {
+    flex-shrink: 0;
+    color: #84ACDF;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+  .cf-option[aria-selected="true"] .cf-option-check {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cf-select-chevron,
+    .cf-option {
+      transition: none !important;
+    }
   }
   @keyframes spin {
     to { transform: rotate(360deg); }
@@ -170,6 +524,105 @@ const projectTypes = currentLang === 'en'
     const waNumber = form.dataset.waNumber ?? '6281335335304';
     const isEn = form.dataset.lang === 'en';
 
+    // Custom dark-glass listbox wiring (syncs hidden #subject input + full keyboard navigation)
+    const dropdown = form.querySelector<HTMLElement>('[data-cf-dropdown]');
+    let resetCustomDropdown = () => {};
+    if (dropdown) {
+      const trigger = dropdown.querySelector<HTMLButtonElement>('#subjectTrigger');
+      const listbox = dropdown.querySelector<HTMLUListElement>('#subjectListbox');
+      const valueEl = dropdown.querySelector<HTMLElement>('[data-cf-value]');
+      const hiddenInput = dropdown.querySelector<HTMLInputElement>('#subject');
+      const options = Array.from(dropdown.querySelectorAll<HTMLLIElement>('[role="option"]'));
+      const placeholder = trigger?.dataset.placeholder || (isEn ? 'Select project service' : 'Pilih jenis layanan');
+      let focusedIdx = -1;
+
+      const setActiveIdx = (idx: number) => {
+        focusedIdx = idx;
+        options.forEach((opt, i) => {
+          const active = i === idx;
+          opt.classList.toggle('is-active', active);
+          if (active) {
+            trigger?.setAttribute('aria-activedescendant', opt.id);
+            opt.scrollIntoView({ block: 'nearest' });
+          }
+        });
+        if (idx < 0) trigger?.removeAttribute('aria-activedescendant');
+      };
+
+      const closeMenu = (restoreFocus = false) => {
+        if (!listbox || !trigger) return;
+        listbox.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        setActiveIdx(-1);
+        if (restoreFocus) trigger.focus();
+      };
+
+      const openMenu = () => {
+        if (!listbox || !trigger) return;
+        listbox.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        const selectedIdx = options.findIndex((opt) => opt.getAttribute('aria-selected') === 'true');
+        setActiveIdx(selectedIdx >= 0 ? selectedIdx : 0);
+      };
+
+      const selectOption = (opt: HTMLLIElement) => {
+        const val = opt.dataset.value || '';
+        if (hiddenInput) hiddenInput.value = val;
+        if (valueEl) valueEl.textContent = val || placeholder;
+        trigger?.classList.toggle('is-placeholder', !val);
+        options.forEach((o) => o.setAttribute('aria-selected', String(o === opt)));
+        closeMenu(true);
+      };
+
+      resetCustomDropdown = () => {
+        if (hiddenInput) hiddenInput.value = '';
+        if (valueEl) valueEl.textContent = placeholder;
+        trigger?.classList.add('is-placeholder');
+        options.forEach((o) => o.setAttribute('aria-selected', 'false'));
+        closeMenu(false);
+      };
+
+      trigger?.addEventListener('click', () => {
+        if (listbox?.hidden) openMenu();
+        else closeMenu(false);
+      });
+
+      trigger?.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (listbox?.hidden) openMenu();
+          else setActiveIdx((focusedIdx + 1) % options.length);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (listbox?.hidden) openMenu();
+          else setActiveIdx((focusedIdx - 1 + options.length) % options.length);
+        } else if (e.key === 'Home' && !listbox?.hidden) {
+          e.preventDefault();
+          setActiveIdx(0);
+        } else if (e.key === 'End' && !listbox?.hidden) {
+          e.preventDefault();
+          setActiveIdx(options.length - 1);
+        } else if ((e.key === 'Enter' || e.key === ' ') && !listbox?.hidden && focusedIdx >= 0) {
+          e.preventDefault();
+          selectOption(options[focusedIdx]);
+        } else if (e.key === 'Escape' && !listbox?.hidden) {
+          e.preventDefault();
+          closeMenu(true);
+        }
+      });
+
+      options.forEach((opt, i) => {
+        opt.addEventListener('pointerenter', () => setActiveIdx(i));
+        opt.addEventListener('click', () => selectOption(opt));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!dropdown.contains(e.target as Node) && !listbox?.hidden) {
+          closeMenu(false);
+        }
+      });
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       
@@ -183,6 +636,7 @@ const projectTypes = currentLang === 'en'
       let name = (formData.get('name') as string | null)?.trim() ?? '';
       let email = (formData.get('email') as string | null)?.trim() ?? '';
       let number = (formData.get('number') as string | null)?.trim() ?? '';
+      let location = (formData.get('location') as string | null)?.trim() ?? '';
       let subject = (formData.get('subject') as string | null)?.trim() ?? '';
       let message = (formData.get('message') as string | null)?.trim() ?? '';
 
@@ -190,6 +644,7 @@ const projectTypes = currentLang === 'en'
       name = sanitizeInput(name);
       email = sanitizeInput(email);
       number = sanitizeInput(number);
+      location = sanitizeInput(location);
       subject = sanitizeInput(subject);
       message = sanitizeInput(message);
 
@@ -199,6 +654,9 @@ const projectTypes = currentLang === 'en'
           statusEl.innerText = isEn
             ? 'Please fill in all required fields marked with *.'
             : 'Harap lengkapi semua kolom bertanda * terlebih dahulu.';
+        }
+        if (!subject) {
+          form.querySelector<HTMLElement>('#subjectTrigger')?.focus();
         }
         return;
       }
@@ -238,21 +696,30 @@ const projectTypes = currentLang === 'en'
       }
 
       // Format WhatsApp message cleanly
+      const locationLine = location
+        ? isEn
+          ? `Project Location: ${location}\n`
+          : `Lokasi Proyek: ${location}\n`
+        : '';
+      const storedMessage = location ? `[Lokasi: ${location}] ${message}` : message;
+
       const waText = encodeURIComponent(
         isEn
           ? `*Hello Bina Project Team, I would like to consult on a project:*\n\n` +
-            `👤 *Full Name:* ${name}\n` +
-            `📧 *Email:* ${email}\n` +
-            `📱 *Phone / WhatsApp:* ${number}\n` +
-            `🛠️ *Service Type:* ${subject}\n` +
-            `📝 *Project Details:*\n${message}\n\n` +
+            `Full Name: ${name}\n` +
+            `Email: ${email}\n` +
+            `Phone / WhatsApp: ${number}\n` +
+            locationLine +
+            `Service Type: ${subject}\n` +
+            `Project Details:\n${message}\n\n` +
             `_Sent via binaproject.id contact form_`
           : `*Halo Tim Bina Project, saya ingin konsultasi proyek:*\n\n` +
-            `👤 *Nama Lengkap:* ${name}\n` +
-            `📧 *Email:* ${email}\n` +
-            `📱 *No. HP/WhatsApp:* ${number}\n` +
-            `🛠️ *Jenis Layanan:* ${subject}\n` +
-            `📝 *Detail Rencana Proyek:*\n${message}\n\n` +
+            `Nama Lengkap: ${name}\n` +
+            `Email: ${email}\n` +
+            `No. HP/WhatsApp: ${number}\n` +
+            locationLine +
+            `Jenis Layanan: ${subject}\n` +
+            `Detail Rencana Proyek:\n${message}\n\n` +
             `_Dikirimkan melalui formulir kontak binaproject.id_`
       );
 
@@ -265,6 +732,7 @@ const projectTypes = currentLang === 'en'
           : 'Menyimpan jadwal konsultasi & membuka WhatsApp resmi...';
       }
 
+      const originalBtnHtml = sendBtn ? sendBtn.innerHTML : '';
       if (sendBtn) {
         sendBtn.disabled = true;
         sendBtn.innerHTML = isEn
@@ -285,7 +753,7 @@ const projectTypes = currentLang === 'en'
           email,
           phone: number,
           service: subject,
-          message,
+          message: storedMessage,
           source_url: window.location.href,
         });
       } catch (saveError) {
@@ -298,11 +766,10 @@ const projectTypes = currentLang === 'en'
       // Reset form after short delay in case user navigates back
       setTimeout(() => {
         form.reset();
+        resetCustomDropdown();
         if (sendBtn) {
           sendBtn.disabled = false;
-          sendBtn.innerHTML = isEn
-            ? '<svg class="me-2" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> SEND INQUIRY TO WHATSAPP'
-            : '<svg class="me-2" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> KIRIM PESAN KE WHATSAPP KONSULTASI';
+          sendBtn.innerHTML = originalBtnHtml;
         }
       }, 2000);
     });
