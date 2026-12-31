@@ -366,11 +366,28 @@ const supportingStats: SupportingStat[] = [
     background: rgba(255, 255, 255, 0.24);
     transform-origin: left center;
     transform: scaleX(1);
-    transition: transform 0.56s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   :global(#milestones-sec.is-pre-draw) .ledger-rule {
     transform: scaleX(0);
+    background: #84ACDF;
+  }
+
+  :global(#milestones-sec.is-drawn) .ledger-rule {
+    animation: ledgerRuleAccent 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes ledgerRuleAccent {
+    0% {
+      background: #84ACDF;
+    }
+    55% {
+      background: #AED2FA;
+    }
+    100% {
+      background: rgba(255, 255, 255, 0.24);
+    }
   }
 
   .ledger-rule--top {
@@ -401,8 +418,39 @@ const supportingStats: SupportingStat[] = [
   }
 
   .counter-number {
-    display: inline-block;
+    display: inline-flex;
+    align-items: baseline;
     font-variant-numeric: tabular-nums;
+  }
+
+  :global(.odo-digit) {
+    display: inline-block;
+    height: 1em;
+    line-height: 1;
+    overflow: hidden;
+    vertical-align: baseline;
+  }
+
+  :global(.odo-reel) {
+    display: flex;
+    flex-direction: column;
+    transform: translate3d(0, 0, 0);
+    color: #84ACDF;
+    transition:
+      transform 1.15s cubic-bezier(0.16, 1, 0.3, 1) var(--odo-delay, 0ms),
+      color 0.85s ease var(--odo-color-delay, 260ms);
+    will-change: transform;
+  }
+
+  :global(.odo-reel.is-settled) {
+    transform: translate3d(0, var(--odo-offset, 0%), 0);
+    color: #FFFFFF;
+  }
+
+  :global(.odo-cell) {
+    display: block;
+    height: 1em;
+    line-height: 1;
   }
 
   /* Lead Anchor Metric (01) */
@@ -739,6 +787,16 @@ const supportingStats: SupportingStat[] = [
 
     :global(#milestones-sec.is-pre-draw) .ledger-rule {
       transform: scaleX(1);
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    :global(#milestones-sec.is-drawn) .ledger-rule {
+      animation: none !important;
+    }
+
+    :global(.odo-reel) {
+      transition: none !important;
+      color: #FFFFFF !important;
     }
   }
 </style>
@@ -825,14 +883,16 @@ const supportingStats: SupportingStat[] = [
         setMotionPaused(!section.classList.contains('is-motion-paused'));
       });
 
+      const ledgerEl = section.querySelector<HTMLElement>('.milestones-ledger') || section;
       const syncInitialViewport = () => {
         const rect = section.getBoundingClientRect();
         const initiallyVisible = rect.top < window.innerHeight && rect.bottom > 0;
         section.classList.toggle('is-in-viewport', initiallyVisible);
-        return initiallyVisible;
+        const ledgerTop = ledgerEl.getBoundingClientRect().top;
+        return ledgerTop <= window.innerHeight * 0.68;
       };
 
-      const initiallyVisible = syncInitialViewport();
+      const ledgerInitiallyTriggered = syncInitialViewport();
 
       if (prefersReduced || !('IntersectionObserver' in window)) {
         section.classList.remove('is-pre-draw');
@@ -841,7 +901,7 @@ const supportingStats: SupportingStat[] = [
         return;
       }
 
-      if (!initiallyVisible) {
+      if (!ledgerInitiallyTriggered) {
         section.classList.add('is-pre-draw');
       }
 
@@ -855,55 +915,91 @@ const supportingStats: SupportingStat[] = [
 
         if (isBot) return;
 
-        const duration = 1200;
-        const targets = counters.map((el) => ({
-          el,
-          target: parseInt(el.dataset.target || el.textContent || '0', 10),
-        }));
+        // Upgrade counters into vertical rolling digit odometers (matching video 00:07-00:08)
+        counters.forEach((el, statIdx) => {
+          const rawTarget = (el.dataset.target || el.textContent || '0').trim();
+          const digits = Array.from(rawTarget);
+          if (!digits.every((d) => /^[0-9]$/.test(d))) return;
 
-        targets.forEach(({ el, target }) => {
-          if (Number.isFinite(target) && target > 0) {
-            el.textContent = '0';
-          }
-        });
+          el.setAttribute('aria-label', rawTarget);
+          el.textContent = '';
 
-        let startTime: number | null = null;
-        const tick = (now: number) => {
-          if (startTime === null) startTime = now;
-          const progress = Math.min((now - startTime) / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
+          const reels: HTMLElement[] = [];
+          digits.forEach((digitChar, digitIdx) => {
+            const targetDigit = parseInt(digitChar, 10);
+            const slot = document.createElement('span');
+            slot.className = 'odo-digit';
+            slot.setAttribute('aria-hidden', 'true');
 
-          targets.forEach(({ el, target }) => {
-            if (!Number.isFinite(target) || target <= 0) return;
-            el.textContent =
-              progress < 1 ? String(Math.floor(eased * target)) : String(target);
+            const reel = document.createElement('span');
+            reel.className = 'odo-reel';
+            const baseDelay = statIdx * 95 + digitIdx * 70;
+            const targetRow = targetDigit === 0 ? 10 : targetDigit;
+            reel.style.setProperty('--odo-delay', `${baseDelay}ms`);
+            reel.style.setProperty('--odo-color-delay', `${baseDelay + 260}ms`);
+            reel.style.setProperty('--odo-offset', `${-((targetRow * 100) / 11).toFixed(4)}%`);
+
+            for (let n = 0; n <= 10; n++) {
+              const cell = document.createElement('span');
+              cell.className = 'odo-cell';
+              cell.textContent = String(n % 10);
+              reel.appendChild(cell);
+            }
+
+            slot.appendChild(reel);
+            el.appendChild(slot);
+            reels.push(reel);
           });
 
-          if (progress < 1) {
-            window.requestAnimationFrame(tick);
-          }
-        };
-
-        window.requestAnimationFrame(tick);
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+              reels.forEach((reel) => reel.classList.add('is-settled'));
+            });
+          });
+        });
       };
 
-      if (initiallyVisible) {
+      if (ledgerInitiallyTriggered) {
         runRevealAndCount();
       }
 
-      const observer = new IntersectionObserver(
+      // Track whole-section visibility for Three.js/SVG pause-when-offscreen
+      const vpObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             section.classList.toggle('is-in-viewport', entry.isIntersecting);
+          });
+        },
+        { threshold: 0.05 }
+      );
+      vpObserver.observe(section);
+
+      // Fire hairline draw & odometer roll only when the ledger reaches the ~32% focal zone
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
             if (entry.isIntersecting) {
               runRevealAndCount();
+              revealObserver.disconnect();
             }
           });
         },
-        { threshold: 0.08 }
+        { threshold: 0.01, rootMargin: '0px 0px -32% 0px' }
       );
+      revealObserver.observe(ledgerEl);
 
-      observer.observe(section);
+      // Bottom-of-page failsafe
+      const onBottomCheck = () => {
+        if (hasAnimated) return;
+        if (
+          window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 64 &&
+          ledgerEl.getBoundingClientRect().top < window.innerHeight
+        ) {
+          runRevealAndCount();
+          revealObserver.disconnect();
+        }
+      };
+      window.addEventListener('scroll', onBottomCheck, { passive: true });
     });
   }
 

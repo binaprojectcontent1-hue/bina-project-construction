@@ -19,56 +19,56 @@ const { name } = Astro.props;
 >
   {name === 'planning' && (
     <g>
-      {/* Back layer: Blueprint drafting grid, corner registration crosses & translucent floorplan mass */}
+      {/* Back layer: monochrome drafting grid, corner registration crosses & floorplan partitions */}
       <g class="bp-layer-back">
-        <rect x="14" y="16" width="100" height="78" rx="4" fill="rgba(174, 210, 250, 0.06)" stroke="rgba(255, 255, 255, 0.26)" stroke-width="1.2" stroke-dasharray="3.5 3.5" />
-        <path d="M14 42 H114 M14 68 H114 M48 16 V94 M80 16 V94" stroke="rgba(255, 255, 255, 0.1)" stroke-width="1" />
+        <rect x="14" y="16" width="100" height="78" rx="4" stroke="rgba(255, 255, 255, 0.34)" stroke-width="1.2" stroke-dasharray="3.5 3.5" />
+        <path d="M14 42 H114 M14 68 H114 M48 16 V94 M80 16 V94" stroke="rgba(255, 255, 255, 0.3)" stroke-width="1" />
         <path d="M10 16 H18 M14 12 V20 M110 16 H118 M114 12 V20 M10 94 H18 M14 90 V98 M110 94 H118 M114 90 V98" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.2" stroke-linecap="round" />
 
-        {/* Room zones with subtle breathing blueprint luminance */}
-        <rect class="bp-room-glow bp-room-1" x="26" y="28" width="38" height="30" fill="rgba(174, 210, 250, 0.14)" />
-        <rect class="bp-room-glow bp-room-2" x="64" y="28" width="38" height="24" fill="rgba(255, 255, 255, 0.09)" />
-        <rect class="bp-room-glow bp-room-3" x="64" y="52" width="38" height="30" fill="rgba(174, 210, 250, 0.1)" />
+        {/* Subtle room zone outlines cycling in white */}
+        <rect class="bp-room-glow bp-room-1" x="29" y="31" width="32" height="24" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.1" />
+        <rect class="bp-room-glow bp-room-2" x="67" y="31" width="32" height="18" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.1" />
+        <rect class="bp-room-glow bp-room-3" x="67" y="55" width="32" height="24" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.1" />
 
         {/* Permanent architectural floorplan partition lines */}
         <path
           d="M26 28 H102 V82 H26 V28 Z M64 28 V60 M64 52 H102 M26 58 H48"
-          stroke="rgba(255, 255, 255, 0.56)"
+          stroke="rgba(255, 255, 255, 0.45)"
           stroke-width="1.6"
           stroke-linecap="round"
           stroke-linejoin="round"
         />
       </g>
 
-      {/* Front layer: Active drafting beam, animated door swing, and calibrated caliper */}
+      {/* Front layer: Solid white drafting beam, pivoting door leaf & sliding caliper */}
       <g class="bp-layer-front">
         <path
           class="bp-draw"
           pathLength="100"
           d="M26 28 H102 V82 H26 V28 Z M64 28 V60 M64 52 H102 M26 58 H48"
           stroke="#FFFFFF"
-          stroke-width="2.2"
+          stroke-width="2.4"
           stroke-linecap="round"
           stroke-linejoin="round"
         />
 
-        {/* Door swing arc & pivoting door leaf hinged cleanly at wall corner (48, 58) */}
-        <path d="M62 58 A14 14 0 0 0 48 44" stroke="rgba(174, 210, 250, 0.72)" stroke-width="1.35" stroke-dasharray="2.5 2.5" stroke-linecap="round" />
+        {/* Door swing arc & pivoting solid white door leaf */}
+        <path d="M62 58 A14 14 0 0 0 48 44" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.35" stroke-dasharray="2.5 2.5" stroke-linecap="round" />
         <g transform="translate(48, 58)">
           <g class="bp-door-leaf">
-            <line x1="0" y1="0" x2="0" y2="-14" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="2.1" stroke-linecap="round" />
+            <line x1="0" y1="0" x2="0" y2="-14" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
           </g>
-          <circle cx="0" cy="0" r="2.2" fill="#FFFFFF" />
+          <circle cx="0" cy="0" r="2.4" fill="#FFFFFF" />
         </g>
 
-        {/* Dimension ruler + sliding Ice Blue precision caliper */}
-        <line x1="26" y1="108" x2="102" y2="108" stroke="rgba(255, 255, 255, 0.48)" stroke-width="1.4" stroke-linecap="round" />
-        <line x1="26" y1="102" x2="26" y2="114" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
-        <line x1="102" y1="102" x2="102" y2="114" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+        {/* Dimension ruler + solid white sliding caliper */}
+        <line x1="26" y1="108" x2="102" y2="108" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.4" stroke-linecap="round" />
+        <line x1="26" y1="102" x2="26" y2="114" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+        <line x1="102" y1="102" x2="102" y2="114" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
         <g class="bp-caliper">
-          <line x1="64" y1="98" x2="64" y2="116" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="2" stroke-linecap="round" />
-          <polygon points="64,96 60,101 68,101" fill="var(--svc-bp-accent, #AED2FA)" />
-          <circle cx="64" cy="108" r="3.6" fill="#FFFFFF" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.6" />
+          <line x1="64" y1="98" x2="64" y2="116" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" />
+          <polygon points="64,95.5 59.5,101.5 68.5,101.5" fill="#FFFFFF" />
+          <circle cx="64" cy="108" r="3.8" fill="#FFFFFF" />
         </g>
       </g>
     </g>
@@ -76,59 +76,58 @@ const { name } = Astro.props;
 
   {name === 'siteplan' && (
     <g>
-      {/* Back layer: Estate land boundary, contour lines & volumetric zoning parcels */}
+      {/* Back layer: Estate boundary, contour guides & parcel blocks */}
       <g class="bp-layer-back">
-        <rect x="16" y="18" width="96" height="92" rx="6" fill="rgba(174, 210, 250, 0.06)" stroke="#FFFFFF" stroke-width="1.8" />
-        <path d="M16 64 H112 M64 18 V64" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.2" stroke-dasharray="4 4" />
-        {/* Topographic estate green contour */}
-        <path d="M20 96 C 36 86, 50 92, 68 82" stroke="rgba(174, 210, 250, 0.28)" stroke-width="1.15" />
-        <path d="M24 103 C 42 94, 58 98, 76 89" stroke="rgba(174, 210, 250, 0.2)" stroke-width="1.1" />
+        <rect x="16" y="18" width="96" height="92" rx="6" stroke="#FFFFFF" stroke-width="1.9" />
+        <path d="M16 64 H112 M64 18 V64" stroke="rgba(255, 255, 255, 0.32)" stroke-width="1.2" stroke-dasharray="4 4" />
+        <path d="M20 96 C 36 86, 50 92, 68 82" stroke="rgba(255, 255, 255, 0.34)" stroke-width="1.15" />
+        <path d="M24 103 C 42 94, 58 98, 76 89" stroke="rgba(255, 255, 255, 0.3)" stroke-width="1.1" />
 
-        {/* 3 Isometric parcel blocks that light up sequentially */}
+        {/* 3 Parcel blocks cycling cleanly in white line-art */}
         <g class="bp-lot bp-lot-1">
-          <rect x="26" y="28" width="28" height="24" rx="2.5" fill="rgba(174, 210, 250, 0.16)" stroke="rgba(255, 255, 255, 0.65)" stroke-width="1.35" />
-          <rect x="31" y="33" width="18" height="14" rx="1.5" fill="rgba(255, 255, 255, 0.1)" />
+          <rect x="26" y="28" width="28" height="24" rx="2.5" stroke="#FFFFFF" stroke-width="1.5" />
+          <rect x="31" y="33" width="18" height="14" rx="1.5" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.1" />
         </g>
         <g class="bp-lot bp-lot-2">
-          <rect x="74" y="28" width="28" height="24" rx="2.5" fill="rgba(174, 210, 250, 0.16)" stroke="rgba(255, 255, 255, 0.65)" stroke-width="1.35" />
-          <rect x="79" y="33" width="18" height="14" rx="1.5" fill="rgba(255, 255, 255, 0.1)" />
+          <rect x="74" y="28" width="28" height="24" rx="2.5" stroke="#FFFFFF" stroke-width="1.5" />
+          <rect x="79" y="33" width="18" height="14" rx="1.5" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.1" />
         </g>
         <g class="bp-lot bp-lot-3">
-          <rect x="64" y="76" width="36" height="22" rx="2.5" fill="rgba(174, 210, 250, 0.16)" stroke="rgba(255, 255, 255, 0.65)" stroke-width="1.35" />
-          <rect x="70" y="81" width="24" height="12" rx="1.5" fill="rgba(255, 255, 255, 0.1)" />
+          <rect x="64" y="76" width="36" height="22" rx="2.5" stroke="#FFFFFF" stroke-width="1.5" />
+          <rect x="70" y="81" width="24" height="12" rx="1.5" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.1" />
         </g>
       </g>
 
-      {/* Front layer: Curving main avenue utility flow + 3 synchronized zoning radar pins */}
+      {/* Front layer: Main avenue utility flow + 3 solid white radar pins */}
       <g class="bp-layer-front">
         <path
           d="M18 86 C 44 64, 72 78, 108 46"
-          stroke="rgba(255, 255, 255, 0.45)"
+          stroke="rgba(255, 255, 255, 0.38)"
           stroke-width="4.2"
           stroke-linecap="round"
         />
         <path
           class="bp-road-flow"
           d="M18 86 C 44 64, 72 78, 108 46"
-          stroke="var(--svc-bp-accent, #AED2FA)"
-          stroke-width="2"
+          stroke="#FFFFFF"
+          stroke-width="2.2"
           stroke-dasharray="9 13"
           stroke-linecap="round"
         />
 
         <g class="bp-pin bp-pin-1">
-          <circle cx="40" cy="40" r="8.5" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.5" class="bp-pin-ring" />
-          <circle cx="40" cy="40" r="13.5" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.1" class="bp-pin-ring-outer" />
+          <circle cx="40" cy="40" r="8.5" stroke="#FFFFFF" stroke-width="1.6" class="bp-pin-ring" />
+          <circle cx="40" cy="40" r="13.5" stroke="#FFFFFF" stroke-width="1.2" class="bp-pin-ring-outer" />
           <circle cx="40" cy="40" r="3.6" fill="#FFFFFF" />
         </g>
         <g class="bp-pin bp-pin-2">
-          <circle cx="88" cy="40" r="8.5" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.5" class="bp-pin-ring" />
-          <circle cx="88" cy="40" r="13.5" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.1" class="bp-pin-ring-outer" />
+          <circle cx="88" cy="40" r="8.5" stroke="#FFFFFF" stroke-width="1.6" class="bp-pin-ring" />
+          <circle cx="88" cy="40" r="13.5" stroke="#FFFFFF" stroke-width="1.2" class="bp-pin-ring-outer" />
           <circle cx="88" cy="40" r="3.6" fill="#FFFFFF" />
         </g>
         <g class="bp-pin bp-pin-3">
-          <circle cx="82" cy="87" r="8.5" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.5" class="bp-pin-ring" />
-          <circle cx="82" cy="87" r="13.5" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.1" class="bp-pin-ring-outer" />
+          <circle cx="82" cy="87" r="8.5" stroke="#FFFFFF" stroke-width="1.6" class="bp-pin-ring" />
+          <circle cx="82" cy="87" r="13.5" stroke="#FFFFFF" stroke-width="1.2" class="bp-pin-ring-outer" />
           <circle cx="82" cy="87" r="3.6" fill="#FFFFFF" />
         </g>
       </g>
@@ -137,322 +136,42 @@ const { name } = Astro.props;
 
   {name === 'rab' && (
     <g>
-      {/* Back layer: Layered BOQ specification sheets with depth offset */}
+      {/* Back layer: Layered BOQ sheets without translucent fills */}
       <g class="bp-layer-back">
-        <rect x="22" y="22" width="68" height="88" rx="4" fill="rgba(255, 255, 255, 0.05)" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.25" />
+        <rect x="22" y="22" width="68" height="88" rx="4" stroke="rgba(255, 255, 255, 0.34)" stroke-width="1.25" />
         <path
           d="M28 16 H82 L96 30 V104 H28 V16 Z"
-          fill="rgba(174, 210, 250, 0.09)"
           stroke="#FFFFFF"
-          stroke-width="1.9"
+          stroke-width="2"
           stroke-linejoin="round"
         />
-        <path d="M82 16 V30 H96" fill="rgba(255, 255, 255, 0.16)" stroke="rgba(255, 255, 255, 0.65)" stroke-width="1.4" stroke-linejoin="round" />
+        <path d="M82 16 V30 H96" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" />
 
-        {/* Header ledger bar */}
-        <line x1="39" y1="32" x2="70" y2="32" stroke="rgba(255, 255, 255, 0.5)" stroke-width="2" stroke-linecap="round" />
-        <line x1="39" y1="84" x2="72" y2="84" stroke="rgba(255, 255, 255, 0.28)" stroke-width="1.2" stroke-dasharray="3 3" />
+        <line x1="39" y1="32" x2="70" y2="32" stroke="rgba(255, 255, 255, 0.45)" stroke-width="2" stroke-linecap="round" />
+        <line x1="39" y1="84" x2="72" y2="84" stroke="rgba(255, 255, 255, 0.36)" stroke-width="1.2" stroke-dasharray="3 3" />
       </g>
 
-      {/* Front layer: 3 Staggered itemized BOQ cost tracks + total bar + verification seal */}
+      {/* Front layer: Solid white BOQ bars + total bar + solid white-navy approval stamp */}
       <g class="bp-layer-front">
-        {/* Track 1 */}
-        <line x1="39" y1="48" x2="84" y2="48" stroke="rgba(255, 255, 255, 0.2)" stroke-width="4" stroke-linecap="round" />
-        <line class="bp-bar bp-bar-1" x1="39" y1="48" x2="80" y2="48" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+        <line x1="39" y1="48" x2="84" y2="48" stroke="rgba(255, 255, 255, 0.3)" stroke-width="4" stroke-linecap="round" />
+        <line class="bp-bar bp-bar-1" x1="39" y1="48" x2="80" y2="48" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" />
 
-        {/* Track 2 */}
-        <line x1="39" y1="62" x2="84" y2="62" stroke="rgba(255, 255, 255, 0.2)" stroke-width="4" stroke-linecap="round" />
-        <line class="bp-bar bp-bar-2" x1="39" y1="62" x2="70" y2="62" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+        <line x1="39" y1="62" x2="84" y2="62" stroke="rgba(255, 255, 255, 0.3)" stroke-width="4" stroke-linecap="round" />
+        <line class="bp-bar bp-bar-2" x1="39" y1="62" x2="70" y2="62" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" />
 
-        {/* Track 3 */}
-        <line x1="39" y1="76" x2="84" y2="76" stroke="rgba(255, 255, 255, 0.2)" stroke-width="4" stroke-linecap="round" />
-        <line class="bp-bar bp-bar-3" x1="39" y1="76" x2="76" y2="76" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="4" stroke-linecap="round" />
+        <line x1="39" y1="76" x2="84" y2="76" stroke="rgba(255, 255, 255, 0.3)" stroke-width="4" stroke-linecap="round" />
+        <line class="bp-bar bp-bar-3" x1="39" y1="76" x2="76" y2="76" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" />
 
-        {/* Total lock highlight */}
-        <rect class="bp-rab-total" x="39" y="90" width="32" height="6" rx="3" fill="var(--svc-bp-accent, #AED2FA)" />
+        <rect class="bp-rab-total" x="39" y="90" width="32" height="6" rx="3" fill="#FFFFFF" />
 
-        {/* Approval verification badge */}
+        {/* Solid navy cutout mask with crisp pure white ring & checkmark */}
         <g class="bp-check-badge">
-          <circle cx="94" cy="94" r="15.5" fill="rgba(13, 25, 43, 0.88)" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="2" />
-          <circle cx="94" cy="94" r="11.5" stroke="rgba(174, 210, 250, 0.35)" stroke-width="1" stroke-dasharray="2.5 2.5" />
+          <circle cx="94" cy="94" r="15.5" fill="#0D192B" stroke="#FFFFFF" stroke-width="2.2" />
+          <circle cx="94" cy="94" r="11.5" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1" stroke-dasharray="2.5 2.5" />
           <path
             class="bp-check"
             pathLength="100"
             d="M87.5 94.2 L92 98.6 L101 89.6"
-            stroke="#FFFFFF"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </g>
-      </g>
-    </g>
-  )}
-
-  {name === 'geoelectric' && (
-    <g>
-      {/* Back layer: Subsurface soil strata translucent bands + datum horizon */}
-      <g class="bp-layer-back">
-        <path d="M14 50 H114 V72 Q 64 66, 14 72 Z" fill="rgba(255, 255, 255, 0.06)" />
-        <path class="bp-strata bp-strata-1" d="M14 72 Q 64 66, 114 72 V94 Q 64 102, 14 94 Z" fill="rgba(174, 210, 250, 0.1)" />
-        <path class="bp-strata bp-strata-2" d="M14 94 Q 64 102, 114 94 V112 H14 Z" fill="rgba(174, 210, 250, 0.16)" />
-
-        <line x1="14" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
-        <path d="M14 72 Q 64 66, 114 72" stroke="rgba(255, 255, 255, 0.3)" stroke-width="1.25" />
-        <path d="M14 94 Q 64 102, 114 94" stroke="rgba(255, 255, 255, 0.3)" stroke-width="1.25" />
-      </g>
-
-      {/* Front layer: Surface electrodes, current injection arc & 3 cascading resistivity waves */}
-      <g class="bp-layer-front">
-        {/* Electrodes & meter console */}
-        <path d="M34 30 V54 M28 30 H40 M94 30 V54 M88 30 H100" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
-        <rect x="54" y="24" width="20" height="12" rx="2.5" fill="rgba(174, 210, 250, 0.22)" stroke="#FFFFFF" stroke-width="1.5" />
-        <circle class="bp-meter-led" cx="64" cy="30" r="2.2" fill="var(--svc-bp-accent, #AED2FA)" />
-
-        {/* Current arc between electrodes */}
-        <path d="M34 30 C 46 18, 82 18, 94 30" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.4" />
-        <path class="bp-arc-current" d="M34 30 C 46 18, 82 18, 94 30" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="2" stroke-dasharray="6 10" stroke-linecap="round" />
-
-        {/* Subsurface resistivity waves illuminating aquifer */}
-        <path class="bp-wave bp-wave-1" d="M46 54 A 18 15 0 0 0 82 54" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="2.1" stroke-linecap="round" />
-        <path class="bp-wave bp-wave-2" d="M35 54 A 29 27 0 0 0 93 54" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="2" stroke-linecap="round" />
-        <path class="bp-wave bp-wave-3" d="M23 54 A 41 42 0 0 0 105 54" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" />
-      </g>
-    </g>
-  )}
-
-  {name === 'structure' && (
-    <g>
-      {/* Back layer: Footplate foundations, concrete portal infill & baseline */}
-      <g class="bp-layer-back">
-        <line x1="14" y1="106" x2="114" y2="106" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.5" stroke-linecap="round" />
-        <rect x="24" y="96" width="20" height="10" rx="1.5" fill="rgba(174, 210, 250, 0.16)" stroke="#FFFFFF" stroke-width="1.7" />
-        <rect x="84" y="96" width="20" height="10" rx="1.5" fill="rgba(174, 210, 250, 0.16)" stroke="#FFFFFF" stroke-width="1.7" />
-
-        {/* Volumetric structural bay shading */}
-        <rect x="34" y="42" width="60" height="28" fill="rgba(174, 210, 250, 0.1)" />
-        <rect x="34" y="70" width="60" height="26" fill="rgba(255, 255, 255, 0.05)" />
-
-        {/* Primary reinforced concrete frame */}
-        <path
-          d="M34 96 V42 H94 V96 M34 70 H94"
-          stroke="#FFFFFF"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </g>
-
-      {/* Front layer: Responsive X-bracing, stress-locking joint nodes & downward load arrows */}
-      <g class="bp-layer-front">
-        <path
-          class="bp-brace"
-          d="M34 42 L94 70 M94 42 L34 70"
-          stroke="var(--svc-bp-accent, #AED2FA)"
-          stroke-width="2"
-          stroke-linecap="round"
-        />
-        <path
-          class="bp-brace-lower"
-          d="M34 70 L94 96 M94 70 L34 96"
-          stroke="rgba(174, 210, 250, 0.45)"
-          stroke-width="1.35"
-          stroke-dasharray="4 4"
-          stroke-linecap="round"
-        />
-
-        {/* Beam-column joint lock nodes */}
-        <circle class="bp-joint" cx="34" cy="42" r="3.6" fill="var(--svc-bp-accent, #AED2FA)" stroke="#FFFFFF" stroke-width="1.2" />
-        <circle class="bp-joint" cx="94" cy="42" r="3.6" fill="var(--svc-bp-accent, #AED2FA)" stroke="#FFFFFF" stroke-width="1.2" />
-        <circle class="bp-joint" cx="34" cy="70" r="3.2" fill="#FFFFFF" />
-        <circle class="bp-joint" cx="94" cy="70" r="3.2" fill="#FFFFFF" />
-
-        {/* Vertical engineering load arrows */}
-        <g class="bp-load">
-          <path d="M44 16 V32 M39.5 27.5 L44 32 L48.5 27.5" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M64 13 V32 M59 27 L64 32 L69 27" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M84 16 V32 M79.5 27.5 L84 32 L88.5 27.5" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-        </g>
-      </g>
-    </g>
-  )}
-
-  {name === 'renovation' && (
-    <g>
-      {/* Back layer: Vertical elevation guides & solid ground-floor existing structure */}
-      <g class="bp-layer-back">
-        <line x1="28" y1="18" x2="28" y2="108" stroke="rgba(255, 255, 255, 0.24)" stroke-width="1.2" stroke-dasharray="3.5 3.5" />
-        <line x1="100" y1="18" x2="100" y2="108" stroke="rgba(255, 255, 255, 0.24)" stroke-width="1.2" stroke-dasharray="3.5 3.5" />
-
-        {/* Fixed 1st floor structure */}
-        <rect x="34" y="74" width="60" height="32" fill="rgba(255, 255, 255, 0.09)" />
-        <path d="M24 106 H104 M34 106 V74 H94 V106" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-        <rect x="57" y="84" width="14" height="22" fill="rgba(174, 210, 250, 0.16)" stroke="rgba(255, 255, 255, 0.8)" stroke-width="1.5" />
-      </g>
-
-      {/* Front layer: Rising 2nd story module with glowing windows + gable roof + elevation arrows */}
-      <g class="bp-layer-front">
-        <g class="bp-floor-rise">
-          <rect x="34" y="48" width="60" height="26" fill="rgba(174, 210, 250, 0.16)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
-          <polygon points="27,49 64,22 101,49" fill="rgba(174, 210, 250, 0.22)" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="2.2" stroke-linejoin="round" />
-          <rect class="bp-win-glow" x="43" y="55" width="14" height="10" rx="1.5" fill="rgba(255, 255, 255, 0.24)" stroke="#FFFFFF" stroke-width="1.5" />
-          <rect class="bp-win-glow" x="71" y="55" width="14" height="10" rx="1.5" fill="rgba(255, 255, 255, 0.24)" stroke="#FFFFFF" stroke-width="1.5" />
-        </g>
-
-        <g class="bp-arrow-up">
-          <path d="M16 64 V42 M12 46 L16 42 L20 46" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M112 64 V42 M108 46 L112 42 L116 46" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-        </g>
-      </g>
-    </g>
-  )}
-
-  {name === 'development' && (
-    <g>
-      {/* Back layer: Site horizon + multi-unit residential & commercial silhouette */}
-      <g class="bp-layer-back">
-        <line x1="12" y1="106" x2="116" y2="106" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
-
-        {/* Left residential unit */}
-        <rect x="18" y="68" width="24" height="38" fill="rgba(255, 255, 255, 0.08)" stroke="#FFFFFF" stroke-width="1.75" stroke-linejoin="round" />
-        <path d="M24 77 H36 M24 86 H36 M24 95 H36" stroke="rgba(255, 255, 255, 0.5)" stroke-width="1.5" stroke-linecap="round" />
-
-        {/* Right multi-story development structure */}
-        <rect x="74" y="58" width="36" height="48" fill="rgba(174, 210, 250, 0.14)" stroke="#FFFFFF" stroke-width="1.85" stroke-linejoin="round" />
-        <path d="M82 68 H90 M96 68 H102 M82 78 H90 M96 78 H102 M82 88 H90 M96 88 H102" stroke="rgba(255, 255, 255, 0.6)" stroke-width="1.6" stroke-linecap="round" />
-
-        {/* Tower crane vertical truss mast */}
-        <path d="M52 106 V26 M60 106 V26 M46 106 H66" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" />
-        <path d="M52 102 L60 90 L52 78 L60 66 L52 54 L60 42 L52 30" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.15" />
-      </g>
-
-      {/* Front layer: Pivoting crane jib centered at mast pivot (56, 30), sliding trolley + hoisting module */}
-      <g class="bp-layer-front">
-        <g transform="translate(56, 30)">
-          <g class="bp-crane-jib">
-            <path d="M-30 0 H48 M0 -11 L38 0 M0 -11 L-26 0" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
-            <rect x="-30" y="-5" width="11" height="8" rx="1" fill="rgba(174, 210, 250, 0.25)" stroke="#FFFFFF" stroke-width="1.35" />
-            <circle class="bp-crane-beacon" cx="0" cy="-13" r="2.8" fill="var(--svc-bp-accent, #AED2FA)" />
-
-            {/* Moving trolley carriage + vertically hoisting building module */}
-            <g class="bp-crane-trolley">
-              <rect x="32" y="-2" width="9" height="4.5" rx="1" fill="#FFFFFF" />
-              <g class="bp-crane-load">
-                <line x1="36.5" y1="2" x2="36.5" y2="14" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.6" stroke-linecap="round" />
-                <rect x="28.5" y="14" width="16" height="9" rx="1.5" fill="rgba(174, 210, 250, 0.26)" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.8" />
-              </g>
-            </g>
-          </g>
-        </g>
-      </g>
-    </g>
-  )}
-
-  {name === 'leakage' && (
-    <g>
-      {/* Back layer: Cross-section reinforced concrete roof deck with fracture seam */}
-      <g class="bp-layer-back">
-        <path d="M16 74 H58 V96 H16 Z M70 74 H112 V96 H70 Z" fill="rgba(255, 255, 255, 0.09)" />
-        <path d="M16 74 H58 M70 74 H112 M16 96 H112" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
-        <path d="M16 74 V96 M112 74 V96" stroke="rgba(255, 255, 255, 0.4)" stroke-width="1.5" />
-        {/* Structural crack seam */}
-        <path d="M64 74 L60 82 L67 88 L62 96" stroke="rgba(255, 255, 255, 0.65)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
-      </g>
-
-      {/* Front layer: Active waterproof injection seal band + stopped droplet + ripple shield */}
-      <g class="bp-layer-front">
-        <line x1="34" y1="71" x2="94" y2="71" stroke="rgba(174, 210, 250, 0.24)" stroke-width="3.6" stroke-linecap="round" />
-        <line
-          class="bp-seal-line"
-          pathLength="100"
-          x1="34"
-          y1="71"
-          x2="94"
-          y2="71"
-          stroke="var(--svc-bp-accent, #AED2FA)"
-          stroke-width="4.2"
-          stroke-linecap="round"
-        />
-
-        {/* Protective shield splash ripple on seal contact */}
-        <path class="bp-seal-ripple" d="M52 66 Q 64 58, 76 66" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.7" stroke-linecap="round" />
-
-        {/* Falling droplet stopped safely above sealed joint */}
-        <path
-          class="bp-drop-stop"
-          d="M64 20 C64 20 73 32 73 38.5 A9 9 0 0 1 55 38.5 C55 32 64 20 64 20 Z"
-          fill="rgba(174, 210, 250, 0.24)"
-          stroke="#FFFFFF"
-          stroke-width="2"
-          stroke-linejoin="round"
-        />
-      </g>
-    </g>
-  )}
-
-  {name === 'waterproofing' && (
-    <g>
-      {/* Back layer: Concrete slab substrate with hatching & protective membrane arch */}
-      <g class="bp-layer-back">
-        <rect x="20" y="84" width="88" height="20" rx="3" fill="rgba(255, 255, 255, 0.08)" stroke="rgba(255, 255, 255, 0.68)" stroke-width="1.8" />
-        <path d="M34 84 L28 104 M54 84 L48 104 M74 84 L68 104 M94 84 L88 104" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1.2" />
-
-        {/* Elastomeric waterproof membrane plane */}
-        <path
-          d="M16 76 Q 64 62, 112 76 L112 82 Q 64 68, 16 82 Z"
-          fill="rgba(174, 210, 250, 0.2)"
-        />
-      </g>
-
-      {/* Front layer: Luminous flexing barrier + 3 hydrophobic deflecting rain droplets */}
-      <g class="bp-layer-front">
-        <path
-          class="bp-membrane"
-          d="M16 76 Q 64 62, 112 76"
-          stroke="var(--svc-bp-accent, #AED2FA)"
-          stroke-width="3.2"
-          stroke-linecap="round"
-        />
-
-        <g class="bp-rain bp-rain-left">
-          <path d="M38 24 V39" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" />
-          <path d="M30 58 Q 38 50, 46 58" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.75" stroke-linecap="round" />
-        </g>
-        <g class="bp-rain bp-rain-mid">
-          <path d="M64 18 V35" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
-          <path d="M55 54 Q 64 45, 73 54" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.85" stroke-linecap="round" />
-        </g>
-        <g class="bp-rain bp-rain-right">
-          <path d="M90 24 V39" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" />
-          <path d="M82 58 Q 90 50, 98 58" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.75" stroke-linecap="round" />
-        </g>
-      </g>
-    </g>
-  )}
-
-  {name === 'permitting' && (
-    <g>
-      {/* Back layer: PBG/SLF official compliance dossier & architectural elevation plate */}
-      <g class="bp-layer-back">
-        <rect x="22" y="16" width="72" height="90" rx="5" fill="rgba(174, 210, 250, 0.08)" stroke="#FFFFFF" stroke-width="1.9" />
-        {/* Architectural building elevation plate inside permit */}
-        <rect x="33" y="27" width="50" height="32" rx="2.5" fill="rgba(255, 255, 255, 0.08)" stroke="rgba(255, 255, 255, 0.35)" stroke-width="1.2" />
-        <path d="M42 46 L58 34 L74 46 M46 46 V55 H70 V46" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-        <line x1="34" y1="71" x2="76" y2="71" stroke="rgba(255, 255, 255, 0.5)" stroke-width="1.8" stroke-linecap="round" />
-        <line x1="34" y1="82" x2="62" y2="82" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.8" stroke-linecap="round" />
-      </g>
-
-      {/* Front layer: Active compliance scanner beam + circular approval stamp & check */}
-      <g class="bp-layer-front">
-        <line class="bp-doc-scan" x1="28" y1="26" x2="88" y2="26" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="2" stroke-linecap="round" />
-
-        <g class="bp-stamp">
-          <circle cx="90" cy="92" r="18" fill="rgba(13, 25, 43, 0.92)" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="2.1" />
-          <circle cx="90" cy="92" r="13.5" stroke="rgba(174, 210, 250, 0.45)" stroke-width="1.1" stroke-dasharray="3 3" />
-          <path
-            class="bp-stamp-check"
-            pathLength="100"
-            d="M82.5 92.4 L87.8 97.6 L98 87.2"
             stroke="#FFFFFF"
             stroke-width="2.5"
             stroke-linecap="round"
@@ -463,44 +182,282 @@ const { name } = Astro.props;
     </g>
   )}
 
+  {name === 'geoelectric' && (
+    <g>
+      {/* Back layer: Subsurface soil strata contour lines */}
+      <g class="bp-layer-back">
+        <line x1="14" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+        <path class="bp-strata bp-strata-1" d="M14 72 Q 64 66, 114 72" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.35" stroke-dasharray="4 3" />
+        <path class="bp-strata bp-strata-2" d="M14 94 Q 64 102, 114 94" stroke="rgba(255, 255, 255, 0.36)" stroke-width="1.35" stroke-dasharray="4 3" />
+        <line x1="14" y1="112" x2="114" y2="112" stroke="rgba(255, 255, 255, 0.3)" stroke-width="1.2" />
+      </g>
+
+      {/* Front layer: Surface electrodes, solid white current arc & resistivity waves */}
+      <g class="bp-layer-front">
+        <path d="M34 30 V54 M28 30 H40 M94 30 V54 M88 30 H100" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+        <rect x="54" y="24" width="20" height="12" rx="2.5" fill="#0D192B" stroke="#FFFFFF" stroke-width="1.8" />
+        <circle class="bp-meter-led" cx="64" cy="30" r="2.5" fill="#FFFFFF" />
+
+        <path d="M34 30 C 46 18, 82 18, 94 30" stroke="rgba(255, 255, 255, 0.35)" stroke-width="1.4" />
+        <path class="bp-arc-current" d="M34 30 C 46 18, 82 18, 94 30" stroke="#FFFFFF" stroke-width="2.2" stroke-dasharray="6 10" stroke-linecap="round" />
+
+        <path class="bp-wave bp-wave-1" d="M46 54 A 18 15 0 0 0 82 54" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+        <path class="bp-wave bp-wave-2" d="M35 54 A 29 27 0 0 0 93 54" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" />
+        <path class="bp-wave bp-wave-3" d="M23 54 A 41 42 0 0 0 105 54" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
+      </g>
+    </g>
+  )}
+
+  {name === 'structure' && (
+    <g>
+      {/* Back layer: Footplates & reinforced concrete frame */}
+      <g class="bp-layer-back">
+        <line x1="14" y1="106" x2="114" y2="106" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.5" stroke-linecap="round" />
+        <rect x="24" y="96" width="20" height="10" rx="1.5" stroke="#FFFFFF" stroke-width="1.8" />
+        <rect x="84" y="96" width="20" height="10" rx="1.5" stroke="#FFFFFF" stroke-width="1.8" />
+
+        <path
+          d="M34 96 V42 H94 V96 M34 70 H94"
+          stroke="#FFFFFF"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+
+      {/* Front layer: Pure white X-bracing, solid white joint locks & load arrows */}
+      <g class="bp-layer-front">
+        <path
+          class="bp-brace"
+          d="M34 42 L94 70 M94 42 L34 70"
+          stroke="#FFFFFF"
+          stroke-width="2.1"
+          stroke-linecap="round"
+        />
+        <path
+          class="bp-brace-lower"
+          d="M34 70 L94 96 M94 70 L34 96"
+          stroke="rgba(255, 255, 255, 0.45)"
+          stroke-width="1.4"
+          stroke-dasharray="4 4"
+          stroke-linecap="round"
+        />
+
+        <circle class="bp-joint" cx="34" cy="42" r="3.6" fill="#FFFFFF" />
+        <circle class="bp-joint" cx="94" cy="42" r="3.6" fill="#FFFFFF" />
+        <circle class="bp-joint" cx="34" cy="70" r="3.4" fill="#FFFFFF" />
+        <circle class="bp-joint" cx="94" cy="70" r="3.4" fill="#FFFFFF" />
+
+        <g class="bp-load">
+          <path d="M44 16 V32 M39.5 27.5 L44 32 L48.5 27.5" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M64 13 V32 M59 27 L64 32 L69 27" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M84 16 V32 M79.5 27.5 L84 32 L88.5 27.5" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+    </g>
+  )}
+
+  {name === 'renovation' && (
+    <g>
+      {/* Back layer: Elevation guides & ground floor existing structure */}
+      <g class="bp-layer-back">
+        <line x1="28" y1="18" x2="28" y2="108" stroke="rgba(255, 255, 255, 0.34)" stroke-width="1.2" stroke-dasharray="3.5 3.5" />
+        <line x1="100" y1="18" x2="100" y2="108" stroke="rgba(255, 255, 255, 0.34)" stroke-width="1.2" stroke-dasharray="3.5 3.5" />
+
+        <path d="M24 106 H104 M34 106 V74 H94 V106" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="57" y="84" width="14" height="22" stroke="#FFFFFF" stroke-width="1.6" />
+      </g>
+
+      {/* Front layer: Solid white rising 2nd story, roof & elevation arrows */}
+      <g class="bp-layer-front">
+        <g class="bp-floor-rise">
+          <rect x="34" y="48" width="60" height="26" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" />
+          <polygon points="27,49 64,22 101,49" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" />
+          <rect class="bp-win-glow" x="43" y="55" width="14" height="10" rx="1.5" fill="#FFFFFF" />
+          <rect class="bp-win-glow" x="71" y="55" width="14" height="10" rx="1.5" fill="#FFFFFF" />
+        </g>
+
+        <g class="bp-arrow-up">
+          <path d="M16 64 V42 M12 46 L16 42 L20 46" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M112 64 V42 M108 46 L112 42 L116 46" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+    </g>
+  )}
+
+  {name === 'development' && (
+    <g>
+      {/* Back layer: Horizon, multi-unit building outlines & crane mast */}
+      <g class="bp-layer-back">
+        <line x1="12" y1="106" x2="116" y2="106" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+
+        <rect x="18" y="68" width="24" height="38" stroke="#FFFFFF" stroke-width="1.85" stroke-linejoin="round" />
+        <path d="M24 77 H36 M24 86 H36 M24 95 H36" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.5" stroke-linecap="round" />
+
+        <rect x="74" y="58" width="36" height="48" stroke="#FFFFFF" stroke-width="1.95" stroke-linejoin="round" />
+        <path d="M82 68 H90 M96 68 H102 M82 78 H90 M96 78 H102 M82 88 H90 M96 88 H102" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.6" stroke-linecap="round" />
+
+        <path d="M52 106 V26 M60 106 V26 M46 106 H66" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" />
+        <path d="M52 102 L60 90 L52 78 L60 66 L52 54 L60 42 L52 30" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.15" />
+      </g>
+
+      {/* Front layer: Pivoting crane jib, solid white beacon, trolley & hoisted module */}
+      <g class="bp-layer-front">
+        <g transform="translate(56, 30)">
+          <g class="bp-crane-jib">
+            <path d="M-30 0 H48 M0 -11 L38 0 M0 -11 L-26 0" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="-30" y="-5" width="11" height="8" rx="1" stroke="#FFFFFF" stroke-width="1.6" />
+            <circle class="bp-crane-beacon" cx="0" cy="-13" r="2.8" fill="#FFFFFF" />
+
+            <g class="bp-crane-trolley">
+              <rect x="32" y="-2" width="9" height="4.5" rx="1" fill="#FFFFFF" />
+              <g class="bp-crane-load">
+                <line x1="36.5" y1="2" x2="36.5" y2="14" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+                <rect x="28.5" y="14" width="16" height="9" rx="1.5" stroke="#FFFFFF" stroke-width="2" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  )}
+
+  {name === 'leakage' && (
+    <g>
+      {/* Back layer: Roof deck cross-section & crack seam */}
+      <g class="bp-layer-back">
+        <path d="M16 74 H58 M70 74 H112 M16 96 H112" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" />
+        <path d="M16 74 V96 M112 74 V96" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.5" />
+        <path d="M64 74 L60 82 L67 88 L62 96" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+
+      {/* Front layer: Solid white seal band, splash ripple & droplet */}
+      <g class="bp-layer-front">
+        <line x1="34" y1="71" x2="94" y2="71" stroke="rgba(255, 255, 255, 0.34)" stroke-width="3.6" stroke-linecap="round" />
+        <line
+          class="bp-seal-line"
+          pathLength="100"
+          x1="34"
+          y1="71"
+          x2="94"
+          y2="71"
+          stroke="#FFFFFF"
+          stroke-width="4.4"
+          stroke-linecap="round"
+        />
+
+        <path class="bp-seal-ripple" d="M52 66 Q 64 58, 76 66" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+
+        <path
+          class="bp-drop-stop"
+          d="M64 20 C64 20 73 32 73 38.5 A9 9 0 0 1 55 38.5 C55 32 64 20 64 20 Z"
+          stroke="#FFFFFF"
+          stroke-width="2.2"
+          stroke-linejoin="round"
+        />
+      </g>
+    </g>
+  )}
+
+  {name === 'waterproofing' && (
+    <g>
+      {/* Back layer: Concrete slab substrate & hatching lines */}
+      <g class="bp-layer-back">
+        <rect x="20" y="84" width="88" height="20" rx="3" stroke="#FFFFFF" stroke-width="1.9" />
+        <path d="M34 84 L28 104 M54 84 L48 104 M74 84 L68 104 M94 84 L88 104" stroke="rgba(255, 255, 255, 0.34)" stroke-width="1.2" />
+      </g>
+
+      {/* Front layer: Pure white flexing membrane & 3 deflecting rain droplets */}
+      <g class="bp-layer-front">
+        <path
+          class="bp-membrane"
+          d="M16 76 Q 64 62, 112 76"
+          stroke="#FFFFFF"
+          stroke-width="3.4"
+          stroke-linecap="round"
+        />
+
+        <g class="bp-rain bp-rain-left">
+          <path d="M38 24 V39" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M30 58 Q 38 50, 46 58" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+        </g>
+        <g class="bp-rain bp-rain-mid">
+          <path d="M64 18 V35" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" />
+          <path d="M55 54 Q 64 45, 73 54" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+        </g>
+        <g class="bp-rain bp-rain-right">
+          <path d="M90 24 V39" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M82 58 Q 90 50, 98 58" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+        </g>
+      </g>
+    </g>
+  )}
+
+  {name === 'permitting' && (
+    <g>
+      {/* Back layer: PBG/SLF dossier & building elevation plate */}
+      <g class="bp-layer-back">
+        <rect x="22" y="16" width="72" height="90" rx="5" stroke="#FFFFFF" stroke-width="2" />
+        <rect x="33" y="27" width="50" height="32" rx="2.5" stroke="rgba(255, 255, 255, 0.42)" stroke-width="1.3" />
+        <path d="M42 46 L58 34 L74 46 M46 46 V55 H70 V46" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="34" y1="71" x2="76" y2="71" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.8" stroke-linecap="round" />
+        <line x1="34" y1="82" x2="62" y2="82" stroke="rgba(255, 255, 255, 0.4)" stroke-width="1.8" stroke-linecap="round" />
+      </g>
+
+      {/* Front layer: Pure white scanner line + solid navy-white approval stamp */}
+      <g class="bp-layer-front">
+        <line class="bp-doc-scan" x1="28" y1="26" x2="88" y2="26" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+
+        <g class="bp-stamp">
+          <circle cx="90" cy="92" r="18" fill="#0D192B" stroke="#FFFFFF" stroke-width="2.3" />
+          <circle cx="90" cy="92" r="13.5" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.1" stroke-dasharray="3 3" />
+          <path
+            class="bp-stamp-check"
+            pathLength="100"
+            d="M82.5 92.4 L87.8 97.6 L98 87.2"
+            stroke="#FFFFFF"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </g>
+      </g>
+    </g>
+  )}
+
   {name === 'maket' && (
     <g>
-      {/* Back layer: Isometric calibrated scale baseplate & synchronized soft shadow */}
+      {/* Back layer: Isometric baseplate & scale ticks */}
       <g class="bp-layer-back">
         <path
           d="M64 74 L112 92 L64 110 L16 92 Z"
-          fill="rgba(174, 210, 250, 0.1)"
           stroke="#FFFFFF"
-          stroke-width="1.85"
+          stroke-width="1.95"
           stroke-linejoin="round"
         />
-        <path d="M32 98 L38 100.3 M46 103.5 L52 105.8 M76 105.8 L82 103.5 M90 100.3 L96 98" stroke="rgba(255, 255, 255, 0.56)" stroke-width="1.35" stroke-linecap="round" />
-        <ellipse class="bp-model-shadow" cx="64" cy="91" rx="22" ry="7.5" fill="rgba(174, 210, 250, 0.25)" />
+        <path d="M32 98 L38 100.3 M46 103.5 L52 105.8 M76 105.8 L82 103.5 M90 100.3 L96 98" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.35" stroke-linecap="round" />
+        <ellipse class="bp-model-shadow" cx="64" cy="91" rx="22" ry="7.5" stroke="rgba(255, 255, 255, 0.36)" stroke-width="1.2" stroke-dasharray="3 3" />
       </g>
 
-      {/* Front layer: Exploded-view 3-tier isometric 3D architectural maket assembling smoothly */}
+      {/* Front layer: Solid white 3-tier isometric maket assembling cleanly */}
       <g class="bp-layer-front">
-        {/* Tier 1: Lower architectural massing & side terrace */}
         <g class="bp-maket-base">
-          <path d="M38 66 V82 L64 93 L90 82 V66 L64 77 Z" fill="rgba(255, 255, 255, 0.09)" stroke="#FFFFFF" stroke-width="1.75" stroke-linejoin="round" />
-          <path d="M38 66 L64 77 L64 93 L38 82 Z" fill="rgba(174, 210, 250, 0.16)" />
-          <path d="M38 71 L24 76.5 V86.5 L38 92" fill="rgba(255, 255, 255, 0.08)" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1.4" stroke-linejoin="round" />
+          <path d="M38 66 V82 L64 93 L90 82 V66 L64 77 Z" stroke="#FFFFFF" stroke-width="1.95" stroke-linejoin="round" />
+          <path d="M64 77 V93" stroke="#FFFFFF" stroke-width="1.5" />
+          <path d="M38 71 L24 76.5 V86.5 L38 92" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.5" stroke-linejoin="round" />
         </g>
 
-        {/* Tier 2: Upper story floating volume */}
         <g class="bp-maket-mid">
-          <path d="M40 49 V65 L64 76 L88 65 V49 L64 60 Z" fill="rgba(255, 255, 255, 0.11)" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" />
-          <path d="M40 49 L64 60 L64 76 L40 65 Z" fill="rgba(174, 210, 250, 0.22)" />
+          <path d="M40 49 V65 L64 76 L88 65 V49 L64 60 Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+          <path d="M64 60 V76" stroke="#FFFFFF" stroke-width="1.6" />
         </g>
 
-        {/* Tier 3: Floating cantilevered isometric roof plane */}
         <g class="bp-maket-roof">
-          <path d="M64 33 L93 46 L64 59 L35 46 Z" fill="rgba(174, 210, 250, 0.3)" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="2" stroke-linejoin="round" />
+          <path d="M64 33 L93 46 L64 59 L35 46 Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" />
         </g>
 
-        {/* Vertical axis plumb & apex beacon */}
-        <line x1="64" y1="16" x2="64" y2="33" stroke="rgba(174, 210, 250, 0.62)" stroke-width="1.35" stroke-dasharray="2.5 2.5" />
-        <circle class="bp-axis-pulse" cx="64" cy="16" r="3.6" fill="#FFFFFF" stroke="var(--svc-bp-accent, #AED2FA)" stroke-width="1.6" />
+        <line x1="64" y1="16" x2="64" y2="33" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.35" stroke-dasharray="2.5 2.5" />
+        <circle class="bp-axis-pulse" cx="64" cy="16" r="3.6" fill="#FFFFFF" />
       </g>
     </g>
   )}

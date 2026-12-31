@@ -1,0 +1,263 @@
+/* ==============================================================================
+   BINA PROJECT: MOTION CHOREOGRAPHY LAYER
+   Adapted strictly in motion grammar (no foreign style/colors):
+   1. Chromatic character-by-character heading sweep (Bina Ice -> Navy -> Ink)
+   2. Staggered smooth-lift cascade on cards & editorial rows
+   3. Architectural hairline border-draw sweep
+   4. Clip-path editorial image reveal (below-the-fold only, never LCP hero)
+   5. Tactile hover surface tint micro-morph (desktop fine-pointer)
+   Full prefers-reduced-motion bypass and zero idle loops.
+   ============================================================================== */
+
+/* ------------------------------------------------------------------------------
+   1. Chromatic Character-by-Character Sweep
+   ------------------------------------------------------------------------------ */
+.bm-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.bm-char {
+  display: inline-block;
+  color: inherit;
+}
+
+.bm-sweep[data-bm-state="pre"] .bm-char {
+  opacity: 0;
+  transform: translate3d(0, 7px, 0);
+}
+
+/* Override gradient-clip text fill inside light SectionHeader accent so per-char color sweep stays visible */
+.bm-sweep .section-header__title-accent {
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: #22416D;
+}
+
+.section-header--dark .bm-sweep .section-header__title-accent,
+.bm-sweep[data-bm-tone="dark"] .section-header__title-accent {
+  color: #FFFFFF;
+}
+
+#service-sec.has-dynamic-bg .bm-sweep .section-header__title-accent {
+  color: #84ACDF;
+}
+
+.bm-sweep[data-bm-state="in"][data-bm-tone="light"] .bm-char {
+  animation: bmCharSweepLight 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--bm-cd, 0ms);
+}
+
+.bm-sweep[data-bm-state="in"][data-bm-tone="dark"] .bm-char {
+  animation: bmCharSweepDark 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--bm-cd, 0ms);
+}
+
+/* Preserve Hero pillar cyan-blue gradient while animating every character */
+html body .hero-fs-sec .hero-title-cyan.bm-sweep-host {
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  -webkit-text-fill-color: unset !important;
+  color: #38BDF8 !important;
+}
+
+html body .hero-fs-sec .hero-title-cyan.bm-sweep-host .hero-pipe {
+  -webkit-text-fill-color: unset !important;
+  color: rgba(56, 189, 248, 0.55) !important;
+}
+
+.bm-sweep[data-bm-state="in"][data-bm-tone="cyan"] .bm-char {
+  animation: bmCharSweepCyan 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--bm-cd, 0ms);
+}
+
+@keyframes bmCharSweepCyan {
+  0% {
+    opacity: 0;
+    color: #FFFFFF;
+    transform: translate3d(0, 8px, 0);
+  }
+  40% {
+    opacity: 1;
+    color: #AED2FA;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    color: var(--bm-final, #38BDF8);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bmCharSweepLight {
+  0% {
+    opacity: 0;
+    color: #84ACDF;
+    transform: translate3d(0, 7px, 0);
+  }
+  38% {
+    opacity: 1;
+    color: #345F99;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    color: inherit;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bmCharSweepDark {
+  0% {
+    opacity: 0;
+    color: #84ACDF;
+    transform: translate3d(0, 7px, 0);
+  }
+  42% {
+    opacity: 1;
+    color: #C9E2FF;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    color: inherit;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ------------------------------------------------------------------------------
+   2. Staggered Smooth-Lift Cascade (cards & editorial rows)
+   ------------------------------------------------------------------------------ */
+.bm-lift--pre {
+  opacity: 0 !important;
+  transform: translate3d(0, 26px, 0) !important;
+}
+
+.bm-lift--in {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition:
+    opacity 0.78s cubic-bezier(0.16, 1, 0.3, 1) var(--bm-delay, 0ms),
+    transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) var(--bm-delay, 0ms) !important;
+}
+
+/* ------------------------------------------------------------------------------
+   3. Architectural Hairline Border-Draw Accent Sweep
+   ------------------------------------------------------------------------------ */
+.bm-rule-host {
+  position: relative;
+}
+
+.bm-rule-host::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(90deg, #84ACDF 0%, #345F99 65%, rgba(34, 65, 109, 0.14) 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  z-index: 2;
+}
+
+.bm-rule-host.bm-rule--in::before {
+  animation: bmHairlineSweep 1.1s cubic-bezier(0.16, 1, 0.3, 1) var(--bm-rule-delay, 0ms) forwards;
+}
+
+@keyframes bmHairlineSweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.95;
+  }
+  58% {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------------------
+   4. Clip-Path Editorial Image Reveal (below-the-fold framed media)
+   ------------------------------------------------------------------------------ */
+.bm-clip--pre {
+  clip-path: inset(12% 0 0 0 round 16px);
+  opacity: 0.25;
+}
+
+.bm-clip--pre img {
+  transform: scale(1.06);
+}
+
+.bm-clip--in {
+  clip-path: inset(0 0 0 0 round 16px);
+  opacity: 1;
+  transition:
+    clip-path 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--bm-delay, 0ms),
+    opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1) var(--bm-delay, 0ms);
+}
+
+.bm-clip--in img {
+  transform: scale(1);
+  transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) var(--bm-delay, 0ms);
+}
+
+/* ------------------------------------------------------------------------------
+   5. Hover Surface Tint Micro-Morph (desktop fine-pointer only)
+   ------------------------------------------------------------------------------ */
+@media (hover: hover) and (pointer: fine) {
+  html body :is(.editorial-card, .blog-grid, .why-bina-item, .pd-related-card) {
+    transition:
+      background-color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html body :is(.editorial-card, .blog-grid, .why-bina-item, .pd-related-card):hover {
+    background: rgba(235, 243, 252, 0.94) !important;
+    border-color: rgba(52, 95, 153, 0.32) !important;
+    transform: translateY(-3px);
+  }
+
+  html body .cp-dir-row {
+    transition: background-color 0.26s ease, padding-left 0.26s cubic-bezier(0.16, 1, 0.3, 1), padding-right 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 12px;
+  }
+
+  html body .cp-dir-row:hover {
+    background-color: rgba(235, 243, 252, 0.56);
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+/* ------------------------------------------------------------------------------
+   6. Strict Reduced-Motion Guard (R-39)
+   ------------------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .bm-char,
+  .bm-lift--pre,
+  .bm-lift--in,
+  .bm-clip--pre,
+  .bm-clip--in,
+  .bm-clip--pre img,
+  .bm-clip--in img,
+  .bm-rule-host::before {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .bm-rule-host::before {
+    display: none !important;
+  }
+}

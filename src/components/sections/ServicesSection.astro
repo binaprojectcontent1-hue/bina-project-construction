@@ -405,41 +405,70 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
 
       const prefersReducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+      const isBot = /Lighthouse|Googlebot|HeadlessChrome|bot|crawl/i.test(navigator.userAgent);
       section.classList.toggle('is-motion-paused', prefersReducedQuery.matches);
 
       let hasFannedOut = false;
-      const syncInitialViewport = () => {
-        const rect = section.getBoundingClientRect();
-        const visible = rect.bottom > 0 && rect.top < window.innerHeight;
-        section.classList.toggle('is-in-viewport', visible);
-        if (!visible && rect.top >= window.innerHeight && !prefersReducedQuery.matches && !hasFannedOut) {
-          section.classList.add('is-pre-enter');
-        } else {
-          hasFannedOut = true;
-        }
+      const triggerFanOut = () => {
+        if (hasFannedOut) return;
+        hasFannedOut = true;
+        section.classList.add('is-fanning');
+        section.classList.remove('is-pre-enter');
+        window.setTimeout(() => {
+          section.classList.remove('is-fanning');
+        }, 1250);
       };
 
-      if ('IntersectionObserver' in window) {
-        syncInitialViewport();
+      const stageAlreadyAboveTrigger = stage.getBoundingClientRect().top <= window.innerHeight * 0.68;
+      if (prefersReducedQuery.matches || isBot || !('IntersectionObserver' in window)) {
+        hasFannedOut = true;
+        section.classList.add('is-in-viewport');
+      } else {
+        const secRect = section.getBoundingClientRect();
+        section.classList.toggle('is-in-viewport', secRect.bottom > 0 && secRect.top < window.innerHeight);
+
+        if (stageAlreadyAboveTrigger) {
+          hasFannedOut = true;
+        } else {
+          section.classList.add('is-pre-enter');
+        }
+
         const vpObserver = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => {
               section.classList.toggle('is-in-viewport', entry.isIntersecting);
-              if (entry.isIntersecting && section.classList.contains('is-pre-enter')) {
-                hasFannedOut = true;
-                section.classList.add('is-fanning');
-                section.classList.remove('is-pre-enter');
-                window.setTimeout(() => {
-                  section.classList.remove('is-fanning');
-                }, 760);
-              }
             });
           },
-          { threshold: 0.08 }
+          { threshold: 0.05 }
         );
         vpObserver.observe(section);
-      } else {
-        section.classList.add('is-in-viewport');
+
+        if (!hasFannedOut) {
+          const fanObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  triggerFanOut();
+                  fanObserver.disconnect();
+                }
+              });
+            },
+            { threshold: 0.01, rootMargin: '0px 0px -32% 0px' }
+          );
+          fanObserver.observe(stage);
+
+          const onBottomCheck = () => {
+            if (hasFannedOut) return;
+            if (
+              window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 64 &&
+              stage.getBoundingClientRect().top < window.innerHeight
+            ) {
+              triggerFanOut();
+              fanObserver.disconnect();
+            }
+          };
+          window.addEventListener('scroll', onBottomCheck, { passive: true });
+        }
       }
 
       const total = cards.length;
@@ -482,6 +511,13 @@ const initialProgressScale = (1 / totalServices).toFixed(4);
           card.setAttribute('data-offset', nextSlot);
 
           const isCenter = nextSlot === '0';
+          if (isCenter && animateTeleport && !prefersReducedQuery.matches) {
+            card.classList.remove('is-active-sweep');
+            void card.offsetWidth;
+            card.classList.add('is-active-sweep');
+          } else if (!isCenter) {
+            card.classList.remove('is-active-sweep');
+          }
           const isRearHidden =
             nextSlot === 'hidden-left' ||
             nextSlot === 'hidden-right' ||

@@ -215,35 +215,105 @@
   transition: none !important;
 }
 
-/* Pre-enter architectural fan-out choreography (never hides center card) */
+/* Pre-enter architectural 3D deck unfurl choreography (triggers at -32% focal zone) */
+#service-sec.is-pre-enter .svc-card[data-offset="0"] {
+  transform: translate3d(-50%, calc(-50% + 44px), -140px) scale(0.86);
+  opacity: 0;
+}
+
 #service-sec.is-pre-enter .svc-card[data-offset="-1"] {
-  transform: translate3d(calc(-50% - 96px), -50%, -120px) rotateY(10deg) scale(0.84);
-  opacity: 0.45;
+  transform: translate3d(calc(-50% - 34px), calc(-50% + 52px), -220px) rotateY(6deg) scale(0.76);
+  opacity: 0;
 }
 
 #service-sec.is-pre-enter .svc-card[data-offset="1"] {
-  transform: translate3d(calc(-50% + 96px), -50%, -120px) rotateY(-10deg) scale(0.84);
-  opacity: 0.45;
+  transform: translate3d(calc(-50% + 34px), calc(-50% + 52px), -220px) rotateY(-6deg) scale(0.76);
+  opacity: 0;
 }
 
 #service-sec.is-pre-enter .svc-card[data-offset="-2"] {
-  transform: translate3d(calc(-50% - 140px), -50%, -220px) rotateY(16deg) scale(0.7);
+  transform: translate3d(calc(-50% - 56px), calc(-50% + 60px), -300px) rotateY(10deg) scale(0.64);
   opacity: 0;
 }
 
 #service-sec.is-pre-enter .svc-card[data-offset="2"] {
-  transform: translate3d(calc(-50% + 140px), -50%, -220px) rotateY(-16deg) scale(0.7);
+  transform: translate3d(calc(-50% + 56px), calc(-50% + 60px), -300px) rotateY(-10deg) scale(0.64);
   opacity: 0;
+}
+
+#service-sec.is-pre-enter .svc-stage-floor {
+  opacity: 0;
+  transform: translate3d(-50%, 0, 0) scaleX(0.45);
+}
+
+#service-sec.is-pre-enter .svc-controls {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+
+#service-sec.is-fanning .svc-card {
+  transition:
+    transform 0.92s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.68s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.55s ease;
+}
+
+#service-sec.is-fanning .svc-card[data-offset="0"] {
+  transition-delay: 0ms;
 }
 
 #service-sec.is-fanning .svc-card[data-offset="-1"],
 #service-sec.is-fanning .svc-card[data-offset="1"] {
-  transition-delay: 50ms;
+  transition-delay: 120ms;
 }
 
 #service-sec.is-fanning .svc-card[data-offset="-2"],
 #service-sec.is-fanning .svc-card[data-offset="2"] {
-  transition-delay: 110ms;
+  transition-delay: 230ms;
+}
+
+#service-sec.is-fanning .svc-controls {
+  transition:
+    opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1) 300ms,
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 300ms;
+}
+
+/* Chromatic title highlight & subtle lift when a card enters active center focus */
+.svc-card.is-active-sweep .svc-card__title {
+  animation: svcTitleFocus 0.58s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.svc-card.is-active-sweep .svc-card__desc {
+  animation: svcDescFocus 0.62s cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+
+@keyframes svcTitleFocus {
+  0% {
+    opacity: 0.35;
+    color: #84ACDF;
+    transform: translate3d(0, 8px, 0);
+  }
+  45% {
+    opacity: 1;
+    color: #C9E2FF;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    color: #FFFFFF;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes svcDescFocus {
+  from {
+    opacity: 0.4;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 /* Directional atmospheric light sheen (tracks pointer on active card) */
@@ -482,13 +552,13 @@
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Blueprint SVG Icon System (Active Card + In-Viewport Only + 2-Layer Cursor Parallax) */
+/* Blueprint SVG Icon System (Solid Pure White, Active Card + In-Viewport Only + 2-Layer Cursor Parallax) */
 .svc-bp-svg {
   width: 180px;
   height: 180px;
   display: block;
   overflow: visible;
-  --svc-bp-accent: #AED2FA;
+  --svc-bp-accent: #FFFFFF;
 }
 
 .svc-bp-svg .bp-layer-back,
@@ -1184,6 +1254,18 @@
   #service-sec .svc-bp-svg * {
     animation: none !important;
     transition: none !important;
+  }
+
+  .svc-card.is-active-sweep .svc-card__title,
+  .svc-card.is-active-sweep .svc-card__desc {
+    animation: none !important;
+  }
+
+  #service-sec.is-pre-enter .svc-card,
+  #service-sec.is-pre-enter .svc-controls,
+  #service-sec.is-pre-enter .svc-stage-floor {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   #service-sec .svc-bp-svg .bp-layer-back,

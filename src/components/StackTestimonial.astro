@@ -441,6 +441,95 @@ const { testimonials } = Astro.props;
       width: 22px;
     }
   }
+
+  /* Scroll-in Deck Deal Choreography (triggers at -32% focal reading zone) */
+  .stack-testi-wrapper.is-pre-enter .stack-deck-container {
+    opacity: 0;
+    transform: translate3d(0, 42px, 0) scale(0.95);
+  }
+
+  .stack-testi-wrapper.is-pre-enter .stack-controls-bar {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+
+  .stack-testi-wrapper.is-dealing .stack-deck-container {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 0.78s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .stack-testi-wrapper.is-dealing .stack-controls-bar {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1) 200ms,
+      transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 200ms;
+  }
+
+  /* Active card identity & chromatic quote lift on entry and slide change */
+  .stack-card-item.is-quote-reveal .stack-client-meta,
+  .stack-card-item.is-quote-reveal .stack-rating-box {
+    animation: stackMetaLift 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .stack-card-item.is-quote-reveal .stack-quote-text {
+    animation: stackQuoteSweep 0.68s cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+  }
+
+  @keyframes stackMetaLift {
+    from {
+      opacity: 0.2;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes stackQuoteSweep {
+    0% {
+      opacity: 0.2;
+      color: #345F99;
+      transform: translate3d(0, 12px, 0);
+    }
+    45% {
+      opacity: 1;
+      color: #22416D;
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      opacity: 1;
+      color: #1E293B;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stack-testi-wrapper.is-pre-enter .stack-deck-container,
+    .stack-testi-wrapper.is-pre-enter .stack-controls-bar,
+    .stack-testi-wrapper.is-dealing .stack-deck-container,
+    .stack-testi-wrapper.is-dealing .stack-controls-bar {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+
+    .stack-card-item,
+    .stack-card-inner,
+    .stack-card-inner > * {
+      transition: none !important;
+    }
+
+    .stack-card-item.is-quote-reveal .stack-client-meta,
+    .stack-card-item.is-quote-reveal .stack-rating-box,
+    .stack-card-item.is-quote-reveal .stack-quote-text {
+      animation: none !important;
+    }
+  }
 </style>
 
 <script>
@@ -459,6 +548,9 @@ const { testimonials } = Astro.props;
     const total = cards.length;
     let autoTimer: any = null;
     let isPaused = false;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isBot = /Lighthouse|Googlebot|HeadlessChrome|bot|crawl/i.test(navigator.userAgent);
+    let hasDealt = prefersReduced || isBot || wrapper.getBoundingClientRect().top <= window.innerHeight * 0.68;
 
     function updateDeckHeight() {
       if (!deckContainer || cards.length === 0) return;
@@ -468,7 +560,7 @@ const { testimonials } = Astro.props;
       }
     }
 
-    function renderStack(dragOffset = 0) {
+    function renderStack(dragOffset = 0, animateQuote = false) {
       cards.forEach((card, idx) => {
         const pos = (idx - activeIndex + total) % total;
         const isActive = pos === 0;
@@ -477,9 +569,27 @@ const { testimonials } = Astro.props;
         card.classList.toggle('is-active', isActive);
         card.style.pointerEvents = isActive ? 'auto' : 'none';
 
+        if (animateQuote && isActive && !prefersReduced) {
+          card.classList.remove('is-quote-reveal');
+          void card.offsetWidth;
+          card.classList.add('is-quote-reveal');
+        } else if (!isActive) {
+          card.classList.remove('is-quote-reveal');
+        }
+
         if (inner) {
           inner.classList.remove('card-level-0', 'card-level-1', 'card-level-2');
           inner.classList.add(isActive ? 'card-level-0' : pos === 1 ? 'card-level-1' : 'card-level-2');
+        }
+
+        if (!hasDealt) {
+          // Stacked flat before entering the -32% focal zone, then fans out smoothly on deal
+          card.style.transform = isActive
+            ? 'translate3d(0px, 0px, 0px) rotate(0deg) scale(1)'
+            : 'translate3d(0px, 6px, 0px) rotate(0deg) scale(0.98)';
+          card.style.opacity = isActive ? '1' : pos < 3 ? '0.6' : '0';
+          card.style.zIndex = String(Math.max(0, total - pos));
+          return;
         }
 
         if (isActive) {
@@ -510,7 +620,7 @@ const { testimonials } = Astro.props;
 
     function setActive(idx: number) {
       activeIndex = (idx + total) % total;
-      renderStack();
+      renderStack(0, true);
     }
 
     function handleNext() {
@@ -587,31 +697,63 @@ const { testimonials } = Astro.props;
     wrapper.addEventListener('pointerup', endDrag);
     wrapper.addEventListener('pointercancel', endDrag);
 
-    renderStack();
+    const triggerDeal = () => {
+      if (hasDealt) return;
+      hasDealt = true;
+      wrapper.classList.add('is-dealing');
+      wrapper.classList.remove('is-pre-enter');
+      renderStack(0, true);
+      window.setTimeout(() => {
+        wrapper.classList.remove('is-dealing');
+      }, 1050);
+      if (!isBot && !prefersReduced) {
+        startAuto();
+      }
+    };
+
+    if (!hasDealt) {
+      wrapper.classList.add('is-pre-enter');
+      renderStack(0, false);
+
+      if ('IntersectionObserver' in window) {
+        const dealObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              triggerDeal();
+              dealObserver.disconnect();
+            }
+          },
+          { threshold: 0.01, rootMargin: '0px 0px -32% 0px' }
+        );
+        dealObserver.observe(wrapper);
+
+        const onBottomCheck = () => {
+          if (hasDealt) return;
+          if (
+            window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 64 &&
+            wrapper.getBoundingClientRect().top < window.innerHeight
+          ) {
+            triggerDeal();
+            dealObserver.disconnect();
+          }
+        };
+        window.addEventListener('scroll', onBottomCheck, { passive: true });
+      } else {
+        triggerDeal();
+      }
+    } else {
+      renderStack(0, false);
+      if (!isBot && !prefersReduced) {
+        startAuto();
+      }
+    }
+
     requestAnimationFrame(updateDeckHeight);
     window.addEventListener('resize', updateDeckHeight, { passive: true });
-
-    const isBot = /Lighthouse|Googlebot|HeadlessChrome|bot|crawl/i.test(navigator.userAgent);
-    if (!isBot) {
-      startAuto();
-    }
   }
 
   function setupLazyStackDeck() {
-    const wrapper = document.getElementById('nativeStackTesti');
-    if (!wrapper) return;
-
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting) {
-          initStackDeck();
-          observer.disconnect();
-        }
-      }, { rootMargin: '300px' });
-      observer.observe(wrapper);
-    } else {
-      initStackDeck();
-    }
+    initStackDeck();
   }
 
   if (document.readyState === 'loading') {

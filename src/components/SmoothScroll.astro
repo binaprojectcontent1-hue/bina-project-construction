@@ -41,8 +41,8 @@
           });
         },
         {
-          threshold: 0.1,
-          rootMargin: '0px 0px -50px 0px',
+          threshold: 0.01,
+          rootMargin: '0px 0px -32% 0px',
         }
       );
 
@@ -50,8 +50,23 @@
         if (!el.classList.contains('apple-reveal')) {
           el.classList.add('apple-reveal');
         }
-        observer.observe(el);
+        if (el.getBoundingClientRect().top <= window.innerHeight * 0.68) {
+          el.classList.add('is-in-view');
+        } else {
+          observer.observe(el);
+        }
       });
+
+      const onBottomFlush = () => {
+        if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 64) return;
+        candidates.forEach((el) => {
+          if (!el.classList.contains('is-in-view') && el.getBoundingClientRect().top < window.innerHeight) {
+            el.classList.add('is-in-view');
+            observer.unobserve(el);
+          }
+        });
+      };
+      window.addEventListener('scroll', onBottomFlush, { passive: true });
     }
 
     function scheduleAppleReveal() {
